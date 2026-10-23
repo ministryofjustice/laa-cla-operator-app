@@ -10,6 +10,12 @@
 import { http, HttpResponse } from "msw";
 import { eventLogs } from "./data/eventLogs.js";
 
+type EligibilityCheck = Record<string, unknown>;
+
+// In-memory eligibility checks keyed by case reference. Like cla_backend, a case has no
+// eligibility check (404) until one is created with POST; PATCH then updates it.
+const eligibilityChecks = new Map<string, EligibilityCheck>();
+
 /**
  * Combined handlers array
  */
@@ -77,6 +83,35 @@ export const handlers = [
   ),
   http.get("*/call_centre/api/v1/case/:caseId/logs/", () =>
     HttpResponse.json(eventLogs),
+  ),
+  http.get<{ caseId: string }>(
+    "*/call_centre/api/v1/case/:caseId/eligibility_check/",
+    ({ params }) => {
+      const check = eligibilityChecks.get(params.caseId);
+      return check === undefined
+        ? HttpResponse.json({ detail: "Not found." }, { status: 404 })
+        : HttpResponse.json(check);
+    },
+  ),
+  http.post<{ caseId: string }, EligibilityCheck>(
+    "*/call_centre/api/v1/case/:caseId/eligibility_check/",
+    async ({ params, request }) => {
+      const check = { reference: params.caseId, ...(await request.json()) };
+      eligibilityChecks.set(params.caseId, check);
+      return HttpResponse.json(check, { status: 201 });
+    },
+  ),
+  http.patch<{ caseId: string }, EligibilityCheck>(
+    "*/call_centre/api/v1/case/:caseId/eligibility_check/",
+    async ({ params, request }) => {
+      const existing = eligibilityChecks.get(params.caseId);
+      if (existing === undefined) {
+        return HttpResponse.json({ detail: "Not found." }, { status: 404 });
+      }
+      const check = { ...existing, ...(await request.json()) };
+      eligibilityChecks.set(params.caseId, check);
+      return HttpResponse.json(check);
+    },
   ),
   // Health check endpoint for testing
   http.get("/health", () =>

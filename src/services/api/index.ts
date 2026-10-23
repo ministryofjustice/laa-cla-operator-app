@@ -6,6 +6,8 @@ import {
   getThirdpartyDetails,
   loadCaseEventLogs,
   saveClientNotes,
+  getFinancialEligibility,
+  updateFinancialEligibility,
 } from "./caseDetailsService.js";
 import {
   savePersonalDetails,
@@ -33,6 +35,8 @@ export const apiService = {
   getThirdpartyDetails,
   loadCaseEventLogs,
   saveClientNotes,
+  getFinancialEligibility,
+  updateFinancialEligibility,
 
   /* c8 ignore next */
 };
