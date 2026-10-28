@@ -33,6 +33,7 @@ export const handlers = [
       HttpResponse.json({
         reference: params.caseId,
         personal_details: "PDR-001",
+        date_of_birth: "1980-05-14",
       }),
   ),
   // No personal details available for this specific case, returns empty object
