@@ -255,7 +255,7 @@ export const InboundCallEffectsImplementation: Record<
 
     const apiPersonalDetails = {
       full_name: context.getPostData("fullName"),
-      dob: context.getPostData("dateOfBirth"),
+      dob: context.getAnswer("dateOfBirth"),
       mobile_phone: context.getPostData("phoneNumber"),
       safe_to_contact: context.getPostData("safeToCall"),
       email: context.getPostData("email"),
