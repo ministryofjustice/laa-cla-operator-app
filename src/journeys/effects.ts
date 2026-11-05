@@ -255,14 +255,22 @@ export const InboundCallEffectsImplementation: Record<
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-    const apiPersonalDetails = {
+    const personalDetails = {
       full_name: context.getPostData("fullName"),
-      dob: context.getAnswer("dateOfBirth"),
+      date_of_birth: context.getAnswer("dateOfBirth"),
       mobile_phone: context.getPostData("phoneNumber"),
       safe_to_contact: context.getPostData("safeToCall"),
       email: context.getPostData("email"),
     };
-    context.setData("personalDetails", apiPersonalDetails);
+    const apiPersonalDetails = {
+      full_name: personalDetails.full_name,
+      dob: context.getPostData("dateOfBirth"),
+      mobile_phone: personalDetails.mobile_phone,
+      safe_to_contact: personalDetails.safe_to_contact,
+      email: personalDetails.email,
+    };
+
+    context.setData("personalDetails", personalDetails);
 
     await deps.caseApi.savePersonalDetails(
       authenticatedAxiosState,
