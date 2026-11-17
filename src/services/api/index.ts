@@ -18,6 +18,7 @@ import {
   loadAdaptationDetails,
 } from "./adaptationDetailsService.js";
 import { suspendCase } from "./suspensionService.js";
+import { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesClient.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
@@ -42,5 +43,6 @@ export const apiService = {
   saveClientNotes,
   getFinancialEligibility,
   updateFinancialEligibility,
+  getBenefitTypeSuggestions,
   /* c8 ignore next */
 };
