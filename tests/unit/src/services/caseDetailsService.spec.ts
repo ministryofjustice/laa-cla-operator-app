@@ -153,7 +153,24 @@ describe("caseDetailsService", () => {
     });
   });
 
-  describe("updatePersonalDetails", () => {
+  describe("savePersonalDetails", () => {
+    it("should create personal details for a case", async () => {
+      // Arrange
+      const caseId = "TX-123-FR5";
+      const body = { address: { line1: "123 Main St", city: "Anytown" } };
+      postStub.resolves();
+
+      // Act
+      await savePersonalDetails(axiosMiddlewareStub, caseId, body);
+
+      // Assert
+      expect(postStub.calledOnce).to.be.true;
+      expect(postStub.firstCall.args[0]).to.equal(
+        `/call_centre/api/v1/case/${caseId}/personal_details/`,
+      );
+      expect(postStub.firstCall.args[1]).to.deep.equal(body);
+    });
+
     it("should update personal details for a case", async () => {
       // Arrange
       const caseId = "TX-123-FR5";
@@ -161,12 +178,17 @@ describe("caseDetailsService", () => {
       patchStub.resolves();
 
       // Act
-      await savePersonalDetails(axiosMiddlewareStub, caseId, body);
+      await savePersonalDetails(
+        axiosMiddlewareStub,
+        caseId,
+        body,
+        "PDR-00-111-2222",
+      );
 
       // Assert
       expect(patchStub.calledOnce).to.be.true;
       expect(patchStub.firstCall.args[0]).to.equal(
-        `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/personal_details/`,
+        `/call_centre/api/v1/case/${caseId}/personal_details/`,
       );
       expect(patchStub.firstCall.args[1]).to.deep.equal(body);
     });
@@ -180,7 +202,7 @@ describe("caseDetailsService", () => {
       await savePersonalDetails(axiosMiddlewareStub, caseId, { address: {} });
 
       // Assert
-      expect(patchStub.firstCall.args[0]).to.equal(
+      expect(postStub.firstCall.args[0]).to.equal(
         "/call_centre/api/v1/case/TX-123FR5/personal_details/",
       );
     });
@@ -188,7 +210,7 @@ describe("caseDetailsService", () => {
     it("wraps update failures with a user-friendly message and preserves cause", async () => {
       // Arrange
       const originalError = new Error("update unavailable");
-      patchStub.rejects(originalError);
+      postStub.rejects(originalError);
 
       // Act / Assert
       await assert.rejects(

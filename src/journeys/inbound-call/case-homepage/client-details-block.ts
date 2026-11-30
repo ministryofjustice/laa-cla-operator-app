@@ -17,7 +17,10 @@ import { Transformers } from "#src/journeys/transformers.js";
  */
 const clientDetailsUrl = (section: string): ChainableGenerator =>
   Format("/case/%1/client-details#%2", Data("case.reference"), section);
-const clientAddressLookupUrl =  Format("/case/%1/address-lookup", Data("case.reference"));
+const clientAddressLookupUrl = Format(
+  "/case/%1/address-lookup",
+  Data("case.reference"),
+);
 
 export const clientHomePersonalDetailsBlock = CollectionBlock({
   collection: [
@@ -45,18 +48,15 @@ export const clientHomePersonalDetailsBlock = CollectionBlock({
         ...toRows({
           label: "Safe to call?",
           enterLabel: "Enter safe to call",
-          value: Data("personalDetails.safe_to_contact"),
+          value: Data("placeHolderText"),
           valueKey: "html",
           link: clientDetailsUrl("safeToCall"),
-          transformer: Transformers.SafeToCallText(),
         }),
         ...toRows({
           label: "Withheld numbers accepted?",
           enterLabel: "Enter withheld numbers are accepted",
-          value: Data("personalDetails.announce_call"),
-          valueKey: "html",
+          value: Data("placeHolderText"),
           link: clientDetailsUrl("acceptsWithheldCalls"),
-          transformer: Transformers.WithheldNumbersAcceptedText(),
         }),
         ...toRows({
           label: "Email address",

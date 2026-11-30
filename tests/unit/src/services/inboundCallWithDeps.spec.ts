@@ -144,7 +144,6 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     getPostData.withArgs("dateOfBirth").returns("2001-05-12");
     getPostData.withArgs("phoneNumber").returns("07123456789");
     getPostData.withArgs("safeToCall").returns("SAFE");
-    getPostData.withArgs("acceptsWithheldCalls").returns("yes");
     getPostData.withArgs("email").returns("jane@example.com");
     const getData = sinon.stub();
     getData.withArgs("case").returns({ reference: "ED-0001-0002" });
@@ -168,7 +167,6 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
         mobile_phone: "07123456789",
         safe_to_contact: "SAFE",
         email: "jane@example.com",
-        announce_call: true,
       }),
       true,
     );
@@ -183,7 +181,6 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
           mobile_phone: "07123456789",
           safe_to_contact: "SAFE",
           email: "jane@example.com",
-          announce_call: true,
         },
         undefined,
       ),
@@ -205,7 +202,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     getPostData.withArgs("phoneNumber").returns("07123456789");
     getPostData.withArgs("safeToCall").returns("DONT_CALL");
     getPostData.withArgs("email").returns("jane@example.com");
-    getPostData.withArgs("acceptsWithheldCalls").returns("no");
+
     const getData = sinon.stub();
     getData.withArgs("case").returns({ reference: "ED-0001-0002" });
 
@@ -228,7 +225,6 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
         mobile_phone: "07123456789",
         safe_to_contact: "DONT_CALL",
         email: "jane@example.com",
-        announce_call: false,
       }),
       true,
     );
@@ -243,7 +239,6 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
           mobile_phone: "07123456789",
           safe_to_contact: "DONT_CALL",
           email: "jane@example.com",
-          announce_call: false,
         },
         undefined,
       ),

@@ -51,7 +51,11 @@ export const addressLookupStep2 = step({
       validate: true,
       onValid: {
         effects: [InboundCallEffects.SaveAddressLookup()],
-        next: [redirect({ goto: Format("/case/%1/case-homepage", Data("case.reference")) })],
+        next: [
+          redirect({
+            goto: Format("/case/%1/case-homepage", Data("case.reference")),
+          }),
+        ],
       },
     }),
   ],

@@ -48,6 +48,7 @@ export async function loadPersonalDetails(
       const response = await configuredAxios.get<Record<string, unknown>>(
         `/call_centre/api/v1/case/${caseId}/personal_details/`,
       );
+      //eslint-disable-next-line @typescript-eslint/prefer-destructuring -- We want to assign response.data to data directly without destructuring
       data = response.data;
     } catch (error) {}
     return data;
@@ -81,6 +82,7 @@ export async function loadCase(
  * @param {string} caseId The id of the case to update.
  * @param {{ address: Record<string, unknown> }} body The personal details payload.
  * @param {Record<string, unknown>} body.address The address fields to save.
+ * @param {string} personalDetailsReference - The reference for the personal details, if updating existing details.
  * @returns {Promise<void>} Resolves when the personal details have been updated.
  */
 export async function savePersonalDetails(
@@ -91,11 +93,11 @@ export async function savePersonalDetails(
 ): Promise<void> {
   await handleApiCall(async () => {
     const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    const method = personalDetailsReference ? configuredAxios.patch : configuredAxios.post;
-    await method(
-      `/call_centre/api/v1/case/${caseId}/personal_details/`,
-      body,
-    );
+    //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking for truthy
+    const method = personalDetailsReference
+      ? configuredAxios.patch
+      : configuredAxios.post;
+    await method(`/call_centre/api/v1/case/${caseId}/personal_details/`, body);
   }, "Error updating personal details");
 }
 

@@ -70,7 +70,7 @@ export class CaseHomePageDetails {
       .getByRole("link");
   }
 
- async getSummaryListTable(title: string): Promise<Record<string, string>> {
+  async getSummaryListTable(title: string): Promise<Record<string, string>> {
     const summary: Record<string, string> = {
       title: title,
     };

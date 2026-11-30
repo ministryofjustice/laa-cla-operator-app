@@ -4,7 +4,6 @@ import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authori
 export const transformers = new TransformerRegistry<Deps>();
 
 export const Transformers = {
-
   /**
    * Converts a date of birth object into a JavaScript Date object.
    * @param {Record<string, number> | null} value - The date of birth object containing day, month, and year.
@@ -28,14 +27,17 @@ export const Transformers = {
    * @param {string} value - The input string indicating if it is safe to call.
    * @returns {string} - "Yes" if safe to call, otherwise a red badge indicating not safe to call.
    */
-  SafeToCallText: transformers.register("SafeToCallText", (deps) => (value: string) => {
-    if (value.toLowerCase() === "safe") {
-      return "Yes";
-    }
-    return '<span class="moj-badge moj-badge--red">not safe to call</span>';
-  }),
+  SafeToCallText: transformers.register(
+    "SafeToCallText",
+    (deps) => (value: string) => {
+      if (value.toLowerCase() === "safe") {
+        return "Yes";
+      }
+      return '<span class="moj-badge moj-badge--red">not safe to call</span>';
+    },
+  ),
 
- /**
+  /**
    * Parses a boolean value to yes and no, indicating if withheld numbers are accepted.
    * @param {boolean | null} value - The input boolean or null.
    * @returns {string | null} - "yes" if true, "no" if false, and null if the value is null.

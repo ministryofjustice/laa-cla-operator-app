@@ -7,7 +7,7 @@ import {
   Format,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { InboundCallEffects } from "#src/journeys/effects.js";
-import { clientDetailsBlock } from "./block.js";;
+import { clientDetailsBlock } from "./block.js";
 
 // Step 3: Add new client if clicked on "Start a new case"
 export const addClientDetailsStep = step({

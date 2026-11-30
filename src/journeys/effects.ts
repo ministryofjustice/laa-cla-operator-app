@@ -219,7 +219,7 @@ export const InboundCallEffectsImplementation: Record<
         authenticatedAxiosState,
         _case.reference,
         address,
-        _case.personal_details
+        _case.personal_details,
       );
       context.setData("addressSaved", true);
     } catch {
@@ -236,14 +236,12 @@ export const InboundCallEffectsImplementation: Record<
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-    const announceCall = context.getPostData("acceptsWithheldCalls") === "yes";
     const apiPersonalDetails = {
       full_name: context.getPostData("fullName"),
       dob: context.getPostData("dateOfBirth"),
       mobile_phone: context.getPostData("phoneNumber"),
       safe_to_contact: context.getPostData("safeToCall"),
       email: context.getPostData("email"),
-      announce_call: announceCall,
     };
     context.setData("personalDetails", apiPersonalDetails);
 
@@ -251,7 +249,7 @@ export const InboundCallEffectsImplementation: Record<
       authenticatedAxiosState,
       _case.reference,
       apiPersonalDetails,
-      _case.personal_details
+      _case.personal_details,
     );
   },
 

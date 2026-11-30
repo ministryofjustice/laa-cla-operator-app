@@ -7,11 +7,14 @@ export const clientCaseStep = step({
   code: "client-case-details",
   path: "/case-homepage",
   title: "Client Homepage",
+  data: {
+    placeHolderText: "XXXXX TBD",
+  },
 
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
   blocks: [clientHomeBlock, clientHomePersonalDetailsBlock],
- onAccess: [
+  onAccess: [
     access({
       effects: [InboundCallEffects.LoadPersonalDetails()],
     }),

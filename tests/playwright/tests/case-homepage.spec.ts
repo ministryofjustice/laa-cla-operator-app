@@ -46,10 +46,9 @@ test.describe("case home page", () => {
       "Date of birth": "10 October 1988",
       "Email address": "jane.doe@example.com",
       "Phone number": "1234567890",
-      "Safe to call?": "Yes",
-      "Withheld numbers accepted?": "Yes",
+      "Safe to call?": "XXXXX TBD",
+      "Withheld numbers accepted?": "XXXXX TBD",
       Address: "102 Petty France, SW1H 9AJ",
     });
   });
-
 });

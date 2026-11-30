@@ -21,7 +21,7 @@ export interface CaseApiService {
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
   ) => Promise<CaseDetails>;
- loadPersonalDetails: (
+  loadPersonalDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
   ) => Promise<Record<string, unknown>>;

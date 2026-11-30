@@ -18,7 +18,6 @@ import {
   GovUKBody,
   GovUKUtilityClasses,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
-import { Transformers } from "#src/journeys/transformers.js";
 
 const MAX_CLIENT_AGE_YEARS = 120;
 
@@ -101,7 +100,6 @@ export const clientDetailsBlock = CollectionBlock({
 
     GovUKRadioInput({
       code: "safeToCall",
-      defaultValue: Data("personalDetails.safe_to_contact").nullish("SAFE"),
       fieldset: {
         legend: {
           text: "Is it safe to call this number?",
@@ -130,10 +128,6 @@ export const clientDetailsBlock = CollectionBlock({
 
     GovUKRadioInput({
       code: "acceptsWithheldCalls",
-      defaultValue: Data("personalDetails.announce_call").nullish("no").pipe(
-        Transformers.WithheldNumbersAccepted(),
-      )
-      ,
       fieldset: {
         legend: {
           text: "If safe to call, does your phone accept calls from a withheld number?",
