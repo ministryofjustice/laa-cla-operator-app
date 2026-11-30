@@ -21,7 +21,7 @@ $moj-page-width: 1280px;
 @import "@ministryofjustice/frontend/moj/all";
 @import "@ministryofjustice/hmpps-forge/dist/moj-components/all";
 
-// UCD desktop layout
+// UCD desktop layout guide 
 $ucd-content-width: 1280px;
 $ucd-gutter: 50px;
 
@@ -159,4 +159,22 @@ $ucd-gutter: 50px;
   .moj-sub-navigation__link {
     white-space: nowrap;
   }
+}
+
+
+.govuk-summary-list__key {
+  display: none !important;
+  padding-bottom: 10px;
+
+}
+
+.govuk-summary-card__content {
+
+  margin-bottom: 10px;
+
+}
+
+.govuk-summary-list__value {
+  margin-bottom: 30px;
+  border-bottom: 1px solid #b1b4b6;
 }
