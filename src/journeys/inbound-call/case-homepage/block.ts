@@ -1,6 +1,7 @@
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
 import { GovUKButton } from "@ministryofjustice/hmpps-forge/govuk-components";
 import { MOJSubNavigation } from "@ministryofjustice/hmpps-forge/moj-components";
+import { GovUKSummaryList } from "@ministryofjustice/hmpps-forge/govuk-components";
 
 export const clientHomeBlock = CollectionBlock({
   collection: [
@@ -16,6 +17,21 @@ export const clientHomeBlock = CollectionBlock({
         { text: "Case history", href: "#history" },
       ],
     }),
+
+  GovUKSummaryList({
+  rows: [
+    {
+      key: { text: 'Name' },
+      value: { text: 'John Smith' },
+      actions: {
+        items: [
+          { href: '/change-name', text: 'Change', visuallyHiddenText: 'name' },
+        ],
+      },
+    },
+  ],
+}),
+
     GovUKButton({ text: "Continue to Scope" }),
   ],
 });
