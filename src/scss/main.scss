@@ -160,3 +160,21 @@ $ucd-gutter: 50px;
     white-space: nowrap;
   }
 }
+
+
+.govuk-summary-list__key {
+  display: none !important;
+  padding-bottom: 10px;
+
+}
+
+.govuk-summary-card__content {
+
+  margin-bottom: 10px;
+
+}
+
+.govuk-summary-list__value {
+  margin-bottom: 30px;
+  border-bottom: 1px solid #b1b4b6;
+}
