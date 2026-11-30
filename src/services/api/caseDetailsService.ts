@@ -45,6 +45,7 @@ export async function loadCase(
     const response = await configuredAxios.get<CaseDetails>(
       `/call_centre/api/v1/case/${caseId}`,
     );
+    console.log("Case loaded:", response.data)
     return response.data;
   }, "Error loading case");
 }
@@ -134,4 +135,25 @@ export async function saveAdaptationDetails(
     : await configuredAxios.post<saveAdaptationDetailsResponse>(url, body);
 
   return response.data;
+}
+
+/**
+ * Loads the adaptation details for a case.
+ *
+ * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
+ * @param {string} caseId The id of the case to load adaptation details for.
+ * @returns {Promise<Record<string, unknown>>} The adaptation details for the case.
+ */
+export async function loadAdaptationDetails(
+  axiosMiddleware: AxiosInstanceWrapper,
+  caseId: string,
+): Promise<Record<string, unknown>> {
+  return await handleApiCall(async () => {
+    const configuredAxios = configureAxiosInstance(axiosMiddleware);
+    const response = await configuredAxios.get<Record<string, unknown>>(
+      `/call_centre/api/v1/case/${caseId}/adaptation_details/`,
+    );
+    console.log("Adaptation details loaded:", response.data);
+    return response.data;
+  }, "Error loading adaptation details");
 }

@@ -5,6 +5,7 @@ import {
   searchCases,
   loadCase,
   saveAdaptationDetails,
+  loadAdaptationDetails,
 } from "./caseDetailsService.js";
 
 export * from "./baseApiService.js";
@@ -17,6 +18,7 @@ export const apiService = {
   createCase,
   loadCase,
   saveAdaptationDetails,
+  loadAdaptationDetails,
 
   /* c8 ignore next */
 };

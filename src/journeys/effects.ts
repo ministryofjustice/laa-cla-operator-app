@@ -79,6 +79,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  LoadAdaptationDetails: () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -376,6 +377,15 @@ export const InboundCallEffectsImplementation: Record<
       },
     );
   },
+  LoadAdaptationDetails: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+    const adaptationDetails = await deps.caseApi.loadAdaptationDetails(
+      authenticatedAxiosState,
+      _case.reference,
+    );
+    context.setData("adaptationDetails", adaptationDetails);
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -428,5 +438,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+  LoadAdaptationDetails: InboundCallEffectsRegistry.register(
+    "LoadAdaptationDetails",
+    InboundCallEffectsImplementation.LoadAdaptationDetails,
   ),
 };
