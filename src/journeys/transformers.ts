@@ -1,5 +1,6 @@
 import type { Deps } from "#src/journeys/api.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 
 export const transformers = new TransformerRegistry<Deps>();
 
@@ -79,5 +80,22 @@ export const Transformers = {
     (deps) =>
       (value: string, separator: string, ...args: string[]) =>
         [value, ...args].join(separator),
+  ),
+
+  /**
+   * Formats a phone number into the national format for the UK.
+   * @param {string} value - The input phone number string.
+   * @returns {string} - The formatted phone number, or the original value if it cannot be parsed.
+   */
+  PhoneNumber: transformers.register(
+    "PhoneNumber",
+    (deps) => (value: string) => {
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow falsy check for empty string
+      if (!value) {
+        return value;
+      }
+      const phone = parsePhoneNumberFromString(value, "GB");
+      return phone?.formatNational() ?? value;
+    },
   ),
 };

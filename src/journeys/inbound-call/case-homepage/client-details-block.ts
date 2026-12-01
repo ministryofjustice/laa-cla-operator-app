@@ -44,6 +44,7 @@ export const clientHomePersonalDetailsBlock = CollectionBlock({
           label: "Phone number",
           value: Data("personalDetails.mobile_phone"),
           link: clientDetailsUrl("phoneNumber"),
+          transformer: Transformers.PhoneNumber(),
         }),
         ...toRows({
           label: "Safe to call?",
