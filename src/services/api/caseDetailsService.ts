@@ -7,6 +7,7 @@ import type {
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  saveCaseNotesParams
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -130,3 +131,10 @@ export async function saveAdaptationDetails(
 
   return response.data;
 }
+
+export async function saveCaseNotes (
+  axiosMiddleware: AxiosInstanceWrapper,
+  caseId: string, 
+  body: 
+
+)
