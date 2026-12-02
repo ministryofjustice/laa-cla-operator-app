@@ -1,15 +1,16 @@
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
-import { GovUKButton } from "@ministryofjustice/hmpps-forge/govuk-components";
+import { GovUKButton,GovUKTextareaInput } from "@ministryofjustice/hmpps-forge/govuk-components";
 import { MOJSubNavigation } from "@ministryofjustice/hmpps-forge/moj-components";
 
 export const notesBlock = CollectionBlock({
   collection: [
-    
+   GovUKTextareaInput({
+  code: 'comments',
+  hint: 'Notepad',
+  rows: '8',
+  })
   ]
-
 })
-
-
 
 export const clientHomeBlock = CollectionBlock({
   collection: [
