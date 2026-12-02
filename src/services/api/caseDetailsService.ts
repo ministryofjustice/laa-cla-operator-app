@@ -6,6 +6,7 @@ import type {
   SearchCasesResponse,
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
+  ThirdPartyDetails,
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -47,6 +48,23 @@ export async function loadCase(
     );
     return response.data;
   }, "Error loading case");
+}
+
+/**
+ * Get third party details for a case.
+ * @param {AxiosInstanceWrapper} axiosMiddleware - Axios wrapper
+ * @param {string} caseId - Case ID
+ * @returns {Promise<ThirdPartyDetails>} Third party info
+ */
+export async function getThirdpartyDetails(
+  axiosMiddleware: AxiosInstanceWrapper,
+  caseId: string,
+): Promise<ThirdPartyDetails> {
+  const configuredAxios = configureAxiosInstance(axiosMiddleware);
+  const response = await configuredAxios.get<ThirdPartyDetails>(
+    `/call_centre/api/v1/case/${caseId}/thirdparty_details/`,
+  );
+  return response.data;
 }
 
 /**

@@ -1,5 +1,11 @@
-import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
-import { clientHomeBlock } from "../case-homepage/block.js";
+import {
+  step,
+  access,
+  Data,
+  Condition,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
+import { clientHomeBlock, clientDetailsBlock } from "./block.js";
+import { InboundCallEffects } from "#src/journeys/effects.js";
 
 export const clientCaseStep = step({
   code: "client-case-details",
@@ -8,5 +14,11 @@ export const clientCaseStep = step({
 
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
-  blocks: [clientHomeBlock],
+  blocks: [clientHomeBlock, clientDetailsBlock],
+  onAccess: [
+    access({
+      when: Data("case.thirdparty_details").match(Condition.IsRequired()),
+      effects: [InboundCallEffects.LoadThirdPartyDetails()],
+    }),
+  ],
 });
