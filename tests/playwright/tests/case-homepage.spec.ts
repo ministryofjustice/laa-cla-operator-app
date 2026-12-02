@@ -35,4 +35,10 @@ test.describe("case home page", () => {
       "Case history",
     ]);
   });
+
+  test("shows third party section", async ({ pages }) => {
+    const { caseHomePageDetails } = pages;
+    await caseHomePageDetails.goto();
+    await expect(caseHomePageDetails.thirdPartySection).toBeVisible();
+  });
 });

@@ -69,4 +69,8 @@ export class CaseHomePageDetails {
       .getByRole("navigation", { name: "Case sections" })
       .getByRole("link");
   }
+
+  get thirdPartySection(): Locator {
+    return this.page.getByRole("heading", { name: "Third Party Details" });
+  }
 }
