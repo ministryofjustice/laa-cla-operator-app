@@ -6,7 +6,8 @@ import type {
   SearchCasesResponse,
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
-  saveCaseNotesParams
+  saveClientNotesParams,
+  saveCaseNotesResponse
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -136,10 +137,24 @@ export async function saveAdaptationDetails(
 
   return response.data;
 }
+/**
+ * 
+ * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
+ * @param {boolean} isUpdate Whether to create (POST) or update (PATCH) the adaptation details.
+ * @param {string} caseId The ID of the case the adaptation details belong to.
+ * @returns 
+ */
 
 export async function saveCaseNotes (
   axiosMiddleware: AxiosInstanceWrapper,
   caseId: string, 
-  body: 
+  body: saveClientNotesParams,
 
-)
+): Promise<saveCaseNotesResponse> {
+
+  const configuredAxios = configureAxiosInstance(axiosMiddleware);
+  const url = `/call_centre/api/v1/case/${caseId}/`;
+
+  const response = await configuredAxios.patch<saveAdaptationDetailsResponse>(url, body)
+  return response.data;
+}

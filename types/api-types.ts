@@ -74,3 +74,13 @@ export interface saveAdaptationDetailsResponse {
   callback_preference: boolean;
   no_adaptations_required: boolean | null;
 }
+
+
+export interface saveClientNotesParams {
+  notes: string
+}
+
+
+export interface saveCaseNotesResponse {
+  
+}
