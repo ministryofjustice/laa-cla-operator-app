@@ -376,6 +376,17 @@ export const InboundCallEffectsImplementation: Record<
       },
     );
   },
+
+  saveClientNotes : (deps: Deps) => async (context:EffectFunctionContext ) => {
+
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+
+    await deps.caseApi.saveClientNotes(
+
+    )
+
+  }
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -428,5 +439,10 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+
+  saveClientNotes: InboundCallEffectsRegistry.register(
+    "saveClientNotes", 
+    InboundCallEffectsImplementation.saveClientNotes,
   ),
 };

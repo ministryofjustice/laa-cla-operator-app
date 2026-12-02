@@ -38,4 +38,10 @@ export interface CaseApiService {
     caseId: string,
     body: Record<string, unknown>,
   ) => Promise<saveAdaptationDetailsParams>;
+
+  saveClientNotes: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    body: string,
+  )=> Promise<void>; 
 }
