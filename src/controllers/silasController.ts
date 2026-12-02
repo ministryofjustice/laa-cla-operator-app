@@ -205,11 +205,8 @@ export async function callbackAction(
   try {
     await regenerateSession(req);
     const service = SilasService.factory(req.session.id);
-    console.log("Acquiring token", code);
     const response = await service.acquireTokenByCode(code);
-    console.log("Token acquired");
     if (!hasValidAccountResponse(response)) {
-      console.log("Invalid account response");
       await redirectHomeWithError(req, res, "Failed to save session");
       return;
     }
@@ -220,7 +217,6 @@ export async function callbackAction(
     session.account = response.account;
     session.isAuthenticated = true;
 
-    console.log("Session saved", session);
     await saveSession(req);
 
     res.redirect("/dashboard");
