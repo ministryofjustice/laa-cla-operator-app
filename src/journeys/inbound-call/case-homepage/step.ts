@@ -4,7 +4,7 @@ import {
   Data,
   Condition,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
-import { clientHomeBlock, clientDetailsBlock } from "./block.js";
+import { caseHomepageBlock } from "./block.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
 export const clientCaseStep = step({
@@ -14,7 +14,7 @@ export const clientCaseStep = step({
 
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
-  blocks: [clientHomeBlock, clientDetailsBlock],
+  blocks: [caseHomepageBlock],
   onAccess: [
     access({
       when: Data("case.thirdparty_details").match(Condition.IsRequired()),
