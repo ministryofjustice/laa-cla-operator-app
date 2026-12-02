@@ -40,7 +40,5 @@ test.describe("case home page", () => {
     const { caseHomePageDetails } = pages;
     await caseHomePageDetails.goto();
     await expect(caseHomePageDetails.thirdPartySection).toBeVisible();
+  });
 });
-});
-
-
