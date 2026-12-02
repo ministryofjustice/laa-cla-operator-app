@@ -81,6 +81,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  saveClientNotes:  () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -406,16 +407,23 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+  /**
+   * 
+   * @param deps 
+   * @returns 
+   */
 
   saveClientNotes : (deps: Deps) => async (context:EffectFunctionContext ) => {
 
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-    await deps.caseApi.saveClientNotes(
-
-    )
-
+    await deps.caseApi.saveCaseNotes (
+        _case.reference, 
+        {
+          notes: notes?.notes 
+        },
+    );
   }
 };
 
