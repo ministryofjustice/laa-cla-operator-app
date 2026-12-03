@@ -16,12 +16,12 @@
     "proxy-addr": "2.0.8",
     "qs": "6.16.1",
     "tar": "7.5.22",
-    "ws": "8.21.3",
+    "ws": "8.23.1",
     "zod": "4.6.6"
   },
   "overrides": {
     "@ministryofjustice/hmpps-forge": {
-      "ws": "8.23.0"
+      "ws": "8.23.1"
     },
     "router": {
       "path-to-regexp": "8.4.2"
