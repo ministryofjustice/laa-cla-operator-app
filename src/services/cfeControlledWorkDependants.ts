@@ -36,7 +36,7 @@ interface DependantRecordOptions {
  * @param {number} years The number of years to subtract
  * @returns {string} The resulting ISO date
  */
-function dateYearsBefore(date: Date, years: number): string {
+export function dateYearsBefore(date: Date, years: number): string {
   const year = date.getUTCFullYear() - years;
   const month = date.getUTCMonth();
   const day = Math.min(
