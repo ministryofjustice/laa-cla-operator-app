@@ -7,6 +7,7 @@ import type {
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  CaseLogResponse,
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -129,4 +130,18 @@ export async function saveAdaptationDetails(
     : await configuredAxios.post<saveAdaptationDetailsResponse>(url, body);
 
   return response.data;
+}
+
+export async function loadCaseEventLogs(
+  axiosMiddleware: AxiosInstanceWrapper,
+  caseId: string,
+): Promise<CaseLogResponse[]> {
+  return await handleApiCall(async () => {
+    const configuredAxios = configureAxiosInstance(axiosMiddleware);
+    const response = await configuredAxios.get<CaseLogResponse[]>(
+      `/call_centre/api/v1/case/${caseId}/logs/`,
+    );
+    console.log("Case event logs response:", response.data);
+    return response.data;
+  }, "Error fetching case logs");
 }

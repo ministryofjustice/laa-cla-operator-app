@@ -81,6 +81,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  LoadCaseEventLogs: () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -406,6 +407,12 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+  LoadCaseEventLogs: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+    const eventLogs = await deps.caseApi.loadCaseEventLogs(authenticatedAxiosState, _case.reference);
+    context.setData("eventLogs", eventLogs);
+  }
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -466,5 +473,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+  LoadCaseEventLogs: InboundCallEffectsRegistry.register(
+    "LoadCaseEventLogs",
+    InboundCallEffectsImplementation.LoadCaseEventLogs,
   ),
 };

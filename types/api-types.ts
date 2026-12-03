@@ -97,3 +97,13 @@ export interface saveAdaptationDetailsResponse {
   callback_preference: boolean;
   no_adaptations_required: boolean | null;
 }
+
+
+export interface CaseLogResponse {
+  code: string;
+  created: string;
+  created_by: string;
+  description: string;
+  notes: string;
+  type: string;
+}
