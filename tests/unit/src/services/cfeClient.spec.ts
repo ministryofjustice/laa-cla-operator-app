@@ -3,10 +3,13 @@ import { describe, it } from "mocha";
 import {
   CfeClient,
   CfeClientError,
-  DEFAULT_CFE_STAGING_ORIGIN,
+  getCfeOrigin,
   type CfeAssessmentResponse,
 } from "#src/services/cfeClient.js";
-import { createSyntheticCfeAssessment } from "#src/services/cfeSyntheticFixture.js";
+import { createSyntheticCfeAssessment } from "#tests/unit/fixtures/cfeAssessmentRequest.js";
+
+const DEFAULT_CFE_STAGING_ORIGIN =
+  "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk";
 
 const proceedingResult = {
   ccms_code: "DA001",
@@ -56,13 +59,60 @@ const response = (
   );
 
 describe("CfeClient", () => {
+  it("requires a configured origin and rejects invalid addresses", () => {
+    for (const address of [
+      undefined,
+      "",
+      "not a URL",
+      "http://example.test",
+      "https://example.test/path",
+      "https://example.test\\",
+      "https://example.test ",
+      "https://example.test?",
+      "https://example.test#",
+      "https://user:password@example.test",
+    ]) {
+      assert.throws(
+        () => getCfeOrigin(address),
+        (error: unknown) =>
+          error instanceof CfeClientError && error.code === "configuration",
+      );
+    }
+    assert.equal(
+      getCfeOrigin(DEFAULT_CFE_STAGING_ORIGIN),
+      DEFAULT_CFE_STAGING_ORIGIN,
+    );
+    assert.equal(
+      getCfeOrigin("https://cfe-civil.cloud-platform.service.justice.gov.uk"),
+      "https://cfe-civil.cloud-platform.service.justice.gov.uk",
+    );
+  });
+
+  it("fails configuration when no origin is configured", () => {
+    const saved = process.env.CFE_API_BASE_URL;
+    delete process.env.CFE_API_BASE_URL;
+    try {
+      assert.throws(
+        () => new CfeClient(),
+        (error: unknown) =>
+          error instanceof CfeClientError && error.code === "configuration",
+      );
+    } finally {
+      if (saved === undefined) delete process.env.CFE_API_BASE_URL;
+      else process.env.CFE_API_BASE_URL = saved;
+    }
+  });
+
   it("submits only the synthetic v7 controlled-work fixture to staging", async () => {
     const calls: Array<{ input: RequestInfo | URL; init?: RequestInit }> = [];
     const fetchImpl: typeof fetch = async (input, init) => {
       calls.push({ input, init });
       return response(validResponse);
     };
-    const client = new CfeClient({ fetchImpl });
+    const client = new CfeClient({
+      baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
+      fetchImpl,
+    });
     const request = createSyntheticCfeAssessment("2026-11-05");
 
     const result = await client.submitAssessment(request);
@@ -84,9 +134,18 @@ describe("CfeClient", () => {
     assert.equal("client_reference_id" in request.assessment, false);
   });
 
-  it("rejects hosts other than the CFE staging origin", () => {
+  it("accepts the production CFE origin", () => {
+    assert.doesNotThrow(
+      () =>
+        new CfeClient({
+          baseUrl: "https://cfe-civil.cloud-platform.service.justice.gov.uk",
+        }),
+    );
+  });
+
+  it("rejects an invalid origin", () => {
     assert.throws(
-      () => new CfeClient({ baseUrl: "https://cfe.example.test" }),
+      () => new CfeClient({ baseUrl: "https://example.test/path" }),
       (error: unknown) =>
         error instanceof CfeClientError && error.code === "configuration",
     );
@@ -94,6 +153,7 @@ describe("CfeClient", () => {
 
   it("reports unexpected HTTP statuses without parsing a result", async () => {
     const client = new CfeClient({
+      baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
       fetchImpl: async () => response({ detail: "invalid" }, 422),
     });
 
@@ -108,6 +168,7 @@ describe("CfeClient", () => {
 
   it("reports network failures explicitly", async () => {
     const client = new CfeClient({
+      baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
       fetchImpl: async () => {
         throw new TypeError("network unavailable");
       },
@@ -122,6 +183,7 @@ describe("CfeClient", () => {
 
   it("reports timeouts explicitly", async () => {
     const client = new CfeClient({
+      baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
       fetchImpl: async () => {
         throw new DOMException("timed out", "TimeoutError");
       },
@@ -136,6 +198,7 @@ describe("CfeClient", () => {
 
   it("rejects malformed or incomplete v7 responses", async () => {
     const client = new CfeClient({
+      baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
       fetchImpl: async () =>
         response({
           ...validResponse,
@@ -158,6 +221,7 @@ describe("CfeClient", () => {
 
   it("reports invalid JSON responses explicitly", async () => {
     const client = new CfeClient({
+      baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
       fetchImpl: async () => response("not json", 200, "text/plain"),
     });
 

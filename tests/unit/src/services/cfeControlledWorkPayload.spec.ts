@@ -1063,6 +1063,7 @@ describe("controlled-work CFE payload construction", () => {
       const response = eligibleResponse("SE003");
       const bodies: unknown[] = [];
       const client = new CfeClient({
+        baseUrl: "https://cfe.example.test",
         fetchImpl: async (_input, init) => {
           bodies.push(JSON.parse(String(init?.body)));
           return new Response(JSON.stringify(response), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -1082,6 +1083,7 @@ describe("controlled-work CFE payload construction", () => {
       const response = eligibleResponse("IM030");
       const bodies: unknown[] = [];
       const client = new CfeClient({
+        baseUrl: "https://cfe.example.test",
         fetchImpl: async (_input, init) => {
           bodies.push(JSON.parse(String(init?.body)));
           return new Response(JSON.stringify(response), { status: 200, headers: { "Content-Type": "application/json" } });
