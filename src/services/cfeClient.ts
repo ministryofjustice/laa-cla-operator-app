@@ -151,8 +151,6 @@ export class CfeClientError extends Error {
   }
 }
 
-const STAGING_ORIGIN =
-  "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk";
 const DEFAULT_TIMEOUT_MS = 10_000;
 const MAX_TIMEOUT_MS = 30_000;
 const MIN_TIMEOUT_MS = 1;
@@ -341,7 +339,7 @@ const isOverallResultSummary = (value: unknown): boolean => {
 };
 
 /**
- * Validates assessment metadata used by the synthetic result page.
+ * Validates assessment metadata used by the result page.
  * @param {unknown} value Candidate assessment metadata.
  * @returns {boolean} True when metadata and optional remarks are valid.
  */
@@ -423,33 +421,21 @@ const isCfeAssessmentResponse = (
 };
 
 /**
- * Parses the configured URL and returns a safe staging origin.
- * @param {string} baseUrl Configured origin.
- * @returns {URL} Parsed staging URL.
+ * Validates the configured HTTPS origin shared by the CFE clients.
+ * @param {string | undefined} baseUrl Configured origin.
+ * @returns {string} Validated origin.
  */
-const parseStagingUrl = (baseUrl: string): URL => {
-  try {
-    return new URL(baseUrl);
-  } catch (error) {
+export const getCfeOrigin = (baseUrl: string | undefined): string => {
+  if (baseUrl === undefined || baseUrl === "") {
     throw new CfeClientError(
       "configuration",
-      "CFE base URL must be the CFE staging origin.",
-      undefined,
-      { cause: error },
+      "CFE base URL must be a valid HTTPS origin.",
     );
   }
-};
-
-/**
- * Creates the only assessment URL accepted by this staging-only client.
- * @param {string} baseUrl Configured origin.
- * @returns {string} The fixed v7 assessment endpoint.
- */
-const getAssessmentUrl = (baseUrl: string): string => {
-  const url = parseStagingUrl(baseUrl);
-
+  const url = parseCfeUrl(baseUrl);
   if (
-    url.origin !== STAGING_ORIGIN ||
+    !/^https:\/\/[^/?#\\\s]+\/?$/iu.test(baseUrl) ||
+    url.protocol !== "https:" ||
     url.pathname !== "/" ||
     url.search !== "" ||
     url.hash !== "" ||
@@ -458,15 +444,33 @@ const getAssessmentUrl = (baseUrl: string): string => {
   ) {
     throw new CfeClientError(
       "configuration",
-      "Synthetic CFE assessments are restricted to the CFE staging origin.",
+      "CFE base URL must be an HTTPS origin without a path, query, fragment or credentials.",
     );
   }
 
-  return `${STAGING_ORIGIN}/v7/assessments`;
+  return url.origin;
 };
 
 /**
- * A typed HTTP client for controlled-work submissions to CFE staging.
+ * Parses the configured URL and classifies invalid values.
+ * @param {string} baseUrl Configured origin.
+ * @returns {URL} Parsed URL.
+ */
+function parseCfeUrl(baseUrl: string): URL {
+  try {
+    return new URL(baseUrl);
+  } catch (error) {
+    throw new CfeClientError(
+      "configuration",
+      "CFE base URL must be a valid HTTPS origin.",
+      undefined,
+      { cause: error },
+    );
+  }
+}
+
+/**
+ * A typed HTTP client for controlled-work submissions to CFE.
  */
 export class CfeClient {
   private readonly url: string;
@@ -474,16 +478,14 @@ export class CfeClient {
   private readonly fetchImpl: typeof fetch;
 
   /**
-   * Creates a CFE client restricted to the documented staging origin.
-   * @param options Optional endpoint, timeout, and fetch implementation.
-   */
-  /**
-   * Creates a CFE client restricted to the documented staging origin.
+   * Creates a CFE client for the configured origin.
    * @param {CfeClientOptions} options Optional endpoint, timeout, and fetch implementation.
    */
   constructor(options: CfeClientOptions = {}) {
-    this.url = getAssessmentUrl(options.baseUrl ?? STAGING_ORIGIN);
-    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.url = `${getCfeOrigin(options.baseUrl ?? process.env.CFE_API_BASE_URL)}/v7/assessments`;
+    this.timeoutMs =
+      options.timeoutMs ??
+      Number(process.env.CFE_REQUEST_TIMEOUT_MS ?? DEFAULT_TIMEOUT_MS);
     this.fetchImpl = options.fetchImpl ?? fetch;
 
     if (
@@ -521,7 +523,7 @@ export class CfeClient {
       ) {
         throw new CfeClientError(
           "timeout",
-          "The CFE staging request timed out. No assessment result was returned.",
+          "The CFE request timed out. No assessment result was returned.",
           undefined,
           { cause: error },
         );
@@ -529,7 +531,7 @@ export class CfeClient {
 
       throw new CfeClientError(
         "network",
-        "The CFE staging service could not be reached. No assessment result was returned.",
+        "The CFE service could not be reached. No assessment result was returned.",
         undefined,
         { cause: error },
       );
@@ -538,7 +540,7 @@ export class CfeClient {
     if (response.status !== SUCCESS_STATUS) {
       throw new CfeClientError(
         "http",
-        `CFE staging returned HTTP ${response.status}. No assessment result was returned.`,
+        `CFE returned HTTP ${response.status}. No assessment result was returned.`,
         response.status,
       );
     }
@@ -548,7 +550,7 @@ export class CfeClient {
     if (!isCfeAssessmentResponse(responseBody)) {
       throw new CfeClientError(
         "invalid-response",
-        "CFE staging returned a response that does not match the v7 contract.",
+        "CFE returned a response that does not match the v7 contract.",
         response.status,
       );
     }
@@ -568,11 +570,9 @@ const parseJsonResponse = async (response: Response): Promise<unknown> => {
   } catch (error) {
     throw new CfeClientError(
       "invalid-response",
-      "CFE staging returned invalid JSON. No assessment result was returned.",
+      "CFE returned invalid JSON. No assessment result was returned.",
       response.status,
       { cause: error },
     );
   }
 };
-
-export const DEFAULT_CFE_STAGING_ORIGIN = STAGING_ORIGIN;

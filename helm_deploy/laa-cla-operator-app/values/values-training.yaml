@@ -31,6 +31,8 @@ autoscaling:
   enabled: false
 
 envVars:
+  CFE_API_BASE_URL:
+    value: "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk"
   BACKEND_BASE_URL:
     value: "http://cla-backend-app.laa-cla-backend-training.svc.cluster.local"
   NODE_ENV:

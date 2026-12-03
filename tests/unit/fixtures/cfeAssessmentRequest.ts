@@ -1,4 +1,4 @@
-import type { CfeAssessmentRequest } from "./cfeClient.js";
+import type { CfeAssessmentRequest } from "#src/services/cfeClient.js";
 
 const SYNTHETIC_DATE_OF_BIRTH = "1980-01-01";
 const SYNTHETIC_PROCEEDING_CODE = "DA001";
@@ -7,7 +7,7 @@ const ISO_DATE_START_INDEX = 0;
 const ISO_DATE_END_INDEX = 10;
 
 /**
- * Creates the documented synthetic controlled-work payload for CFE staging.
+ * Creates a fixed controlled-work payload for automated tests only.
  * @param {string} submissionDate Synthetic submission date.
  * @returns {CfeAssessmentRequest} Fixed test data with no case or client identifiers.
  */
