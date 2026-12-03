@@ -1,4 +1,4 @@
-import { Answer, Condition, Conditional, Self, validation } from '@ministryofjustice/hmpps-forge/core/authoring'
+import { Answer, Condition, Conditional, Self, or, validation } from '@ministryofjustice/hmpps-forge/core/authoring'
 import { HtmlBlock, type BlockDefinition } from '@ministryofjustice/hmpps-forge/core/components'
 import {
   GovUKDetails,
@@ -59,6 +59,10 @@ const validHousingFrequency = moneyConditions.register(
   () => (value, housingPayments) =>
     isValidHousingPaymentFrequency(value, { housing_payments: housingPayments }),
 )
+const zeroHousingPayment = moneyConditions.register(
+  'IsZeroHousingPayment',
+  () => (value) => parseSharedOwnershipHousingCost(value) === ZERO,
+)
 const positiveBenefitAmount = moneyConditions.register(
   'IsPositiveHousingBenefit',
   () => (value) => {
@@ -68,13 +72,18 @@ const positiveBenefitAmount = moneyConditions.register(
 )
 const benefitWithinCosts = moneyConditions.register(
   'IsHousingBenefitWithinHousingCosts',
-  () => (value: unknown, housingCosts: SharedHousingCostValues) =>
-    isHousingBenefitWithinSharedHousingCosts(value, {
+  () => (value: unknown, housingCosts: SharedHousingCostValues) => {
+    const benefit = parseSharedOwnershipHousingCost(value)
+    if (parseSharedOwnershipHousingCost(housingCosts.rent) === ZERO && benefit !== undefined && benefit > ZERO) {
+      return false
+    }
+    return isHousingBenefitWithinSharedHousingCosts(value, {
       ...housingCosts,
       rent: housingCosts.rent,
       mortgage: '0',
       combinedFrequency: housingCosts.combinedFrequency,
-    }),
+    })
+  },
 )
 
 const householdTag: BlockDefinition = {
@@ -124,7 +133,10 @@ const housingPaymentFrequencyField = GovUKRadioInput({
   items: HOUSING_FREQUENCIES,
   validWhen: [
     validation({
-      condition: Self().match(validHousingFrequency(Answer('housing_payments'))),
+      condition: or(
+        Answer('housing_payments').match(zeroHousingPayment()),
+        Self().match(validHousingFrequency(Answer('housing_payments'))),
+      ),
       message: 'Select frequency of housing payments.',
     }),
   ],
