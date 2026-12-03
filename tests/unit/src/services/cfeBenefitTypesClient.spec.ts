@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "mocha";
-import {
-  CfeClientError,
-  DEFAULT_CFE_STAGING_ORIGIN,
-} from "#src/services/cfeClient.js";
+import { CfeClientError } from "#src/services/cfeClient.js";
 import { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesClient.js";
+
+const DEFAULT_CFE_STAGING_ORIGIN =
+  "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk";
 
 const response = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
@@ -13,6 +13,45 @@ const response = (body: unknown, status = 200): Response =>
   });
 
 describe("CFE benefit type client", () => {
+  it("requires an origin and accepts both deployment addresses", async () => {
+    const saved = process.env.CFE_API_BASE_URL;
+    delete process.env.CFE_API_BASE_URL;
+    try {
+      for (const baseUrl of [
+        undefined,
+        "",
+        "invalid",
+        "http://example.test",
+        "https://example.test/path",
+        "https://user:password@example.test",
+      ]) {
+        await assert.rejects(
+          getBenefitTypeSuggestions({
+            baseUrl,
+            fetchImpl: async () => response([]),
+          }),
+          (error: unknown) =>
+            error instanceof CfeClientError && error.code === "configuration",
+        );
+      }
+      for (const baseUrl of [
+        DEFAULT_CFE_STAGING_ORIGIN,
+        "https://cfe-civil.cloud-platform.service.justice.gov.uk",
+      ]) {
+        assert.deepEqual(
+          await getBenefitTypeSuggestions({
+            baseUrl,
+            fetchImpl: async () => response([]),
+          }),
+          [],
+        );
+      }
+    } finally {
+      if (saved === undefined) delete process.env.CFE_API_BASE_URL;
+      else process.env.CFE_API_BASE_URL = saved;
+    }
+  });
+
   it("loads applicable unique benefit names from the staging reference endpoint", async () => {
     const calls: Array<{ input: RequestInfo | URL; init?: RequestInit }> = [];
     const benefitTypes = [
@@ -55,10 +94,10 @@ describe("CFE benefit type client", () => {
     );
   });
 
-  it("rejects hosts other than the CFE staging origin", async () => {
+  it("rejects an invalid CFE origin", async () => {
     await assert.rejects(
       getBenefitTypeSuggestions({
-        baseUrl: "https://cfe.example.test",
+        baseUrl: "https://cfe.example.test/path",
         fetchImpl: async () => response([]),
       }),
       (error: unknown) =>

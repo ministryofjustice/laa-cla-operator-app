@@ -1,4 +1,13 @@
+import { createHash } from 'node:crypto'
 import type { FinancialEligibilitySession } from './context.type.js'
+
+export function controlledWorkFingerprint(session: FinancialEligibilitySession, caseId: string): string {
+  return createHash('sha256').update(JSON.stringify([
+    session.financialEligibilityDrafts?.[caseId],
+    session.controlledWorkAnswers?.[caseId],
+    session.casePatternDrafts?.[caseId],
+  ])).digest('hex')
+}
 
 export function invalidatePreparedEligibilitySnapshot(
   session: FinancialEligibilitySession,
@@ -7,8 +16,9 @@ export function invalidatePreparedEligibilitySnapshot(
   if (session.preparedEligibilitySnapshots) {
     delete session.preparedEligibilitySnapshots[caseId]
   }
-  if (session.preparedControlledWork) {
-    delete session.preparedControlledWork[caseId]
+  const assessment = session.controlledWorkAssessments?.[caseId]
+  if (assessment && assessment.fingerprint !== controlledWorkFingerprint(session, caseId)) {
+    delete session.controlledWorkAssessments?.[caseId]
   }
 }
 
