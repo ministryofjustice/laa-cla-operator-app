@@ -1,126 +1,6 @@
-import express from "express";
-import type { NextFunction, Request, Response } from "express";
-import { CfeClient, CfeClientError } from "#src/services/cfeClient.js";
 import type { CfeAssessmentResponse } from "#src/services/cfeClient.js";
-import { createSyntheticCfeAssessment } from "#src/services/cfeSyntheticFixture.js";
-import { requireAuth } from "#src/middleware/apiMiddleware.js";
 
-const DEMO_PATH = "/dev/cfe-synthetic-assessment";
-const NOT_FOUND_STATUS = 404;
-const SEE_OTHER_STATUS = 303;
 const MIN_REMARK_ITEMS = 1;
-
-/**
- * Allows the test page only when explicitly enabled outside production.
- * @param {string | undefined} environment Runtime environment name.
- * @param {string | undefined} enabled Explicit feature flag value.
- * @returns {boolean} True only when the flag is enabled outside production.
- */
-export const isSyntheticCfeDemoEnabled = (
-  environment = process.env.NODE_ENV,
-  enabled = process.env.CFE_SYNTHETIC_DEMO_ENABLED,
-): boolean => environment !== "production" && enabled === "true";
-
-/**
- * Maps an explicit CFE client failure to a safe operator-facing message.
- * @param {CfeClientError} error Typed failure from the CFE client.
- * @returns {string} User-safe error text without response bodies or credentials.
- */
-const getPublicErrorMessage = (error: CfeClientError): string => {
-  switch (error.code) {
-    case "configuration":
-      return "The synthetic CFE demonstration is not configured for staging.";
-    case "timeout":
-      return "The CFE staging request timed out. No result was returned.";
-    case "network":
-      return "The CFE staging service could not be reached. No result was returned.";
-    case "http":
-      return `CFE staging returned HTTP ${error.status ?? "an unexpected status"}. No result was returned.`;
-    case "invalid-response":
-      return "CFE staging returned a response that did not match the v7 contract. No result was shown.";
-  }
-};
-
-/**
- * Creates the separately gated synthetic CFE demonstration routes.
- * @returns {express.Router} Router for the one-off demo page and POST action.
- */
-const createRouter = (): express.Router => {
-  const router = express.Router();
-
-  /**
-   * Hides the demonstration route unless its non-production flag is enabled.
-   * @param {Request} _req Express request.
-   * @param {Response} res Express response.
-   * @param {NextFunction} next Express continuation.
-   * @returns {void} Calls the next middleware or sends a not-found response.
-   */
-  const demoGate = (_req: Request, res: Response, next: NextFunction): void => {
-    if (!isSyntheticCfeDemoEnabled()) {
-      res.sendStatus(NOT_FOUND_STATUS);
-      return;
-    }
-    next();
-  };
-
-  router.get(
-    DEMO_PATH,
-    demoGate,
-    requireAuth,
-    (req: Request, res: Response): void => {
-      const { session } = req;
-      const { syntheticCfeDemoError: error, syntheticCfeAssessment: response } =
-        session;
-      delete session.syntheticCfeDemoError;
-      const breakdown = response === undefined ? [] : getBreakdown(response);
-      const remarks = response === undefined ? [] : getRemarks(response);
-
-      res.render("main/dev/cfe-synthetic-assessment.njk", {
-        error,
-        response,
-        breakdown,
-        remarks,
-      });
-    },
-  );
-
-  router.post(
-    DEMO_PATH,
-    demoGate,
-    requireAuth,
-    async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-      if (req.session.syntheticCfeAssessment !== undefined) {
-        res.redirect(SEE_OTHER_STATUS, DEMO_PATH);
-        return;
-      }
-
-      try {
-        const client = new CfeClient({
-          baseUrl: process.env.CFE_API_BASE_URL,
-          timeoutMs: Number(process.env.CFE_REQUEST_TIMEOUT_MS ?? "10000"),
-        });
-        const assessmentResponse = await client.submitAssessment(
-          createSyntheticCfeAssessment(),
-        );
-        // Express session state belongs to this request and is assigned after the awaited CFE call.
-        // eslint-disable-next-line require-atomic-updates -- The request-scoped session receives the result after the CFE response.
-        req.session.syntheticCfeAssessment = assessmentResponse;
-      } catch (error) {
-        if (!(error instanceof CfeClientError)) {
-          next(error);
-          return;
-        }
-        const publicErrorMessage = getPublicErrorMessage(error);
-        // eslint-disable-next-line require-atomic-updates -- The request-scoped session receives the mapped error after the CFE call.
-        req.session.syntheticCfeDemoError = publicErrorMessage;
-      }
-
-      res.redirect(SEE_OTHER_STATUS, DEMO_PATH);
-    },
-  );
-
-  return router;
-};
 
 interface CfeBreakdownLine {
   label: string;
@@ -137,7 +17,9 @@ interface CfeBreakdownGroup {
  * @param {CfeAssessmentResponse} response Validated CFE response.
  * @returns {CfeBreakdownGroup[]} Grouped values for the template.
  */
-function getBreakdown(response: CfeAssessmentResponse): CfeBreakdownGroup[] {
+export function getBreakdown(
+  response: CfeAssessmentResponse,
+): CfeBreakdownGroup[] {
   const groups = new Map<string, CfeBreakdownLine[]>();
   const currency = new Intl.NumberFormat("en-GB", {
     style: "currency",
@@ -249,7 +131,7 @@ function getBreakdown(response: CfeAssessmentResponse): CfeBreakdownGroup[] {
  * @param {CfeAssessmentResponse} response Validated CFE response.
  * @returns {Array<{ label: string; detail: string }>} Non-empty remark paths and exact returned details.
  */
-function getRemarks(response: CfeAssessmentResponse): Array<{
+export function getRemarks(response: CfeAssessmentResponse): Array<{
   label: string;
   detail: string;
 }> {
@@ -279,11 +161,11 @@ function getRemarks(response: CfeAssessmentResponse): Array<{
       for (const [key, nestedValue] of Object.entries(value)) {
         visit(nestedValue, path !== "" ? `${path}.${key}` : key);
       }
+    } else if (typeof value === "string" && value !== "") {
+      flattened.push({ label: path, detail: value });
     }
   };
 
   visit(remarks, "");
   return flattened;
 }
-
-export default createRouter();

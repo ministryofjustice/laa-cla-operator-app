@@ -1,7 +1,4 @@
-import {
-  CfeClientError,
-  DEFAULT_CFE_STAGING_ORIGIN,
-} from "#src/services/cfeClient.js";
+import { CfeClientError, getCfeOrigin } from "#src/services/cfeClient.js";
 
 interface CfeStateBenefitType {
   name: string;
@@ -63,46 +60,12 @@ function isCfeStateBenefitType(value: unknown): value is CfeStateBenefitType {
 }
 
 /**
- * Parses the configured staging URL.
- * @param {string} baseUrl Configured CFE origin.
- * @returns {URL} Parsed staging URL.
- */
-function parseStagingUrl(baseUrl: string): URL {
-  try {
-    return new URL(baseUrl);
-  } catch (error) {
-    throw new CfeClientError(
-      "configuration",
-      "CFE benefit reference data is restricted to the CFE staging origin.",
-      undefined,
-      { cause: error },
-    );
-  }
-}
-
-/**
- * Validates the configured staging URL and returns the fixed CFE reference endpoint.
- * @param {string} baseUrl Configured origin.
+ * Validates the configured origin and returns the fixed CFE reference endpoint.
+ * @param {string | undefined} baseUrl Configured origin.
  * @returns {string} The validated state-benefit endpoint.
  */
-function getStateBenefitTypesUrl(baseUrl: string): string {
-  const url = parseStagingUrl(baseUrl);
-
-  if (
-    url.origin !== DEFAULT_CFE_STAGING_ORIGIN ||
-    url.pathname !== "/" ||
-    url.search !== "" ||
-    url.hash !== "" ||
-    url.username !== "" ||
-    url.password !== ""
-  ) {
-    throw new CfeClientError(
-      "configuration",
-      "CFE benefit reference data is restricted to the CFE staging origin.",
-    );
-  }
-
-  return `${DEFAULT_CFE_STAGING_ORIGIN}${STATE_BENEFIT_TYPES_PATH}`;
+function getStateBenefitTypesUrl(baseUrl: string | undefined): string {
+  return `${getCfeOrigin(baseUrl)}${STATE_BENEFIT_TYPES_PATH}`;
 }
 
 /**
@@ -139,7 +102,7 @@ function throwFetchError(error: unknown): never {
   ) {
     throw new CfeClientError(
       "timeout",
-      "The CFE staging benefit-reference request timed out. No benefit suggestions were returned.",
+      "The CFE benefit-reference request timed out. No benefit suggestions were returned.",
       undefined,
       { cause: error },
     );
@@ -147,7 +110,7 @@ function throwFetchError(error: unknown): never {
 
   throw new CfeClientError(
     "network",
-    "The CFE staging service could not be reached for benefit suggestions.",
+    "The CFE service could not be reached for benefit suggestions.",
     undefined,
     { cause: error },
   );
@@ -164,7 +127,7 @@ async function parseResponseBody(response: Response): Promise<unknown> {
   } catch (error) {
     throw new CfeClientError(
       "invalid-response",
-      "CFE staging returned invalid JSON for benefit reference data.",
+      "CFE returned invalid JSON for benefit reference data.",
       response.status,
       { cause: error },
     );
@@ -192,7 +155,7 @@ async function requestStateBenefitTypes(
   if (response.status !== SUCCESS_STATUS) {
     throw new CfeClientError(
       "http",
-      `CFE staging returned HTTP ${response.status} for benefit reference data.`,
+      `CFE returned HTTP ${response.status} for benefit reference data.`,
       response.status,
     );
   }
@@ -216,7 +179,7 @@ function getBenefitNames(responseBody: unknown, status: number): string[] {
   ) {
     throw new CfeClientError(
       "invalid-response",
-      "CFE staging returned invalid state-benefit reference data.",
+      "CFE returned invalid state-benefit reference data.",
       status,
     );
   }
@@ -243,9 +206,7 @@ export async function getBenefitTypeSuggestions(
 ): Promise<string[]> {
   const timeoutMs = getTimeoutMs(options.timeoutMs);
   const url = getStateBenefitTypesUrl(
-    options.baseUrl ??
-      process.env.CFE_API_BASE_URL ??
-      DEFAULT_CFE_STAGING_ORIGIN,
+    options.baseUrl ?? process.env.CFE_API_BASE_URL,
   );
   const { responseBody, status } = await requestStateBenefitTypes(
     url,

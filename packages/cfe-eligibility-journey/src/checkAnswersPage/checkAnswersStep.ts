@@ -4,6 +4,7 @@ import { checkYourAnswersHeading, detailsHeading, aboutYouSummaryList, benefitsS
 import { FinancialEligibilityEffects, PatternEffects } from '../effects.js'
 import type { StepDefinition } from '../authoring.js'
 import { HtmlBlock } from '@ministryofjustice/hmpps-forge/core/components'
+import { GovUKInsetText } from '@ministryofjustice/hmpps-forge/govuk-components'
 import { CONTROLLED_WORK_DATA_KEYS, ControlledWorkEffects } from '../controlledWork/controlledWorkEffects.js'
 import { controlledWorkCheckAnswersBlocks } from './controlledWorkCheckAnswersBlock.js'
 
@@ -34,7 +35,10 @@ export const checkAnswersStep: StepDefinition = step({
       Data(CONTROLLED_WORK_DATA_KEYS.complete).match(Condition.Equals(true)),
     ),
   },
-  blocks: [financialEligibilityCheckAnswers, controlledWorkCheckAnswers, checkYourAnswersForgeJourneyActions],
+  blocks: [
+    GovUKInsetText({ text: Data('cfeSubmissionError'), visibleWhen: Data('cfeSubmissionError').match(Condition.IsRequired()) }),
+    financialEligibilityCheckAnswers, controlledWorkCheckAnswers, checkYourAnswersForgeJourneyActions,
+  ],
   onAccess: [
     access({
       effects: [
@@ -62,6 +66,10 @@ export const checkAnswersStep: StepDefinition = step({
           redirect({
             when: Data('submissionMissingStep').match(Condition.IsRequired()),
             goto: Format('/cases/%1/cfe-eligibility/change/%2', Params('caseId'), Data('submissionMissingStep')),
+          }),
+          redirect({
+            when: Data('cfeSubmissionFailed').match(Condition.Equals(true)),
+            goto: 'check-answers',
           }),
           redirect({
             goto: 'submission-ready',
