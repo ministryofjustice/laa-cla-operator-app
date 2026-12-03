@@ -7,14 +7,17 @@ const proceedingResult = {
   lower_threshold: 0,
   result: "eligible",
 };
+const assessmentCounts = new Map<string, number>();
 
-let assessmentCount = 0;
-
-export const cfeSyntheticHandlers = [
+export const cfeMockResponseHandlers = [
+  http.get(
+    "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk/state_benefit_type",
+    () =>
+      HttpResponse.json([{ name: "Child Benefit", label: "child_benefit" }]),
+  ),
   http.post(
     "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk/v7/assessments",
     async ({ request }) => {
-      assessmentCount += 1;
       const requestBody = (await request.json()) as {
         assessment?: { level_of_help?: string };
         applicant?: { date_of_birth?: string };
@@ -22,7 +25,7 @@ export const cfeSyntheticHandlers = [
 
       if (
         requestBody.assessment?.level_of_help !== "controlled" ||
-        requestBody.applicant?.date_of_birth !== "1980-01-01"
+        typeof requestBody.applicant?.date_of_birth !== "string"
       ) {
         return HttpResponse.json(
           { detail: "Unexpected test request" },
@@ -30,7 +33,13 @@ export const cfeSyntheticHandlers = [
         );
       }
 
-      const totalGrossIncome = assessmentCount === 1 ? 1234 : 9876;
+      if (requestBody.applicant.date_of_birth.endsWith("-12-31")) {
+        return HttpResponse.json({ detail: "Mock failure" }, { status: 503 });
+      }
+      const requestKey = JSON.stringify(requestBody);
+      const assessmentCount = (assessmentCounts.get(requestKey) ?? 0) + 1;
+      assessmentCounts.set(requestKey, assessmentCount);
+      const totalGrossIncome = 1234;
       return HttpResponse.json({
         timestamp: "2026-11-05T00:00:00Z",
         version: "7",
@@ -58,11 +67,11 @@ export const cfeSyntheticHandlers = [
           },
         },
         assessment: {
-          id: "synthetic-mock-assessment",
+          id: `mock-assessment-${assessmentCount}`,
           level_of_help: "controlled",
           remarks: {
             client_outgoings_housing_cost: {
-              amount_variation: ["synthetic-id"],
+              amount_variation: ["mock-remark"],
             },
           },
         },

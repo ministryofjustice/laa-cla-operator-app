@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { EffectFunctionContext } from "@ministryofjustice/hmpps-forge/core";
 import type {
   Deps,
@@ -22,6 +23,7 @@ import {
 import { readControlledWorkAnswers } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkSession.js";
 import {
   clearEligibilitySubmissionError,
+  controlledWorkFingerprint,
   invalidatePreparedEligibilitySnapshot,
 } from "#packages/cfe-eligibility-journey/src/draftState.js";
 import type { FinancialEligibilitySession } from "#packages/cfe-eligibility-journey/src/context.type.js";
@@ -30,6 +32,10 @@ import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import { normaliseSelectedCheckbox } from "#src/scripts/helpers/index.js";
 import type { loadCase } from "#src/services/api/caseDetailsService.js";
 import type { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesClient.js";
+import { CfeClient, CfeClientError } from "#src/services/cfeClient.js";
+import { buildControlledWorkCfeAssessmentFromSession } from "#src/services/cfeControlledWorkPayload.js";
+import { ControlledWorkCfePayloadError } from "#src/services/cfeControlledWorkPayloadTypes.js";
+import { getBreakdown, getRemarks } from "#src/services/cfeResultDisplay.js";
 
 const PROPERTY_PATTERN_CODE = "properties";
 const PROPERTY_COLLECTION_CODE = "propertySet";
@@ -37,6 +43,32 @@ const PROPERTY_COLLECTION_CODE = "propertySet";
 interface HostApiService {
   loadCase: typeof loadCase;
   getBenefitTypeSuggestions: typeof getBenefitTypeSuggestions;
+}
+
+/**
+ * Maps known assessment failures to safe operator-facing messages.
+ * @param {unknown} error Assessment failure.
+ * @returns {string} Safe message for a known failure.
+ */
+function assessmentErrorMessage(error: unknown): string {
+  if (error instanceof ControlledWorkCfePayloadError) {
+    return "The assessment could not be prepared. Check the answers and client date of birth.";
+  }
+  if (error instanceof CfeClientError) {
+    const messages = {
+      configuration:
+        "The assessment service is not configured. Contact support.",
+      timeout: "The assessment service timed out. No result was returned.",
+      network:
+        "The assessment service could not be reached. No result was returned.",
+      http: "The assessment service could not complete the request. No result was returned.",
+      "invalid-response":
+        "The assessment service returned an invalid response. No result was shown.",
+    };
+    return messages[error.code];
+  }
+  if (error instanceof Error) throw error;
+  throw new Error("Unexpected assessment failure", { cause: error });
 }
 
 /**
@@ -173,8 +205,12 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
   /**
    * Creates the session-only eligibility effect implementation.
    * @param {HostApiService} apiService Host API services used by the journey
+   * @param {() => CfeClient} createCfeClient CFE client factory
    */
-  constructor(apiService: HostApiService) {
+  constructor(
+    apiService: HostApiService,
+    private readonly createCfeClient: () => CfeClient = () => new CfeClient(),
+  ) {
     this.apiService = apiService;
   }
 
@@ -200,6 +236,14 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       axiosMiddleware as AxiosInstanceWrapper,
       caseId,
     );
+    const session = getSession(context);
+    const savedAssessment = session.controlledWorkAssessments?.[caseId];
+    if (
+      savedAssessment !== undefined &&
+      savedAssessment.clientDateOfBirth !== caseDetails.date_of_birth
+    ) {
+      delete session.controlledWorkAssessments?.[caseId];
+    }
     context.setData("case", caseDetails);
     context.setData("caseDetails", { status: "success", data: caseDetails });
     context.setData(
@@ -315,16 +359,58 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       setValidationResult(context, session, caseId, controlledWorkMissing);
       if (controlledWorkMissing) {
         invalidatePreparedEligibilitySnapshot(session, caseId);
+        if (session.controlledWorkAssessments)
+          {delete session.controlledWorkAssessments[caseId];}
         return;
       }
 
-      invalidatePreparedEligibilitySnapshot(session, caseId);
-      session.preparedControlledWork ??= {};
       const dateOfBirth = context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY);
-      session.preparedControlledWork[caseId] =
-        typeof dateOfBirth === "string"
-          ? { clientDateOfBirth: dateOfBirth }
-          : {};
+      const current = session.controlledWorkAssessments?.[caseId];
+      const fingerprint = controlledWorkFingerprint(session, caseId);
+      if (
+        current !== undefined &&
+        current.clientDateOfBirth === dateOfBirth &&
+        current.fingerprint === fingerprint
+      ) {
+        if (session.controlledWorkSubmissionErrors)
+          {delete session.controlledWorkSubmissionErrors[caseId];}
+        context.setData("cfeSubmissionFailed", false);
+        return;
+      }
+      if (session.controlledWorkAssessments)
+        {delete session.controlledWorkAssessments[caseId];}
+      if (session.controlledWorkSubmissionErrors)
+        {delete session.controlledWorkSubmissionErrors[caseId];}
+      try {
+        const request = buildControlledWorkCfeAssessmentFromSession(
+          session,
+          caseId,
+          dateOfBirth,
+          new Date(),
+        );
+        const response = await this.createCfeClient().submitAssessment(request);
+        if (typeof dateOfBirth !== "string") {
+          throw new ControlledWorkCfePayloadError(
+            "invalid_date_of_birth",
+            "Invalid client date of birth",
+          );
+        }
+        session.controlledWorkAssessments ??= {};
+        session.controlledWorkAssessments[caseId] = {
+          assessmentId: randomUUID(),
+          clientDateOfBirth: dateOfBirth,
+          fingerprint,
+          submissionDate: request.assessment.submission_date,
+          request,
+          response,
+        };
+        context.setData("cfeSubmissionFailed", false);
+      } catch (error) {
+        session.controlledWorkSubmissionErrors ??= {};
+        session.controlledWorkSubmissionErrors[caseId] =
+          assessmentErrorMessage(error);
+        context.setData("cfeSubmissionFailed", true);
+      }
       return;
     }
     const answers = context.getAllAnswers();
@@ -363,7 +449,7 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       readControlledWorkAnswers(session, caseId)["immigration-or-asylum"] !==
       undefined
     ) {
-      const prepared = session.preparedControlledWork?.[caseId];
+      const prepared = session.controlledWorkAssessments?.[caseId];
       const dateOfBirth = context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY);
       const hasCurrentDob =
         typeof dateOfBirth === "string"
@@ -376,8 +462,46 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
           context.getData(CONTROLLED_WORK_DATA_KEYS.childcareEligible) === true,
       };
       const exists =
-        hasCurrentDob && isControlledWorkComplete(answers, journeyContext);
-      if (!exists) invalidatePreparedEligibilitySnapshot(session, caseId);
+        prepared !== undefined &&
+        hasCurrentDob &&
+        prepared.fingerprint === controlledWorkFingerprint(session, caseId) &&
+        isControlledWorkComplete(answers, journeyContext);
+      if (!exists && session.controlledWorkAssessments)
+        {delete session.controlledWorkAssessments[caseId];}
+      if (exists && prepared !== undefined) {
+        context.setData(
+          "cfeOverallResult",
+          prepared.response.result_summary.overall_result.result,
+        );
+        context.setData(
+          "cfeBreakdown",
+          getBreakdown(prepared.response).flatMap(({ section, items }) =>
+            items.map(({ label, amount }) => ({
+              label: `${section}: ${label}`,
+              amount,
+            })),
+          ),
+        );
+        context.setData("cfeRemarks", getRemarks(prepared.response));
+        context.setData(
+          "cfeProceedings",
+          prepared.response.result_summary.overall_result.proceeding_types,
+        );
+        context.setData(
+          "cfeInspectionEnabled",
+          process.env.NODE_ENV !== "production",
+        );
+        if (process.env.NODE_ENV !== "production") {
+          context.setData(
+            "cfeRequestJson",
+            JSON.stringify(prepared.request, null, 2),
+          );
+          context.setData(
+            "cfeResponseJson",
+            JSON.stringify(prepared.response, null, 2),
+          );
+        }
+      }
       context.setData("preparedSubmissionExists", exists);
       return;
     }
@@ -412,6 +536,12 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
     const path = new URL(context.getRequestUrl()).pathname;
     const isTargetStep = errorStep.length > 0 && path.endsWith(`/${errorStep}`);
     context.setData("submissionValidationStep", isTargetStep ? errorStep : "");
+    context.setData(
+      "cfeSubmissionError",
+      readControlledWorkAnswers(session, caseId)["immigration-or-asylum"] !== undefined
+        ? (session.controlledWorkSubmissionErrors?.[caseId] ?? "")
+        : "",
+    );
   };
 
   /**
@@ -435,6 +565,9 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
     clearControlledWorkAnswers(session, caseId);
     invalidatePreparedEligibilitySnapshot(session, caseId);
     clearEligibilitySubmissionError(session, caseId);
+    if (session.controlledWorkSubmissionErrors) {
+      delete session.controlledWorkSubmissionErrors[caseId];
+    }
   };
 
   /**
