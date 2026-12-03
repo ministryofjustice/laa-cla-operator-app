@@ -83,7 +83,10 @@ export class CaseHomePageDetails {
       summary[key] = value;
     }
     return summary;
+  }
+
   get thirdPartySection(): Locator {
     return this.page.getByRole("heading", { name: "Third Party Details" });
   }
+
 }

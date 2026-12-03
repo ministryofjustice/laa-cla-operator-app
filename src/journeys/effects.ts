@@ -135,6 +135,9 @@ export const InboundCallEffectsImplementation: Record<
         caseId,
       );
       context.setData("personalDetails", personalDetails);
+    },
+
+  /**
    * Load third party details for a case
    * @param {Deps} deps - The dependencies required for the effect.
    * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
@@ -419,6 +422,7 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadPersonalDetails: InboundCallEffectsRegistry.register(
     "LoadPersonalDetails",
     InboundCallEffectsImplementation.LoadPersonalDetails,
+  ),
   LoadThirdPartyDetails: InboundCallEffectsRegistry.register(
     "LoadThirdPartyDetails",
     InboundCallEffectsImplementation.LoadThirdPartyDetails,

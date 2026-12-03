@@ -50,6 +50,7 @@ test.describe("case home page", () => {
       "Withheld numbers accepted?": "XXXXX TBD",
       Address: "102 Petty France, SW1H 9AJ",
     });
+  });
 
   test("shows third party section", async ({ pages }) => {
     const { caseHomePageDetails } = pages;

@@ -44,15 +44,10 @@ export async function loadPersonalDetails(
 ): Promise<Record<string, unknown>> {
   return await handleApiCall(async () => {
     const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    let data = {};
-    try {
-      const response = await configuredAxios.get<Record<string, unknown>>(
-        `/call_centre/api/v1/case/${caseId}/personal_details/`,
-      );
-      //eslint-disable-next-line @typescript-eslint/prefer-destructuring -- We want to assign response.data to data directly without destructuring
-      data = response.data;
-    } catch (error) {}
-    return data;
+    const response = await configuredAxios.get<Record<string, unknown>>(
+      `/call_centre/api/v1/case/${caseId}/personal_details/`,
+    );
+    return response.data;
   }, "Error loading personal details");
 }
 
