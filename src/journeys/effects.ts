@@ -70,6 +70,7 @@ export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
   LoadCase: () => EffectFunctionExpr;
   LoadPersonalDetails: () => EffectFunctionExpr;
+  LoadThirdPartyDetails: () => EffectFunctionExpr;
   SetAgentName: () => EffectFunctionExpr;
   saveClientDetails: () => EffectFunctionExpr;
   saveClientAddress: () => EffectFunctionExpr;
@@ -134,6 +135,19 @@ export const InboundCallEffectsImplementation: Record<
         caseId,
       );
       context.setData("personalDetails", personalDetails);
+   * Load third party details for a case
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  LoadThirdPartyDetails:
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      const _case = getCase(context);
+      const authenticatedAxiosState = getAuthenticatedAxios(context);
+      const thirdparty = await deps.caseApi.getThirdpartyDetails(
+        authenticatedAxiosState,
+        _case.reference,
+      );
+      context.setData("thirdparty", thirdparty);
     },
 
   /**
@@ -405,6 +419,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadPersonalDetails: InboundCallEffectsRegistry.register(
     "LoadPersonalDetails",
     InboundCallEffectsImplementation.LoadPersonalDetails,
+  LoadThirdPartyDetails: InboundCallEffectsRegistry.register(
+    "LoadThirdPartyDetails",
+    InboundCallEffectsImplementation.LoadThirdPartyDetails,
   ),
   AdaptationEffects: InboundCallEffectsRegistry.register(
     "AdaptationEffects",
