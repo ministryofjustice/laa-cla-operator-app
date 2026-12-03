@@ -88,5 +88,4 @@ export class CaseHomePageDetails {
   get thirdPartySection(): Locator {
     return this.page.getByRole("heading", { name: "Third Party Details" });
   }
-
 }

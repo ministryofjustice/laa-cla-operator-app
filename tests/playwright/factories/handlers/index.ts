@@ -26,6 +26,7 @@ export const handlers = [
     ({ params }) =>
       HttpResponse.json({
         reference: params.caseId,
+        personal_details: "PDR-001",
       }),
   ),
   // No personal details available for this specific case, returns empty object
