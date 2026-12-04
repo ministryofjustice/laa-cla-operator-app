@@ -93,14 +93,13 @@ router.get("/", (req: Request, res: Response): void => {
   res.redirect("/dashboard");
 });
 
-// The eligibility journey exits to a summary page that this app doesn't have, so send the
-// operator back to the client details page instead
+// Return to the case homepage when leaving the eligibility journey.
 router.get(
   "/cases/:caseId/cfe-eligibility",
   requireAuth,
   (req: Request<{ caseId: string }>, res: Response): void => {
     res.redirect(
-      `/case/${encodeURIComponent(req.params.caseId)}/add-client-details`,
+      `/case/${encodeURIComponent(req.params.caseId)}/case-homepage`,
     );
   },
 );
