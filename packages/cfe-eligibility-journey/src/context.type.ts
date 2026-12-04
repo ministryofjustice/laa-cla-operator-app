@@ -1,6 +1,5 @@
 import type { EffectFunctionContext } from '@ministryofjustice/hmpps-forge/core/authoring'
 import type { Session } from 'express-session'
-import type { EligibilityAnswerSnapshot } from './answerSnapshot.js'
 import type { ControlledWorkAnswers, ControlledWorkChangeLoop } from './controlledWork/controlledWorkTypes.js'
 
 /**
@@ -13,7 +12,6 @@ export type FinancialEligibilitySession = Session & {
   casePatternDrafts?: Record<string, Record<string, Record<string, unknown[]>>>;  // session-stored draft answers for repeating pattern data in the financial eligibility journey
   discardReturnPaths?: Record<string, string>; // last forge journey page visited before the discard interruption page, keyed by caseId
   controlledWorkAnswers?: Record<string, ControlledWorkAnswers>; // Legacy controlled-work answers, migrated into financialEligibilityDrafts on write
-  preparedEligibilitySnapshots?: Record<string, EligibilityAnswerSnapshot>;
   controlledWorkAssessments?: Record<string, { fingerprint: string }>;
   eligibilitySubmissionErrors?: Record<string, string>;
   controlledWorkChangeLoops?: Record<string, ControlledWorkChangeLoop>; // cases with an active controlled-work change-answer loop, keyed by caseId

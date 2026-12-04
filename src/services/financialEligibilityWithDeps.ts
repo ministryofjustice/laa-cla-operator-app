@@ -4,16 +4,8 @@ import type {
   Deps,
   FinancialEligibilityEffectsWithDeps,
 } from "#packages/cfe-eligibility-journey/src/api.js";
-import { getOrMigrateCasePatternDrafts } from "#packages/cfe-eligibility-journey/src/casePatternDrafts.js";
 import { clearControlledWorkAnswers } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkSession.js";
-import {
-  CLIENT_DATE_OF_BIRTH_DATA_KEY,
-  type EligibilityAnswerSnapshot,
-  type PropertyAnswer,
-  createEligibilityAnswerSnapshot,
-  findFirstMissingEligibilityAnswer,
-  isEligibilityAnswerCode,
-} from "#packages/cfe-eligibility-journey/src/index.js";
+import { CLIENT_DATE_OF_BIRTH_DATA_KEY } from "#packages/cfe-eligibility-journey/src/index.js";
 import { CONTROLLED_WORK_DATA_KEYS } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkEffects.js";
 import {
   deriveControlledWorkContext,
@@ -27,18 +19,13 @@ import {
   invalidatePreparedEligibilitySnapshot,
 } from "#packages/cfe-eligibility-journey/src/draftState.js";
 import type { FinancialEligibilitySession } from "#packages/cfe-eligibility-journey/src/context.type.js";
-import type { CaseDetails } from "#types/api-types.js";
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
-import { normaliseSelectedCheckbox } from "#src/scripts/helpers/index.js";
 import type { loadCase } from "#src/services/api/caseDetailsService.js";
 import type { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesClient.js";
 import { CfeClient, CfeClientError } from "#src/services/cfeClient.js";
 import { buildControlledWorkCfeAssessmentFromSession } from "#src/services/cfeControlledWorkPayload.js";
 import { ControlledWorkCfePayloadError } from "#src/services/cfeControlledWorkPayloadTypes.js";
 import { getBreakdown, getRemarks } from "#src/services/cfeResultDisplay.js";
-
-const PROPERTY_PATTERN_CODE = "properties";
-const PROPERTY_COLLECTION_CODE = "propertySet";
 
 interface HostApiService {
   loadCase: typeof loadCase;
@@ -105,46 +92,18 @@ function getSession(
 }
 
 /**
- * Gets property draft entries for a case.
- * @param {FinancialEligibilitySession} session The current session
- * @param {string} caseId The case identifier
- * @returns {PropertyAnswer[]} The saved property entries
- */
-function getCaseProperties(
-  session: FinancialEligibilitySession,
-  caseId: string,
-): PropertyAnswer[] {
-  const propertyPatternDrafts = getOrMigrateCasePatternDrafts(session, caseId)[
-    PROPERTY_PATTERN_CODE
-  ];
-  const collection = propertyPatternDrafts?.[PROPERTY_COLLECTION_CODE];
-  return Array.isArray(collection) ? (collection as PropertyAnswer[]) : [];
-}
-
-/**
- * Clears answer values belonging to the eligibility journey.
- * @param {EffectFunctionContext} context The Forge effect context
- * @returns {void}
- */
-function clearJourneyAnswers(context: EffectFunctionContext): void {
-  for (const code of Object.keys(context.getAllAnswers())) {
-    if (isEligibilityAnswerCode(code)) context.clearAnswer(code);
-  }
-}
-
-/**
  * Stores the missing-answer result for redirects and inline validation messages.
  * @param {EffectFunctionContext} context The Forge effect context
  * @param {FinancialEligibilitySession} session The current session
  * @param {string} caseId The case identifier
- * @param {ReturnType<typeof findFirstMissingEligibilityAnswer>} missing The first missing answer
+ * @param {{answerCode: string, stepPath: string} | undefined} missing The first missing answer
  * @returns {void}
  */
 function setValidationResult(
   context: EffectFunctionContext,
   session: FinancialEligibilitySession,
   caseId: string,
-  missing: ReturnType<typeof findFirstMissingEligibilityAnswer>,
+  missing: { answerCode: string; stepPath: string } | undefined,
 ): void {
   if (missing) {
     session.eligibilitySubmissionErrors ??= {};
@@ -171,7 +130,6 @@ function controlledWorkMissingAnswer(
   caseId: string,
 ): { answerCode: string; stepPath: string } | undefined {
   const answers = readControlledWorkAnswers(session, caseId);
-  if (answers["immigration-or-asylum"] === undefined) return undefined;
   const journeyContext = {
     ...deriveControlledWorkContext(
       context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY),
@@ -250,11 +208,6 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       CLIENT_DATE_OF_BIRTH_DATA_KEY,
       caseDetails.date_of_birth ?? null,
     );
-    if (typeof caseDetails.category === "string") {
-      context.setAnswer("category", caseDetails.category.toLowerCase());
-    } else {
-      context.clearAnswer("category");
-    }
   };
 
   /**
@@ -272,7 +225,8 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
   };
 
   /**
-   * Restores the case's session-only draft and removes answers from other cases.
+   * Ensures the case's session-only draft exists. Controlled-work answers are restored, and answers from other
+   * cases cleared, by ControlledWorkEffects.RestoreControlledWorkAnswers.
    * @param {Deps} _deps Forge effect dependencies
    * @param {EffectFunctionContext} context The Forge effect context
    * @returns {Promise<void>}
@@ -283,25 +237,8 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
   ): Promise<void> => {
     const caseId = getCaseId(context);
     const session = getSession(context);
-    clearJourneyAnswers(context);
-
     session.financialEligibilityDrafts ??= {};
-    const draft = session.financialEligibilityDrafts[caseId] ?? {};
-    session.financialEligibilityDrafts[caseId] = draft;
-    for (const [code, value] of Object.entries(draft)) {
-      if (isEligibilityAnswerCode(code)) context.setAnswer(code, value);
-    }
-
-    const caseDetails = context.getData<CaseDetails | undefined>("case");
-    if (typeof caseDetails?.category === "string") {
-      context.setAnswer("category", caseDetails.category.toLowerCase());
-    }
-    context.setData(
-      "propertiesStepPath",
-      context.getAnswer("has-partner") === "yes"
-        ? "client-partner-properties"
-        : "properties",
-    );
+    session.financialEligibilityDrafts[caseId] ??= {};
   };
 
   /**
@@ -316,27 +253,16 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
   ): Promise<void> => {
     const caseId = getCaseId(context);
     const session = getSession(context);
-    const controlledWorkMissing = controlledWorkMissingAnswer(
+    setValidationResult(
       context,
       session,
       caseId,
+      controlledWorkMissingAnswer(context, session, caseId),
     );
-    if (
-      readControlledWorkAnswers(session, caseId)["immigration-or-asylum"] !==
-      undefined
-    ) {
-      setValidationResult(context, session, caseId, controlledWorkMissing);
-      return;
-    }
-    const missing = findFirstMissingEligibilityAnswer(
-      context.getAllAnswers(),
-      getCaseProperties(session, caseId),
-    );
-    setValidationResult(context, session, caseId, missing);
   };
 
   /**
-   * Creates the session-only answer snapshot after validating all active answers.
+   * Prepares a session-only controlled-work assessment after validating all active answers.
    * @param {Deps} _deps Forge effect dependencies
    * @param {EffectFunctionContext} context The Forge effect context
    * @returns {Promise<void>}
@@ -352,89 +278,69 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       session,
       caseId,
     );
-    if (
-      readControlledWorkAnswers(session, caseId)["immigration-or-asylum"] !==
-      undefined
-    ) {
-      setValidationResult(context, session, caseId, controlledWorkMissing);
-      if (controlledWorkMissing) {
-        invalidatePreparedEligibilitySnapshot(session, caseId);
-        if (session.controlledWorkAssessments)
-          {delete session.controlledWorkAssessments[caseId];}
-        return;
-      }
-
-      const dateOfBirth = context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY);
-      const current = session.controlledWorkAssessments?.[caseId];
-      const fingerprint = controlledWorkFingerprint(session, caseId);
-      if (
-        current !== undefined &&
-        current.clientDateOfBirth === dateOfBirth &&
-        current.fingerprint === fingerprint
-      ) {
-        if (session.controlledWorkSubmissionErrors)
-          {delete session.controlledWorkSubmissionErrors[caseId];}
-        context.setData("cfeSubmissionFailed", false);
-        return;
-      }
-      if (session.controlledWorkAssessments)
-        {delete session.controlledWorkAssessments[caseId];}
-      if (session.controlledWorkSubmissionErrors)
-        {delete session.controlledWorkSubmissionErrors[caseId];}
-      try {
-        const request = buildControlledWorkCfeAssessmentFromSession(
-          session,
-          caseId,
-          dateOfBirth,
-          new Date(),
-        );
-        const response = await this.createCfeClient().submitAssessment(request);
-        if (typeof dateOfBirth !== "string") {
-          throw new ControlledWorkCfePayloadError(
-            "invalid_date_of_birth",
-            "Invalid client date of birth",
-          );
-        }
-        session.controlledWorkAssessments ??= {};
-        session.controlledWorkAssessments[caseId] = {
-          assessmentId: randomUUID(),
-          clientDateOfBirth: dateOfBirth,
-          fingerprint,
-          submissionDate: request.assessment.submission_date,
-          request,
-          response,
-        };
-        context.setData("cfeSubmissionFailed", false);
-      } catch (error) {
-        session.controlledWorkSubmissionErrors ??= {};
-        session.controlledWorkSubmissionErrors[caseId] =
-          assessmentErrorMessage(error);
-        context.setData("cfeSubmissionFailed", true);
-      }
-      return;
-    }
-    const answers = context.getAllAnswers();
-    const properties = getCaseProperties(session, caseId);
-    const missing = findFirstMissingEligibilityAnswer(answers, properties);
-    setValidationResult(context, session, caseId, missing);
-
-    if (missing) {
+    setValidationResult(context, session, caseId, controlledWorkMissing);
+    if (controlledWorkMissing) {
       invalidatePreparedEligibilitySnapshot(session, caseId);
+      if (session.controlledWorkAssessments) {
+        delete session.controlledWorkAssessments[caseId];
+      }
       return;
     }
 
-    const snapshot: EligibilityAnswerSnapshot = createEligibilityAnswerSnapshot(
-      caseId,
-      answers,
-      properties,
-      context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY),
-    );
-    session.preparedEligibilitySnapshots ??= {};
-    session.preparedEligibilitySnapshots[caseId] = snapshot;
+    const dateOfBirth = context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY);
+    const current = session.controlledWorkAssessments?.[caseId];
+    const fingerprint = controlledWorkFingerprint(session, caseId);
+    if (
+      current !== undefined &&
+      current.clientDateOfBirth === dateOfBirth &&
+      current.fingerprint === fingerprint
+    ) {
+      if (session.controlledWorkSubmissionErrors) {
+        delete session.controlledWorkSubmissionErrors[caseId];
+      }
+      context.setData("cfeSubmissionFailed", false);
+      return;
+    }
+    if (session.controlledWorkAssessments) {
+      delete session.controlledWorkAssessments[caseId];
+    }
+    if (session.controlledWorkSubmissionErrors) {
+      delete session.controlledWorkSubmissionErrors[caseId];
+    }
+    try {
+      const request = buildControlledWorkCfeAssessmentFromSession(
+        session,
+        caseId,
+        dateOfBirth,
+        new Date(),
+      );
+      const response = await this.createCfeClient().submitAssessment(request);
+      if (typeof dateOfBirth !== "string") {
+        throw new ControlledWorkCfePayloadError(
+          "invalid_date_of_birth",
+          "Invalid client date of birth",
+        );
+      }
+      session.controlledWorkAssessments ??= {};
+      session.controlledWorkAssessments[caseId] = {
+        assessmentId: randomUUID(),
+        clientDateOfBirth: dateOfBirth,
+        fingerprint,
+        submissionDate: request.assessment.submission_date,
+        request,
+        response,
+      };
+      context.setData("cfeSubmissionFailed", false);
+    } catch (error) {
+      session.controlledWorkSubmissionErrors ??= {};
+      session.controlledWorkSubmissionErrors[caseId] =
+        assessmentErrorMessage(error);
+      context.setData("cfeSubmissionFailed", true);
+    }
   };
 
   /**
-   * Checks that the current case still has a valid prepared snapshot.
+   * Checks that the current case still has a valid prepared assessment.
    * @param {Deps} _deps Forge effect dependencies
    * @param {EffectFunctionContext} context The Forge effect context
    * @returns {Promise<void>}
@@ -445,78 +351,60 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
   ): Promise<void> => {
     const caseId = getCaseId(context);
     const session = getSession(context);
-    if (
-      readControlledWorkAnswers(session, caseId)["immigration-or-asylum"] !==
-      undefined
-    ) {
-      const prepared = session.controlledWorkAssessments?.[caseId];
-      const dateOfBirth = context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY);
-      const hasCurrentDob =
-        typeof dateOfBirth === "string"
-          ? prepared?.clientDateOfBirth === dateOfBirth
-          : prepared?.clientDateOfBirth === undefined;
-      const answers = readControlledWorkAnswers(session, caseId);
-      const journeyContext = {
-        ...deriveControlledWorkContext(dateOfBirth, new Date()),
-        eligibleForChildcareCosts:
-          context.getData(CONTROLLED_WORK_DATA_KEYS.childcareEligible) === true,
-      };
-      const exists =
-        prepared !== undefined &&
-        hasCurrentDob &&
-        prepared.fingerprint === controlledWorkFingerprint(session, caseId) &&
-        isControlledWorkComplete(answers, journeyContext);
-      if (!exists && session.controlledWorkAssessments)
-        {delete session.controlledWorkAssessments[caseId];}
-      if (exists && prepared !== undefined) {
-        context.setData(
-          "cfeOverallResult",
-          prepared.response.result_summary.overall_result.result,
-        );
-        context.setData(
-          "cfeBreakdown",
-          getBreakdown(prepared.response).flatMap(({ section, items }) =>
-            items.map(({ label, amount }) => ({
-              label: `${section}: ${label}`,
-              amount,
-            })),
-          ),
-        );
-        context.setData("cfeRemarks", getRemarks(prepared.response));
-        context.setData(
-          "cfeProceedings",
-          prepared.response.result_summary.overall_result.proceeding_types,
-        );
-        context.setData(
-          "cfeInspectionEnabled",
-          process.env.NODE_ENV !== "production",
-        );
-        if (process.env.NODE_ENV !== "production") {
-          context.setData(
-            "cfeRequestJson",
-            JSON.stringify(prepared.request, null, 2),
-          );
-          context.setData(
-            "cfeResponseJson",
-            JSON.stringify(prepared.response, null, 2),
-          );
-        }
-      }
-      context.setData("preparedSubmissionExists", exists);
-      return;
-    }
-    const snapshot = session.preparedEligibilitySnapshots?.[caseId];
-    const currentDob = context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY);
+    const prepared = session.controlledWorkAssessments?.[caseId];
+    const dateOfBirth = context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY);
     const hasCurrentDob =
-      typeof currentDob === "string"
-        ? snapshot?.clientDateOfBirth === currentDob
-        : snapshot?.clientDateOfBirth === undefined;
+      typeof dateOfBirth === "string"
+        ? prepared?.clientDateOfBirth === dateOfBirth
+        : prepared?.clientDateOfBirth === undefined;
+    const answers = readControlledWorkAnswers(session, caseId);
+    const journeyContext = {
+      ...deriveControlledWorkContext(dateOfBirth, new Date()),
+      eligibleForChildcareCosts:
+        context.getData(CONTROLLED_WORK_DATA_KEYS.childcareEligible) === true,
+    };
     const exists =
-      snapshot?.schemaVersion === 1 &&
-      snapshot.caseId === caseId &&
-      hasCurrentDob;
-
-    if (!exists) invalidatePreparedEligibilitySnapshot(session, caseId);
+      prepared !== undefined &&
+      hasCurrentDob &&
+      prepared.fingerprint === controlledWorkFingerprint(session, caseId) &&
+      isControlledWorkComplete(answers, journeyContext);
+    if (!exists && session.controlledWorkAssessments) {
+      delete session.controlledWorkAssessments[caseId];
+    }
+    if (exists && prepared !== undefined) {
+      context.setData(
+        "cfeOverallResult",
+        prepared.response.result_summary.overall_result.result,
+      );
+      context.setData(
+        "cfeBreakdown",
+        getBreakdown(prepared.response).flatMap(({ section, items }) =>
+          items.map(({ label, amount }) => ({
+            label: `${section}: ${label}`,
+            amount,
+          })),
+        ),
+      );
+      context.setData("cfeRemarks", getRemarks(prepared.response));
+      context.setData(
+        "cfeProceedings",
+        prepared.response.result_summary.overall_result.proceeding_types,
+      );
+      context.setData(
+        "cfeInspectionEnabled",
+        process.env.NODE_ENV !== "production",
+      );
+      if (process.env.NODE_ENV !== "production") {
+        context.setData(
+          "cfeRequestJson",
+          JSON.stringify(prepared.request, null, 2),
+        );
+        context.setData(
+          "cfeResponseJson",
+          JSON.stringify(prepared.response, null, 2),
+        );
+      }
+    }
     context.setData("preparedSubmissionExists", exists);
   };
 
@@ -538,7 +426,8 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
     context.setData("submissionValidationStep", isTargetStep ? errorStep : "");
     context.setData(
       "cfeSubmissionError",
-      readControlledWorkAnswers(session, caseId)["immigration-or-asylum"] !== undefined
+      readControlledWorkAnswers(session, caseId)["immigration-or-asylum"] !==
+        undefined
         ? (session.controlledWorkSubmissionErrors?.[caseId] ?? "")
         : "",
     );
@@ -567,47 +456,6 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
     clearEligibilitySubmissionError(session, caseId);
     if (session.controlledWorkSubmissionErrors) {
       delete session.controlledWorkSubmissionErrors[caseId];
-    }
-  };
-
-  /**
-   * Saves posted eligibility answers to the current case's session-only draft.
-   * @param {Deps} _deps Forge effect dependencies
-   * @param {EffectFunctionContext} context The Forge effect context
-   * @returns {Promise<void>}
-   */
-  SaveNewAnswerIfAnswered = async (
-    _deps: Deps,
-    context: EffectFunctionContext,
-  ): Promise<void> => {
-    const caseId = getCaseId(context);
-    const session = getSession(context);
-    session.financialEligibilityDrafts ??= {};
-    const draft = session.financialEligibilityDrafts[caseId] ?? {};
-    session.financialEligibilityDrafts[caseId] = draft;
-    const postData = context.getAllPostData();
-    let updated = false;
-
-    for (const [code, postedValue] of Object.entries(postData)) {
-      if (
-        !isEligibilityAnswerCode(code) ||
-        postedValue === undefined ||
-        postedValue === null
-      ) {
-        continue;
-      }
-      const value =
-        code === "disregards"
-          ? normaliseSelectedCheckbox(postedValue)
-          : postedValue;
-      draft[code] = value;
-      context.setAnswer(code, value);
-      updated = true;
-    }
-
-    if (updated) {
-      invalidatePreparedEligibilitySnapshot(session, caseId);
-      clearEligibilitySubmissionError(session, caseId);
     }
   };
 }

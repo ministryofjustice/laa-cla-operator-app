@@ -1,5 +1,6 @@
 import { GovUKButton, GovUKGridRow, GovUKHeading } from '@ministryofjustice/hmpps-forge/govuk-components'
 import type { BlockDefinition } from '@ministryofjustice/hmpps-forge/core/components'
+import { eligibilitySubmissionError } from './commonBlocks.js'
 
 interface ControlledWorkQuestionPageOptions {
   questionBlocks: BlockDefinition[]
@@ -21,7 +22,7 @@ export function eligibilityQuestionPageLayout({
     columns: [
       {
         width: 'two-thirds',
-        blocks: [...questionBlocks, GovUKButton({ text: continueButtonText })],
+        blocks: [eligibilitySubmissionError, ...questionBlocks, GovUKButton({ text: continueButtonText })],
       },
       {
         width: 'one-third',

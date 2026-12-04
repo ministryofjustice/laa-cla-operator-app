@@ -13,9 +13,6 @@ export function invalidatePreparedEligibilitySnapshot(
   session: FinancialEligibilitySession,
   caseId: string,
 ): void {
-  if (session.preparedEligibilitySnapshots) {
-    delete session.preparedEligibilitySnapshots[caseId]
-  }
   const assessment = session.controlledWorkAssessments?.[caseId]
   if (assessment && assessment.fingerprint !== controlledWorkFingerprint(session, caseId)) {
     delete session.controlledWorkAssessments?.[caseId]

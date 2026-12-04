@@ -88,7 +88,6 @@ describe("controlled-work CFE submission", () => {
     const assessmentId = session.controlledWorkAssessments?.CASE1?.assessmentId;
     await effects.CheckPreparedSubmission(deps, context);
     await effects.CheckPreparedSubmission(deps, context);
-    invalidatePreparedEligibilitySnapshot(session, "CASE1");
     await effects.PrepareSubmission(deps, context);
     expect(client.submitAssessment.calledOnce).to.equal(true);
     expect(session.controlledWorkAssessments?.CASE1?.assessmentId).to.equal(
@@ -167,12 +166,11 @@ describe("controlled-work CFE submission", () => {
     );
   });
 
-  it("does not display a controlled-work error on a legacy journey", async () => {
+  it("does not display a stale submission error on an empty draft", async () => {
     const { effects } = setup();
     const context = createTestEffectContext({
       params: { caseId: "CASE1" },
       session: {
-        financialEligibilityDrafts: { CASE1: { "has-partner": "no" } },
         controlledWorkSubmissionErrors: { CASE1: "A previous assessment failed." },
       },
     });

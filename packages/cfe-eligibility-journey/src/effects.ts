@@ -4,14 +4,7 @@ import { type Deps } from '@ministryofjustice/cfe-eligibility-journey';
 import type { FinancialEligibilitySession } from './context.type.js';
 import { getOrMigrateCasePatternDrafts } from './casePatternDrafts.js';
 import { clearEligibilitySubmissionError, invalidatePreparedEligibilitySnapshot } from './draftState.js';
-import {
-  calculateAge,
-  deriveAgeAnswers,
-  CLIENT_AGE_DATA_KEY,
-  CLIENT_DATE_OF_BIRTH_DATA_KEY,
-  CLIENT_IS_60_OR_OVER_DATA_KEY,
-  CLIENT_IS_UNDER_18_DATA_KEY,
-} from './clientAge.js';
+import { calculateAge, CLIENT_DATE_OF_BIRTH_DATA_KEY, CLIENT_DATE_OF_BIRTH_USABLE_DATA_KEY } from './clientAge.js';
 
 export interface FinancialEligibilityEffectShape {  
   /** Stores the current journey page as the return target for discard confirmation */
@@ -22,6 +15,8 @@ export interface FinancialEligibilityEffectShape {
   ClearDraftAnswers: () => EffectFunctionExpr;
   /** Loads case details from middleware (already fetched by fetchClientDetails) and stores them in the context for use in the journey */
   LoadCaseDetails: () => EffectFunctionExpr;
+  /** Checks that the loaded DOB can be used for age-dependent routing */
+  CheckClientDateOfBirth: () => EffectFunctionExpr;
   /** Loads CFE state-benefit references for the controlled-work type-ahead field */
   LoadBenefitSuggestions: () => EffectFunctionExpr;
   /** Restores the case-scoped answer draft from the current session */
@@ -34,10 +29,6 @@ export interface FinancialEligibilityEffectShape {
   CheckPreparedSubmission: () => EffectFunctionExpr;
   /** Restores a draft validation message after redirecting to its question */
   RestoreSubmissionError: () => EffectFunctionExpr;
-  /** Saves a new answer if it has been answered */
-  SaveNewAnswerIfAnswered: () => EffectFunctionExpr;
-  /** Answers the age questions from the client's date of birth so they can be skipped */
-  ApplyClientAgeFromDob: () => EffectFunctionExpr;
 }
 
 type FinancialEligibilityEffectImplementation = (
@@ -104,6 +95,14 @@ export const FinancialEligibilityEffectsImplementations: Record<
     await deps.effectsWithDeps.LoadCaseDetails(deps, context);
   },
 
+  /** Checks DOB before any draft restoration or answer collection. */
+  CheckClientDateOfBirth: () => (context: EffectFunctionContext) => {
+    context.setData(
+      CLIENT_DATE_OF_BIRTH_USABLE_DATA_KEY,
+      calculateAge(context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY), new Date()) !== null,
+    );
+  },
+
   /**
    * Loads the state-benefit names used by the controlled-work detail page.
    * @param {unknown} deps Effect dependencies supplied by Forge
@@ -166,40 +165,6 @@ export const FinancialEligibilityEffectsImplementations: Record<
   ClearDraftAnswers: (deps) => async (context: EffectFunctionContext) => {
     await deps.effectsWithDeps.ClearDraftAnswers(deps, context);
   },
-
-  /**
-   * Saves a new answer if it has been answered, by checking the post data for any answers and saving them to the session as drafts
-   * @param {unknown} deps Effect dependencies supplied by Forge
-   * @returns {(context: EffectFunctionContext) => void} Function to save new answers to the session as drafts
-   */
-  SaveNewAnswerIfAnswered: (deps) => (context: EffectFunctionContext) => {
-    void deps.effectsWithDeps.SaveNewAnswerIfAnswered(deps, context);
-  },
-
-  /**
-   * Answers the age questions from the client's date of birth (supplied by the host as Data `clientDateOfBirth`),
-   * so the journey can skip them. These derived values are recalculated on every journey access and are not saved
-   * as user-entered answers in the draft.
-   * @returns {(context: EffectFunctionContext) => void} Function to apply the DOB-derived answers
-   */
-  ApplyClientAgeFromDob: () => (context: EffectFunctionContext) => {
-    context.setData(CLIENT_AGE_DATA_KEY, undefined);
-    context.setData(CLIENT_IS_UNDER_18_DATA_KEY, undefined);
-    context.setData(CLIENT_IS_60_OR_OVER_DATA_KEY, undefined);
-    const age = calculateAge(context.getData(CLIENT_DATE_OF_BIRTH_DATA_KEY), new Date());
-    if (age === null) {
-      return;
-    }
-
-    const answers = deriveAgeAnswers(age);
-    context.setData(CLIENT_AGE_DATA_KEY, age);
-    context.setData(CLIENT_IS_UNDER_18_DATA_KEY, answers['under-18'] === 'yes');
-    context.setData(CLIENT_IS_60_OR_OVER_DATA_KEY, answers['60-or-over'] === 'yes');
-
-    for (const [answerCode, value] of Object.entries(answers)) {
-      context.setAnswer(answerCode, value);
-    }
-  },
 };
 
 export const FinancialEligibilityEffectsRegistry = new EffectRegistry<Deps>();
@@ -216,6 +181,10 @@ export const FinancialEligibilityEffects: FinancialEligibilityEffectShape = {
   LoadCaseDetails: FinancialEligibilityEffectsRegistry.register(
     'LoadCaseDetails',
     FinancialEligibilityEffectsImplementations.LoadCaseDetails,
+  ),
+  CheckClientDateOfBirth: FinancialEligibilityEffectsRegistry.register(
+    'CheckClientDateOfBirth',
+    FinancialEligibilityEffectsImplementations.CheckClientDateOfBirth,
   ),
   LoadBenefitSuggestions: FinancialEligibilityEffectsRegistry.register(
     'LoadBenefitSuggestions',
@@ -245,20 +214,10 @@ export const FinancialEligibilityEffects: FinancialEligibilityEffectShape = {
     'ClearDraftAnswers',
     FinancialEligibilityEffectsImplementations.ClearDraftAnswers,
   ),
-  SaveNewAnswerIfAnswered: FinancialEligibilityEffectsRegistry.register(
-    'SaveNewAnswerIfAnswered',
-    FinancialEligibilityEffectsImplementations.SaveNewAnswerIfAnswered,
-  ),
-  ApplyClientAgeFromDob: FinancialEligibilityEffectsRegistry.register(
-    'ApplyClientAgeFromDob',
-    FinancialEligibilityEffectsImplementations.ApplyClientAgeFromDob,
-  ),
 };
 
 // Pattern effect shape and implementations
 export interface PatternEffectShape {
-  /** Loads a repeating collection from the session, sets it as Data for the iterator, and restores indexed field answers */
-  InitialiseRepeatingFieldset: (patternCode: string, collectionCode: string, fieldCodes: string[]) => EffectFunctionExpr;
   /** Saves current indexed field values to the session collection, appends an empty item, and restores answers with new indices */
   AddRepeatingItem: (patternCode: string, collectionCode: string, fieldCodes: string[]) => EffectFunctionExpr;
   /** Saves current indexed field values, removes the item whose index matches the POST action value, and re-indexes answers */
@@ -286,40 +245,6 @@ function getCaseId(context: PatternEffectContext): string | undefined {
 
 // Taken from Forge example in their documentation
 const PatternEffectImplementations = {
-  /** Loads a repeating collection from the session, sets it as Data for the iterator, and restores indexed field answers. */
-  InitialiseRepeatingFieldset: FinancialEligibilityEffectsRegistry.register(
-    'InitializeRepeatingFieldset',
-    () =>
-      (
-        context: PatternEffectContext,
-        patternCode: string,
-        collectionCode: string,
-        fieldCodes: string[],
-      ) => {
-        const session = context.getSession() as FinancialEligibilitySession | undefined
-        const caseId = getCaseId(context)
-        if (!session || !caseId) {
-          return
-        }
-
-        const casePatternDrafts = getOrMigrateCasePatternDrafts(session, caseId)
-        const stored = casePatternDrafts[patternCode]
-        const collection = (stored?.[collectionCode] ?? []) as Record<string, unknown>[]
-
-        if (collection.length === 0) {
-          return
-        }
-
-        context.setData(collectionCode, collection)
-
-        collection.forEach((item, index) => {
-          for (const code of fieldCodes) {
-            context.setAnswer(`${code}_${index}`, (item[code] as string) ?? '')
-          }
-        })
-      },
-  ),
-
   /** Saves current indexed field values to the session collection, appends an empty item, and restores answers with new indices */
   AddRepeatingItem: FinancialEligibilityEffectsRegistry.register(
     'AddRepeatingItem',
@@ -476,7 +401,6 @@ const PatternEffectImplementations = {
 };
 
 export const PatternEffects: PatternEffectShape = {
-  InitialiseRepeatingFieldset: PatternEffectImplementations.InitialiseRepeatingFieldset,
   AddRepeatingItem: PatternEffectImplementations.AddRepeatingItem,
   RemoveRepeatingItem: PatternEffectImplementations.RemoveRepeatingItem,
   SaveRepeatingItems: PatternEffectImplementations.SaveRepeatingItems,
