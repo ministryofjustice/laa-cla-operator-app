@@ -1,4 +1,5 @@
 import type { Deps } from "#src/journeys/api.js";
+import type { CaseLogResponse } from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -98,13 +99,17 @@ export const Transformers = {
       return phone?.formatNational() ?? value;
     },
   ),
-CaseLogCodeToLabel: transformers.register("CaseLogCodeToLabel", (deps) => (log: CaseLogResponse) => {
-    console.log("Case Log: ", log)
-    const mapping: Record<string, string> = {
-        "CASE_CREATED": "Client case created",
-        "DIAGNOSIS_CREATED": "Scoping",
-        "MT_CREATED": "Financial eligibility"
-    };
-    return mapping[log.code] || log.description;
-})
+  CaseLogCodeToLabel: transformers.register(
+    "CaseLogCodeToLabel",
+    (deps) => (log: CaseLogResponse) => {
+      console.log("Case Log: ", log);
+      const mapping: Record<string, string> = {
+        CASE_CREATED: "Client case created",
+        DIAGNOSIS_CREATED: "Scoping",
+        MT_CREATED: "Financial eligibility",
+      };
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow fallback to log.description if mapping is not found
+      return mapping[log.code] || log.description;
+    },
+  ),
 };

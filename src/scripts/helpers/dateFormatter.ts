@@ -9,17 +9,17 @@ const DATE_PADDING_WIDTH = 2;
 const DATE_PADDING_CHAR = "0";
 
 const FORMAT_OPTIONS_DATE_LONG_PART: Intl.DateTimeFormatOptions = {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'Europe/London'
-}
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/London",
+};
 const FORMAT_OPTIONS_TIME_PART: Intl.DateTimeFormatOptions = {
-  hour: 'numeric',
-  minute: '2-digit',
+  hour: "numeric",
+  minute: "2-digit",
   hour12: true,
-  timeZone: 'Europe/London'
-}
+  timeZone: "Europe/London",
+};
 
 /**
  * Format date for display in table cells and UI components
@@ -72,14 +72,17 @@ export function formatLongFormDate(dateString: string): string {
   }
 
   // Intl.DateTimeFormat handles BST for us
-  const datePart = new Intl.DateTimeFormat('en-GB', FORMAT_OPTIONS_DATE_LONG_PART).format(date);
+  const datePart = new Intl.DateTimeFormat(
+    "en-GB",
+    FORMAT_OPTIONS_DATE_LONG_PART,
+  ).format(date);
 
-  const timePart = new Intl.DateTimeFormat('en-GB', FORMAT_OPTIONS_TIME_PART)
+  const timePart = new Intl.DateTimeFormat("en-GB", FORMAT_OPTIONS_TIME_PART)
     .format(date)
-    .replace(' am', 'am')
-    .replace(' pm', 'pm')
-    .replace('\u202Fam', 'am')
-    .replace('\u202Fpm', 'pm');
-  
+    .replace(" am", "am")
+    .replace(" pm", "pm")
+    .replace("\u202Fam", "am")
+    .replace("\u202Fpm", "pm");
+
   return `${datePart} at ${timePart}`;
 }

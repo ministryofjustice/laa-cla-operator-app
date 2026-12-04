@@ -132,6 +132,12 @@ export async function saveAdaptationDetails(
   return response.data;
 }
 
+/**
+ * Load case event logs from the API for a specific case.
+ * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
+ * @param {string} caseId The ID of the case to fetch event logs for.
+ * @returns {Promise<CaseLogResponse[]>} The response containing the case event logs.
+ */
 export async function loadCaseEventLogs(
   axiosMiddleware: AxiosInstanceWrapper,
   caseId: string,
@@ -141,7 +147,6 @@ export async function loadCaseEventLogs(
     const response = await configuredAxios.get<CaseLogResponse[]>(
       `/call_centre/api/v1/case/${caseId}/logs/`,
     );
-    console.log("Case event logs response:", response.data);
     return response.data;
   }, "Error fetching case logs");
 }

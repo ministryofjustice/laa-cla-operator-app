@@ -53,7 +53,7 @@ export const nunjucksSetup = (app: Application): nunjucks.Environment => {
   // Add global variables
   nunjucksEnv.addGlobal("t", nunjucksT);
 
-  nunjucksEnv.addFilter('mojDate', formatLongFormDate);  // required for MOJ Timeline component, to set the style choice
+  nunjucksEnv.addFilter("mojDate", formatLongFormDate); // required for MOJ Timeline component, to set the style choice
 
   return nunjucksEnv;
 };

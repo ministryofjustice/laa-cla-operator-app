@@ -98,7 +98,6 @@ export interface saveAdaptationDetailsResponse {
   no_adaptations_required: boolean | null;
 }
 
-
 export interface CaseLogResponse {
   code: string;
   created: string;
