@@ -42,7 +42,6 @@ export const CONTROLLED_WORK_DATA_KEYS = {
   firstMissingStep: 'controlledWorkFirstMissingStep',
   changeNextStep: 'controlledWorkChangeNextStep',
   complete: 'controlledWorkComplete',
-  controlledJourney: 'controlledWorkJourney',
   dependantIncomeCollection: 'dependant_incomes',
   dependantIncomeMaxRows: 'controlledWorkDependantIncomeMaxRows',
   incomeCollection: 'incomes',
@@ -645,7 +644,6 @@ function setJourneyData(context: EffectFunctionContext, answers: ControlledWorkA
   context.setData(CONTROLLED_WORK_DATA_KEYS.applicableSteps, steps)
   context.setData(CONTROLLED_WORK_DATA_KEYS.firstMissingStep, getFirstMissingStep(answers, journeyContext) ?? NO_STEP)
   context.setData(CONTROLLED_WORK_DATA_KEYS.complete, isControlledWorkComplete(answers, journeyContext))
-  context.setData(CONTROLLED_WORK_DATA_KEYS.controlledJourney, answers['immigration-or-asylum'] !== undefined)
   context.setData(CONTROLLED_WORK_DATA_KEYS.childcareEligible, journeyContext.eligibleForChildcareCosts === true)
 }
 

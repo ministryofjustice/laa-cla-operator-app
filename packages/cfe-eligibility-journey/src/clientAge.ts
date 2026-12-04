@@ -1,17 +1,11 @@
 /**
  * The host app supplies the client's date of birth (ISO `YYYY-MM-DD`) under this Data key, and the journey
- * uses it to answer the age questions instead of asking them.
+ * uses it to derive the client's age for controlled-work routing.
  */
 export const CLIENT_DATE_OF_BIRTH_DATA_KEY = 'clientDateOfBirth'
-/** Set to the client's age when it was derived from a valid date of birth; absent otherwise */
-export const CLIENT_AGE_DATA_KEY = 'clientAgeFromDob'
-// Steps' onAccess hooks can't read Answer(), so the derived answers are also exposed as Data flags.
-// Each is set to true/false when the client's age was derived from a valid date of birth; absent otherwise.
-export const CLIENT_IS_UNDER_18_DATA_KEY = 'clientIsUnder18FromDob'
-export const CLIENT_IS_60_OR_OVER_DATA_KEY = 'clientIs60OrOverFromDob'
+export const CLIENT_DATE_OF_BIRTH_USABLE_DATA_KEY = 'clientDateOfBirthUsable'
 
 export const ADULT_AGE = 18
-export const OVER_60_AGE = 60
 
 interface CalendarDate {
   year: number
@@ -79,20 +73,4 @@ export function calculateAge(dateOfBirth: unknown, now: Date): number | null {
   const age = today.year - dob.year - (hadBirthdayThisYear ? 0 : 1)
 
   return age >= 0 ? age : null
-}
-
-/**
- * Works out which age questions can be answered from the client's age.
- * The partner question is only answered when the client is 60 or over, because otherwise the partner's age decides it.
- * @param {number} age The client's age
- * @returns {Record<string, 'yes' | 'no'>} Answers keyed by answer code
- */
-export function deriveAgeAnswers(age: number): Record<string, 'yes' | 'no'> {
-  const is60OrOver = age >= OVER_60_AGE
-
-  return {
-    'under-18': age < ADULT_AGE ? 'yes' : 'no',
-    '60-or-over': is60OrOver ? 'yes' : 'no',
-    ...(is60OrOver ? { '60-or-over-with-partner': 'yes' as const } : {}),
-  }
 }

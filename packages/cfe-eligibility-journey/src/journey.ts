@@ -1,27 +1,6 @@
-import { journey, access } from '@ministryofjustice/hmpps-forge/core/authoring'
+import { journey, access, and, not, Request, Condition, redirect } from '@ministryofjustice/hmpps-forge/core/authoring'
 import { FinancialEligibilityEffects } from './effects.js'
-import { under18Step } from './under18Page/under18Step.js'
-import { under18RegularPaymentStep }from './under18RegularPaymentPage/under18RegularPaymentStep.js'
-import { under18HasValuablesStep }from './under18HasValuablesPage/under18HasValuablesStep.js'
-import { partnerStep } from './partnerPage/partnerStep.js'
-import { over60Step } from './over60Page/over60Step.js'
-import { over60StepWithPartnerStep } from './over60PWithPartnerPage/over60WithPartnerStep.js'
-import { benefitsStep } from './benefitsPage/benefitsStep.js'
-import { propertiesStep } from './propertiesPage/propertiesStep.js'
-import { savingsStep } from './savingsPage/savingsStep.js'
-import { partnerSavingsStep } from './partnerSavingsPage/partnerSavingsStep.js'
-import { disputedSavingsStep } from './disputedSavingsPage/disputedSavingsStep.js'
-import { disregardsStep } from './disregardsPage/disregardsStep.js'
-import { incomeStep as legacyIncomeStep } from './incomePage/incomeStep.js'
-import { partnerIncomeStep } from './partnerIncomePage/partnerIncomeStep.js'
-import { dependantsStep } from './dependantsPage/dependantsStep.js'
-import { expensesStep } from './expensesPage/expensesStep.js'
-import { partnerExpensesStep } from './partnerExpensesPage/partnerExpensesStep.js'
 import { checkAnswersStep } from './checkAnswersPage/checkAnswersStep.js'
-import { propertiesStepPartner } from './propertiesPageWithPartner/propertiesStepPartner.js'
-import { undisputedSavingsStep } from './undisputedSavings/undisputedSavingsStep.js'
-import { partnerUndisputedSavingsStep } from './partnerUndisputedSavings/partnerUndisputedSavingsStep.js'
-import { partnerDependantsStep } from './partnerDependantsPage/partnerDependantsStep.js'
 import { discardStep } from './discardChangesPage/discardChangesStep.js'
 import { submissionReadyStep } from './submissionReadyPage/submissionReadyStep.js'
 import { ControlledWorkEffects } from './controlledWork/controlledWorkEffects.js'
@@ -64,6 +43,12 @@ import { partnerAdditionalPropertyStep } from './partnerAdditionalPropertyPage/p
 import { partnerAdditionalPropertyDetailsStep } from './partnerAdditionalPropertyDetailsPage/partnerAdditionalPropertyDetailsStep.js'
 import { assetsStep } from './assetsPage/assetsStep.js'
 import { partnerAssetsStep } from './partnerAssetsPage/partnerAssetsStep.js'
+import {
+  clientDateOfBirthUsable,
+  invalidDateOfBirthPath,
+  invalidDateOfBirthStep,
+  invalidDateOfBirthStepCode,
+} from './invalidDateOfBirthPage/invalidDateOfBirthStep.js'
 
 // Drafts are case-scoped in the session. Review and preparation only expose active-branch answers.
 export const eligibilityJourney = journey({
@@ -74,8 +59,22 @@ export const eligibilityJourney = journey({
     access({
       effects: [
         FinancialEligibilityEffects.LoadCaseDetails(),
+        FinancialEligibilityEffects.CheckClientDateOfBirth(),
+      ],
+      next: [
+        redirect({
+          when: and(
+            not(clientDateOfBirthUsable),
+            Request.Path().not.match(Condition.Equals(invalidDateOfBirthPath)),
+          ),
+          goto: invalidDateOfBirthStepCode,
+        }),
+      ],
+    }),
+    access({
+      when: clientDateOfBirthUsable,
+      effects: [
         FinancialEligibilityEffects.RestoreCaseDraft(),
-        FinancialEligibilityEffects.ApplyClientAgeFromDob(),
         ControlledWorkEffects.StartControlledWorkChange(),
         ControlledWorkEffects.RestoreControlledWorkAnswers(),
         FinancialEligibilityEffects.RestoreSubmissionError(),
@@ -86,6 +85,7 @@ export const eligibilityJourney = journey({
   view: { template: 'case_details/forge_forms/cfe-eligibility-form' },
   steps: [
     immigrationOrAsylumStep,
+    invalidDateOfBirthStep,
     controlledWorkIncompleteStep,
     under18ClrStep,
     aggregatedMeansStep,
@@ -124,28 +124,7 @@ export const eligibilityJourney = journey({
     partnerAdditionalPropertyDetailsStep,
     assetsStep,
     partnerAssetsStep,
-    under18Step,
-    under18RegularPaymentStep,
-    under18HasValuablesStep,
-    partnerStep,
-    over60Step,
-    over60StepWithPartnerStep,
-    benefitsStep,
-    propertiesStep,
-    propertiesStepPartner,
-    savingsStep,
-    undisputedSavingsStep,
-    partnerUndisputedSavingsStep,
-    partnerSavingsStep,
-    disputedSavingsStep,
-    disregardsStep,
-    legacyIncomeStep,
-    partnerIncomeStep,
-    dependantsStep,
-    expensesStep,
-    partnerExpensesStep,
     checkAnswersStep,
-    partnerDependantsStep,
     discardStep,
     submissionReadyStep,
   ],

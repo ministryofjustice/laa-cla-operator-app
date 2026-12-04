@@ -3,9 +3,6 @@ import { CollectionBlock, HtmlBlock } from '@ministryofjustice/hmpps-forge/core/
 import { GovUKBody, GovUKDetails, GovUKHeading, GovUKSummaryList } from '@ministryofjustice/hmpps-forge/govuk-components'
 import { step, type StepDefinition } from '../authoring.js'
 import { FinancialEligibilityEffects } from '../effects.js'
-import { CONTROLLED_WORK_DATA_KEYS } from '../controlledWork/controlledWorkEffects.js'
-
-const isControlled = Data(CONTROLLED_WORK_DATA_KEYS.controlledJourney).match(Condition.Equals(true))
 
 export const submissionReadyStep: StepDefinition = step({
   code: 'submission-ready',
@@ -13,14 +10,8 @@ export const submissionReadyStep: StepDefinition = step({
   title: 'Submission ready',
   reachability: { entryWhen: true },
   blocks: [
-    GovUKHeading({ text: 'Submission ready', size: 'l', visibleWhen: Data(CONTROLLED_WORK_DATA_KEYS.controlledJourney).not.match(Condition.Equals(true)) }),
-    GovUKBody({
-      text: 'No financial eligibility calculation has run, and no assessment has been saved. Your answers are held in this session only.',
-      visibleWhen: Data(CONTROLLED_WORK_DATA_KEYS.controlledJourney).not.match(Condition.Equals(true)),
-    }),
     HtmlBlock({
       tag: 'div',
-      visibleWhen: isControlled,
       content: [
         GovUKHeading({ text: 'Financial eligibility result', size: 'l' }),
         GovUKBody({ text: 'This result has not been saved to the case. It is held in this session only.' }),

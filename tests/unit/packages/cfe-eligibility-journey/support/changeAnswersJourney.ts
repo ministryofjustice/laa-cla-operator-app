@@ -1,4 +1,5 @@
 import { ForgeTestHarness, type TestResult } from '@ministryofjustice/hmpps-forge/core/testing'
+import sinon from 'sinon'
 import type { EffectFunctionContext } from '@ministryofjustice/hmpps-forge/core/authoring'
 import { govukComponents } from '@ministryofjustice/hmpps-forge/govuk-components'
 import createEligibilityPackage, { CLIENT_DATE_OF_BIRTH_DATA_KEY } from '#packages/cfe-eligibility-journey/src/index.js'
@@ -18,6 +19,7 @@ import {
   type ControlledWorkAnswers,
 } from '#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkTypes.js'
 import { checkAnswersStepCode } from '#packages/cfe-eligibility-journey/src/checkAnswersPage/checkAnswersStep.js'
+import { FinancialEligibilityEffectsWithDepsImpl } from '#src/services/financialEligibilityWithDeps.js'
 
 export const CASE_ID = 'CASE1'
 export const OTHER_CASE_ID = 'CASE2'
@@ -157,20 +159,23 @@ export interface Outcome {
  * @param {string} dateOfBirth The client's date of birth
  * @returns {ReturnType<ForgeTestHarness['createClient']>} A client for making requests to the real journey
  */
-function createClient(dateOfBirth: string) {
+function createClient(dateOfBirth: string | null) {
   const noop = async (): Promise<void> => {}
+  const validationEffects = new FinancialEligibilityEffectsWithDepsImpl({
+    loadCase: sinon.stub(),
+    getBenefitTypeSuggestions: sinon.stub(),
+  })
   const effectsWithDeps: FinancialEligibilityEffectsWithDeps = {
     LoadCaseDetails: async (_deps: Deps, context: EffectFunctionContext) => {
       context.setData(CLIENT_DATE_OF_BIRTH_DATA_KEY, dateOfBirth)
     },
     LoadBenefitSuggestions: noop,
     RestoreCaseDraft: noop,
-    ValidateDraftAnswers: noop,
+    ValidateDraftAnswers: validationEffects.ValidateDraftAnswers,
     PrepareSubmission: noop,
     CheckPreparedSubmission: noop,
     RestoreSubmissionError: noop,
     ClearDraftAnswers: noop,
-    SaveNewAnswerIfAnswered: noop,
   }
 
   return new ForgeTestHarness({ strictRegistration: true })
@@ -185,7 +190,15 @@ function createClient(dateOfBirth: string) {
 export class Browser {
   readonly session = { financialEligibilityDrafts: {} } as unknown as FinancialEligibilitySession
 
-  private readonly client = createClient('1990-01-01')
+  private readonly client
+
+  /**
+   * Creates a browser with the DOB supplied by the backend.
+   * @param {string | null} dateOfBirth The client's date of birth
+   */
+  constructor(dateOfBirth: string | null = '1990-01-01') {
+    this.client = createClient(dateOfBirth)
+  }
 
   /**
    * Saves a set of answers as if the user had already entered them.
