@@ -31,11 +31,17 @@
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
                 {% for block in blocks %}
+                    {%if not loop.first %}
                         {{ block | safe }}
+                    {% endif %}
                 {% endfor %}
                 
             </form>
             {% block afterForm %} {% endblock %}
+        </div>
+        <div class="govuk-grid-column-one-third">
+            {{ blocks[0] | safe }}
+            
         </div>
     </div>
 {% endblock %}
