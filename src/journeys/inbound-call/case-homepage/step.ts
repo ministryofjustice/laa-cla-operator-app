@@ -12,6 +12,9 @@ export const clientCaseStep = step({
   code: "client-case-details",
   path: "/case-homepage",
   title: "Client Homepage",
+  data: {
+    placeHolderText: "XXXXX TBD",
+  },
 
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
@@ -23,6 +26,10 @@ export const clientCaseStep = step({
     }),
     access({
       effects: [InboundCallEffects.LoadGuidance(["third_party"])],
+    }),
+    access({
+      when: Data("case.personal_details").match(Condition.IsRequired()),
+      effects: [InboundCallEffects.LoadPersonalDetails()],
     }),
   ],
 });

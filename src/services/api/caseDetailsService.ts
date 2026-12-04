@@ -68,29 +68,6 @@ export async function getThirdpartyDetails(
 }
 
 /**
- * Updates the personal details (address) for a case.
- *
- * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
- * @param {string} caseId The id of the case to update.
- * @param {{ address: Record<string, unknown> }} body The personal details payload.
- * @param {Record<string, unknown>} body.address The address fields to save.
- * @returns {Promise<void>} Resolves when the personal details have been updated.
- */
-export async function updatePersonalDetails(
-  axiosMiddleware: AxiosInstanceWrapper,
-  caseId: string,
-  body: Record<string, unknown>,
-): Promise<void> {
-  await handleApiCall(async () => {
-    const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    await configuredAxios.patch(
-      `/call_centre/api/v1/case/${caseId}/personal_details/`,
-      body,
-    );
-  }, "Error updating personal details");
-}
-
-/**
  * Searches for cases matching the given query.
  *
  * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.

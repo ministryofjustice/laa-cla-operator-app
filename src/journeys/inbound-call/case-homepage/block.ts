@@ -2,6 +2,7 @@ import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components"
 import { GovUKButton } from "@ministryofjustice/hmpps-forge/govuk-components";
 import { MOJSubNavigation } from "@ministryofjustice/hmpps-forge/moj-components";
 import { thirdPartySummaryBlock } from "./blocks/thirdpartyBlock.js";
+import { clientPersonalDetailsBlock } from "./blocks/client-details-block.js";
 
 export const caseHomepageBlock = CollectionBlock({
   collection: [
@@ -17,6 +18,7 @@ export const caseHomepageBlock = CollectionBlock({
         { text: "Case history", href: "#history" },
       ],
     }),
+    clientPersonalDetailsBlock,
     ...thirdPartySummaryBlock,
     GovUKButton({ text: "Continue to scope" }),
   ],

@@ -69,6 +69,7 @@ function hasAdoptionDetails(_case: CaseDetails): boolean {
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
   LoadCase: () => EffectFunctionExpr;
+  LoadPersonalDetails: () => EffectFunctionExpr;
   LoadThirdPartyDetails: () => EffectFunctionExpr;
   SetAgentName: () => EffectFunctionExpr;
   saveClientDetails: () => EffectFunctionExpr;
@@ -441,6 +442,10 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadCase: InboundCallEffectsRegistry.register(
     "LoadCase",
     InboundCallEffectsImplementation.LoadCase,
+  ),
+  LoadPersonalDetails: InboundCallEffectsRegistry.register(
+    "LoadPersonalDetails",
+    InboundCallEffectsImplementation.LoadPersonalDetails,
   ),
   LoadThirdPartyDetails: InboundCallEffectsRegistry.register(
     "LoadThirdPartyDetails",

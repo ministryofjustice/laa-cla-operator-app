@@ -36,6 +36,22 @@ test.describe("case home page", () => {
     ]);
   });
 
+  test("shows client personal details section", async ({ pages }) => {
+    const page = pages.caseHomePageDetails;
+    await page.goto();
+    const summaryList = await page.getSummaryListTable("Client details");
+    expect(summaryList).toEqual({
+      title: "Client details",
+      Name: "Jane Doe",
+      "Date of birth": "10 October 1988",
+      "Email address": "jane.doe@example.com",
+      "Phone number": "01234 567890",
+      "Safe to call?": "XXXXX TBD",
+      "Withheld numbers accepted?": "XXXXX TBD",
+      Address: "102 Petty France, SW1H 9AJ",
+    });
+  });
+
   test("shows third party section", async ({ pages }) => {
     const { caseHomePageDetails } = pages;
     await caseHomePageDetails.goto();
