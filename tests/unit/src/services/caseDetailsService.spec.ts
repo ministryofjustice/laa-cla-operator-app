@@ -2,12 +2,13 @@ import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import {
   createCase,
   getAllCases,
-  updatePersonalDetails,
+  savePersonalDetails,
   searchCases,
   loadCase,
   saveAdaptationDetails,
+  loadPersonalDetails,
   getThirdpartyDetails,
-} from "#src/services/api/caseDetailsService.js";
+} from "#src/services/api/index.js";
 import { strict as assert } from "assert";
 import { expect } from "chai";
 import sinon from "sinon";
@@ -127,7 +128,50 @@ describe("caseDetailsService", () => {
     });
   });
 
-  describe("updatePersonalDetails", () => {
+  describe("loadPersonalDetails", () => {
+    it("should load personal details for a case", async () => {
+      // Arrange
+      const caseId = "TX-123-FR5";
+      const mockResponse = {
+        full_name: "Jane Doe",
+        dob: "2001-05-12",
+        mobile_phone: "07123456789",
+        safe_to_contact: "SAFE",
+        email: "jane@example.com",
+        announce_call: true,
+      };
+      getStub.resolves({ data: mockResponse });
+
+      // Act
+      const result = await loadPersonalDetails(axiosMiddlewareStub, caseId);
+
+      // Assert
+      expect(getStub.calledOnce).to.be.true;
+      expect(getStub.firstCall.args[0]).to.equal(
+        `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/personal_details/`,
+      );
+      expect(result).to.deep.equal(mockResponse);
+    });
+  });
+
+  describe("savePersonalDetails", () => {
+    it("should create personal details for a case", async () => {
+      // Arrange
+      const caseId = "TX-123-FR5";
+      const body = { address: { line1: "123 Main St", city: "Anytown" } };
+      postStub.resolves();
+
+      // Act
+      await savePersonalDetails(axiosMiddlewareStub, caseId, body);
+
+      // Assert
+      expect(postStub.calledOnce).to.be.true;
+      expect(postStub.firstCall.args[0]).to.equal(
+        `/call_centre/api/v1/case/${caseId}/personal_details/`,
+      );
+      expect(postStub.firstCall.args[1]).to.deep.equal(body);
+    });
+
     it("should update personal details for a case", async () => {
       // Arrange
       const caseId = "TX-123-FR5";
@@ -135,12 +179,17 @@ describe("caseDetailsService", () => {
       patchStub.resolves();
 
       // Act
-      await updatePersonalDetails(axiosMiddlewareStub, caseId, body);
+      await savePersonalDetails(
+        axiosMiddlewareStub,
+        caseId,
+        body,
+        "PDR-00-111-2222",
+      );
 
       // Assert
       expect(patchStub.calledOnce).to.be.true;
       expect(patchStub.firstCall.args[0]).to.equal(
-        `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/personal_details/`,
+        `/call_centre/api/v1/case/${caseId}/personal_details/`,
       );
       expect(patchStub.firstCall.args[1]).to.deep.equal(body);
     });
@@ -151,10 +200,10 @@ describe("caseDetailsService", () => {
       patchStub.resolves();
 
       // Act
-      await updatePersonalDetails(axiosMiddlewareStub, caseId, { address: {} });
+      await savePersonalDetails(axiosMiddlewareStub, caseId, { address: {} });
 
       // Assert
-      expect(patchStub.firstCall.args[0]).to.equal(
+      expect(postStub.firstCall.args[0]).to.equal(
         "/call_centre/api/v1/case/TX-123FR5/personal_details/",
       );
     });
@@ -162,12 +211,12 @@ describe("caseDetailsService", () => {
     it("wraps update failures with a user-friendly message and preserves cause", async () => {
       // Arrange
       const originalError = new Error("update unavailable");
-      patchStub.rejects(originalError);
+      postStub.rejects(originalError);
 
       // Act / Assert
       await assert.rejects(
         () =>
-          updatePersonalDetails(axiosMiddlewareStub, "case-id", {
+          savePersonalDetails(axiosMiddlewareStub, "case-id", {
             address: {},
           }),
         (error: unknown) => {

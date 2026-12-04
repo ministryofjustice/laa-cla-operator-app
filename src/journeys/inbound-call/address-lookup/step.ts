@@ -3,6 +3,8 @@ import {
   submit,
   redirect,
   access,
+  Format,
+  Data,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 
 import { InboundCallEffects } from "#src/journeys/effects.js";
@@ -49,6 +51,11 @@ export const addressLookupStep2 = step({
       validate: true,
       onValid: {
         effects: [InboundCallEffects.SaveAddressLookup()],
+        next: [
+          redirect({
+            goto: Format("/case/%1/case-homepage", Data("case.reference")),
+          }),
+        ],
       },
     }),
   ],

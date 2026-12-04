@@ -69,6 +69,7 @@ function hasAdoptionDetails(_case: CaseDetails): boolean {
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
   LoadCase: () => EffectFunctionExpr;
+  LoadPersonalDetails: () => EffectFunctionExpr;
   LoadThirdPartyDetails: () => EffectFunctionExpr;
   SetAgentName: () => EffectFunctionExpr;
   saveClientDetails: () => EffectFunctionExpr;
@@ -116,6 +117,25 @@ export const InboundCallEffectsImplementation: Record<
     const _case = await deps.caseApi.loadCase(authenticatedAxiosState, caseId);
     context.setData("case", _case);
   },
+
+  /**
+   * Load case from the api
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  LoadPersonalDetails:
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      const caseId = context.getRequestParam("caseId");
+      if (caseId === undefined) {
+        throw new Error("Case id is required to load a case");
+      }
+      const authenticatedAxiosState = getAuthenticatedAxios(context);
+      const personalDetails = await deps.caseApi.loadPersonalDetails(
+        authenticatedAxiosState,
+        caseId,
+      );
+      context.setData("personalDetails", personalDetails);
+    },
 
   /**
    * Load third party details for a case
@@ -212,10 +232,11 @@ export const InboundCallEffectsImplementation: Record<
     };
 
     try {
-      await deps.caseApi.updatePersonalDetails(
+      await deps.caseApi.savePersonalDetails(
         authenticatedAxiosState,
         _case.reference,
         address,
+        _case.personal_details,
       );
       context.setData("addressSaved", true);
     } catch {
@@ -232,29 +253,20 @@ export const InboundCallEffectsImplementation: Record<
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-    const personalDetails = {
+    const apiPersonalDetails = {
       full_name: context.getPostData("fullName"),
-      date_of_birth: context.getPostData("dateOfBirth"),
+      dob: context.getPostData("dateOfBirth"),
       mobile_phone: context.getPostData("phoneNumber"),
-      safe_to_contact:
-        context.getPostData("safeToCall") === "yes" ? "SAFE" : "DONT_CALL",
+      safe_to_contact: context.getPostData("safeToCall"),
       email: context.getPostData("email"),
     };
+    context.setData("personalDetails", apiPersonalDetails);
 
-    const apiPersonalDetails = {
-      full_name: personalDetails.full_name,
-      dob: personalDetails.date_of_birth,
-      mobile_phone: personalDetails.mobile_phone,
-      safe_to_contact: personalDetails.safe_to_contact,
-      email: personalDetails.email,
-    };
-
-    context.setData("personalDetails", personalDetails);
-
-    await deps.caseApi.updatePersonalDetails(
+    await deps.caseApi.savePersonalDetails(
       authenticatedAxiosState,
       _case.reference,
       apiPersonalDetails,
+      _case.personal_details,
     );
   },
 
@@ -384,13 +396,14 @@ export const InboundCallEffectsImplementation: Record<
     const authenticatedAxiosState = getAuthenticatedAxios(context);
     const uprn = context.getPostData("address");
     const address = await deps.postCodeApi.byUPRN(String(uprn));
-    await deps.caseApi.updatePersonalDetails(
+    await deps.caseApi.savePersonalDetails(
       authenticatedAxiosState,
       _case.reference,
       {
         postcode: address?.postcode,
         street: address?.address,
       },
+      _case.personal_details,
     );
   },
 };
@@ -405,6 +418,10 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadCase: InboundCallEffectsRegistry.register(
     "LoadCase",
     InboundCallEffectsImplementation.LoadCase,
+  ),
+  LoadPersonalDetails: InboundCallEffectsRegistry.register(
+    "LoadPersonalDetails",
+    InboundCallEffectsImplementation.LoadPersonalDetails,
   ),
   LoadThirdPartyDetails: InboundCallEffectsRegistry.register(
     "LoadThirdPartyDetails",

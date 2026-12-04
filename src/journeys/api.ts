@@ -22,6 +22,10 @@ export interface CaseApiService {
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
   ) => Promise<CaseDetails>;
+  loadPersonalDetails: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<Record<string, unknown>>;
   getThirdpartyDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
@@ -31,10 +35,11 @@ export interface CaseApiService {
     params: SearchCasesParams,
   ) => Promise<SearchCasesResponse>;
   createCase: (axiosMiddleware: AxiosInstanceWrapper) => Promise<CaseDetails>;
-  updatePersonalDetails: (
+  savePersonalDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
     body: Record<string, unknown>,
+    personalDetailsReference?: string,
   ) => Promise<void>;
   saveAdaptationDetails: (
     axiosMiddleware: AxiosInstanceWrapper,

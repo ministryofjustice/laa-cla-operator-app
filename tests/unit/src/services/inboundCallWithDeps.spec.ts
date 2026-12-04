@@ -30,8 +30,9 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const axiosWrapper = makeAxiosWrapper();
     const expected = { count: 1, results: [{ reference: "FA-1" }] };
     const getAllCases = sinon.stub().resolves(expected);
-    const updatePersonalDetails = sinon.stub().resolves({});
+    const savePersonalDetails = sinon.stub().resolves({});
     const loadCase = sinon.stub().resolves({ reference: "FA-1" });
+    const loadPersonalDetails = sinon.stub().resolves({});
     const searchCases = sinon
       .stub()
       .resolves({ count: 1, results: [{ reference: "FA-1" }] });
@@ -42,10 +43,11 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
         getAllCases,
-        updatePersonalDetails,
+        savePersonalDetails,
         searchCases,
         createCase: createCase,
         loadCase,
+        loadPersonalDetails,
         saveAdaptationDetails,
         getThirdpartyDetails,
       },
@@ -71,10 +73,11 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
         getAllCases: sinon.stub(),
-        updatePersonalDetails: sinon.stub(),
+        savePersonalDetails: sinon.stub(),
         searchCases: sinon.stub(),
         createCase: sinon.stub(),
         loadCase: sinon.stub(),
+        loadPersonalDetails: sinon.stub(),
         saveAdaptationDetails: sinon.stub(),
         getThirdpartyDetails: sinon.stub(),
       },
@@ -126,7 +129,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     return {
       caseApi: {
         getAllCases: sinon.stub().resolves({}),
-        updatePersonalDetails: sinon.stub().resolves({}),
+        savePersonalDetails: sinon.stub().resolves({}),
       },
     };
   }
@@ -143,7 +146,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     getPostData.withArgs("fullName").returns("Jane Doe");
     getPostData.withArgs("dateOfBirth").returns("2001-05-12");
     getPostData.withArgs("phoneNumber").returns("07123456789");
-    getPostData.withArgs("safeToCall").returns("yes");
+    getPostData.withArgs("safeToCall").returns("SAFE");
     getPostData.withArgs("email").returns("jane@example.com");
     const getData = sinon.stub();
     getData.withArgs("case").returns({ reference: "ED-0001-0002" });
@@ -163,7 +166,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     assert.equal(
       setData.calledOnceWithExactly("personalDetails", {
         full_name: "Jane Doe",
-        date_of_birth: "2001-05-12",
+        dob: "2001-05-12",
         mobile_phone: "07123456789",
         safe_to_contact: "SAFE",
         email: "jane@example.com",
@@ -172,7 +175,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     );
 
     assert.equal(
-      deps.caseApi.updatePersonalDetails.calledOnceWithExactly(
+      deps.caseApi.savePersonalDetails.calledOnceWithExactly(
         axiosWrapper,
         "ED-0001-0002",
         {
@@ -182,6 +185,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
           safe_to_contact: "SAFE",
           email: "jane@example.com",
         },
+        undefined,
       ),
       true,
     );
@@ -199,8 +203,9 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     getPostData.withArgs("fullName").returns("Jane Doe");
     getPostData.withArgs("dateOfBirth").returns("2001-05-12");
     getPostData.withArgs("phoneNumber").returns("07123456789");
-    getPostData.withArgs("safeToCall").returns("no");
+    getPostData.withArgs("safeToCall").returns("DONT_CALL");
     getPostData.withArgs("email").returns("jane@example.com");
+
     const getData = sinon.stub();
     getData.withArgs("case").returns({ reference: "ED-0001-0002" });
 
@@ -219,7 +224,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     assert.equal(
       setData.calledOnceWithExactly("personalDetails", {
         full_name: "Jane Doe",
-        date_of_birth: "2001-05-12",
+        dob: "2001-05-12",
         mobile_phone: "07123456789",
         safe_to_contact: "DONT_CALL",
         email: "jane@example.com",
@@ -228,7 +233,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     );
 
     assert.equal(
-      deps.caseApi.updatePersonalDetails.calledOnceWithExactly(
+      deps.caseApi.savePersonalDetails.calledOnceWithExactly(
         axiosWrapper,
         "ED-0001-0002",
         {
@@ -238,6 +243,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
           safe_to_contact: "DONT_CALL",
           email: "jane@example.com",
         },
+        undefined,
       ),
       true,
     );

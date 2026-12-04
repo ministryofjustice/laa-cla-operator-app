@@ -1,23 +1,28 @@
 import {
   createCase,
   getAllCases,
-  updatePersonalDetails,
   searchCases,
   loadCase,
   saveAdaptationDetails,
   getThirdpartyDetails,
 } from "./caseDetailsService.js";
+import {
+  savePersonalDetails,
+  loadPersonalDetails,
+} from "./personalDetailsService.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
+export * from "./personalDetailsService.js";
 
 export const apiService = {
   getAllCases,
-  updatePersonalDetails,
+  savePersonalDetails,
   searchCases,
   createCase,
   loadCase,
   saveAdaptationDetails,
+  loadPersonalDetails,
   getThirdpartyDetails,
 
   /* c8 ignore next */
