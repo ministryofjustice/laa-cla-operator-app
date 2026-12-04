@@ -23,7 +23,7 @@ import indexRouter from "#routes/index.js";
 import livereload from "connect-livereload";
 import { Forge } from "@ministryofjustice/hmpps-forge/core";
 import type { Deps } from "./journeys/api.js";
-import { apiService } from "./services/api/index.js";
+import { apiService, guidanceNotesApi } from "./services/api/index.js";
 import { govukComponents } from "@ministryofjustice/hmpps-forge/govuk-components";
 import {
   MOJCardGroup,
@@ -146,6 +146,7 @@ const createApp = async (): Promise<express.Application> => {
     forge.registerPackage<Deps>(journeyPackage, {
       caseApi: apiService,
       postCodeApi: postcodeServiceInstance,
+      guidanceNotesApi: guidanceNotesApi,
     });
   }
 

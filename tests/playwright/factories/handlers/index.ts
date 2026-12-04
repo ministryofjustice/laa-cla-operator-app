@@ -60,4 +60,12 @@ export const handlers = [
       msw: "active",
     }),
   ),
+  // Guidance notes
+  http.get("*/call_centre/api/v1/guidance/note/third_party/", () =>
+    HttpResponse.json({
+      name: "third_party",
+      title: "Third party guidance",
+      body: "<p>Guidance for third party callers.</p>",
+    }),
+  ),
 ];

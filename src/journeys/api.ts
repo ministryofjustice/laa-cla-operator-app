@@ -6,12 +6,14 @@ import type {
   SearchCasesResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  GuidanceNoteResponse,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
 
 export interface Deps {
   caseApi: CaseApiService;
   postCodeApi: PostcodeLookupService;
+  guidanceNotesApi: GuidanceNotesApiService;
 }
 
 export interface CaseApiService {
@@ -47,4 +49,11 @@ export interface CaseApiService {
     caseId: string,
     body: Record<string, unknown>,
   ) => Promise<saveAdaptationDetailsParams>;
+}
+
+export interface GuidanceNotesApiService {
+  getGuidanceNoteByName: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    name: string,
+  ) => Promise<GuidanceNoteResponse>;
 }
