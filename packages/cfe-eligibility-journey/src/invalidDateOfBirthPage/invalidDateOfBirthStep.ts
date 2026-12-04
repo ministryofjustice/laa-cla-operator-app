@@ -26,7 +26,7 @@ export const invalidDateOfBirthStep: StepDefinition = step({
       tag: 'a',
       classes: 'govuk-link',
       attributes: {
-        href: [Format('/case/%1/add-client-details', Params('caseId'))],
+        href: [Format('/case/%1/client-details', Params('caseId'))],
       },
       content: 'Return to client details',
     }),
