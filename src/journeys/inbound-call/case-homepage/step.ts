@@ -22,7 +22,7 @@ export const clientCaseStep = step({
       effects: [InboundCallEffects.LoadThirdPartyDetails()],
     }),
     access({
-      effects: [InboundCallEffects.LoadGuidance()],
+      effects: [InboundCallEffects.LoadGuidance(["third_party"])],
     }),
   ],
 });

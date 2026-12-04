@@ -25,4 +25,5 @@ export const apiService = {
 
 export const guidanceNotesApi = {
   getGuidanceNoteByName,
+  /* c8 ignore next */
 };

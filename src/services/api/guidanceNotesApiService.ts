@@ -1,9 +1,6 @@
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
-import type {
-  GuidanceNoteResponse
-} from "#types/api-types.js";
+import type { GuidanceNoteResponse } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
-
 
 /**
  * Retrieves a guidance note by name.

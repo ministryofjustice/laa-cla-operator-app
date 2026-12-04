@@ -146,7 +146,7 @@ const createApp = async (): Promise<express.Application> => {
     forge.registerPackage<Deps>(journeyPackage, {
       caseApi: apiService,
       postCodeApi: postcodeServiceInstance,
-      guidanceNotesApi: guidanceNotesApi
+      guidanceNotesApi: guidanceNotesApi,
     });
   }
 

@@ -13,6 +13,13 @@ import { http, HttpResponse } from "msw";
  * Combined handlers array
  */
 export const handlers = [
+  http.get("*/call_centre/api/v1/guidance/note/third_party/", () =>
+    HttpResponse.json({
+      name: "third_party",
+      title: "Third party guidance",
+      body: "<p>Guidance for third party callers.</p>",
+    }),
+  ),
   http.get("*/call_centre/api/v1/case/", () =>
     HttpResponse.json({
       count: 0,

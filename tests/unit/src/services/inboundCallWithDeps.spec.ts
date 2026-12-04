@@ -1,8 +1,17 @@
 import { strict as assert } from "assert";
 import sinon from "sinon";
-import { InboundCallEffectsImplementation } from "#src/journeys/effects.js";
+import {
+  InboundCallEffects,
+  InboundCallEffectsImplementation,
+  InboundCallEffectsRegistry,
+} from "#src/journeys/effects.js";
+import {
+  createTestEffectContext,
+  FunctionRegistryTestHarness,
+} from "@ministryofjustice/hmpps-forge/core/testing";
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import { PostcodeLookupService } from "#src/services/postcodeLookup.js";
+import { apiService } from "#src/services/api/index.js";
 
 describe("InboundCallEffectsImplementation.GetAllCases", () => {
   function makeAxiosWrapper(): AxiosInstanceWrapper {
@@ -274,5 +283,65 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
         return true;
       },
     );
+  });
+});
+
+describe("InboundCallEffectsImplementation.LoadGuidance", () => {
+  it("loads the requested notes in order through the registered effect", async () => {
+    const axiosWrapper = { axiosInstance: {}, get: sinon.stub() };
+    const names = ["first", "second", "third"];
+    const notes = names.map((name) => ({
+      name,
+      title: `Title ${name}`,
+      body: `Body ${name}`,
+    }));
+    const getGuidanceNoteByName = sinon.stub();
+    for (const [index, name] of names.entries()) {
+      getGuidanceNoteByName.withArgs(axiosWrapper, name).resolves(notes[index]);
+    }
+
+    const context = createTestEffectContext({
+      state: { authenticatedAxios: axiosWrapper },
+    });
+    const harness = new FunctionRegistryTestHarness(
+      InboundCallEffectsRegistry,
+      {
+        caseApi: apiService,
+        postCodeApi: new PostcodeLookupService(),
+        guidanceNotesApi: { getGuidanceNoteByName },
+      },
+    );
+
+    await harness
+      .evaluate(InboundCallEffects.LoadGuidance(names))
+      .withContext(context);
+
+    assert.equal(getGuidanceNoteByName.callCount, names.length);
+    assert.deepEqual(context.getData("guidanceNotes"), notes);
+  });
+
+  it("propagates a failed request without storing partial notes", async () => {
+    const axiosWrapper = { axiosInstance: {}, get: sinon.stub() };
+    const getGuidanceNoteByName = sinon.stub().rejects(new Error("API failed"));
+    const context = createTestEffectContext({
+      state: { authenticatedAxios: axiosWrapper },
+    });
+    const harness = new FunctionRegistryTestHarness(
+      InboundCallEffectsRegistry,
+      {
+        caseApi: apiService,
+        postCodeApi: new PostcodeLookupService(),
+        guidanceNotesApi: { getGuidanceNoteByName },
+      },
+    );
+
+    await assert.rejects(
+      async () =>
+        harness
+          .evaluate(InboundCallEffects.LoadGuidance(["first"]))
+          .withContext(context),
+      /API failed/,
+    );
+    assert.equal(context.getData("guidanceNotes"), undefined);
   });
 });
