@@ -5,7 +5,7 @@ import {
   Condition,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { caseHomepageBlock } from "./block.js";
-import { caseLogsBlock } from "./blocks/logsBlock.js";
+import { caseLogsBlock } from "./blocks/caseLogsBlock.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
 export const clientCaseStep = step({

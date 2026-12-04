@@ -98,4 +98,13 @@ export const Transformers = {
       return phone?.formatNational() ?? value;
     },
   ),
+CaseLogCodeToLabel: transformers.register("CaseLogCodeToLabel", (deps) => (log: CaseLogResponse) => {
+    console.log("Case Log: ", log)
+    const mapping: Record<string, string> = {
+        "CASE_CREATED": "Client case created",
+        "DIAGNOSIS_CREATED": "Scoping",
+        "MT_CREATED": "Financial eligibility"
+    };
+    return mapping[log.code] || log.description;
+})
 };
