@@ -80,6 +80,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  LoadGuidance: () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -393,6 +394,22 @@ export const InboundCallEffectsImplementation: Record<
       },
     );
   },
+
+  /**
+   * Load guidance note
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {Promise<void>}
+   */
+  LoadGuidance: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const page = context.getRequestUrl();
+    console.log("The context", context)
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+    const note = await deps.guidanceNotesApi.getGuidanceNoteByName(
+      authenticatedAxiosState,
+      "mortgage_reposession_timeline",
+    );
+    context.setData("guidance", note);
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -449,5 +466,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+  LoadGuidance: InboundCallEffectsRegistry.register(
+    "LoadGuidance",
+    InboundCallEffectsImplementation.LoadGuidance,
   ),
 };
