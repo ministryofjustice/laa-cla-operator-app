@@ -209,27 +209,26 @@ function buildAssessmentSection(assessment: ResolvedAssessment): ControlledWorkC
 }
 
 /**
- * Maps the matter answers to CCQ's proceeding type, using IM030 on under-18 exempt routes without a matter type.
+ * Maps the matter answers to CCQ proceeding types, using the agreed placeholder on under-18 exemption routes.
  * @param {ResolvedAssessment} assessment The resolved assessment
- * @returns {ControlledWorkCfeAssessmentRequest["proceeding_types"]} A single proceeding type
+ * @returns {ControlledWorkCfeAssessmentRequest["proceeding_types"]} The proceeding type for the assessment
  */
 function buildProceedingTypes(assessment: ResolvedAssessment): ControlledWorkCfeAssessmentRequest["proceeding_types"] {
   const { answers } = assessment;
+  const isUnder18ExemptRoute =
+    has(assessment, STEPS.under18Clr) &&
+    !has(assessment, STEPS.applicant) &&
+    !has(assessment, STEPS.asylumSupport);
+  if (isUnder18ExemptRoute) {
+    const ccmsCode =
+      answers["immigration-or-asylum"] === YES_ANSWER ? PROCEEDING_CODES.immigration : PROCEEDING_CODES.other;
+    return [{ ccms_code: ccmsCode, client_involvement_type: CLIENT_INVOLVEMENT_APPLICANT }];
+  }
+
   let ccmsCode: string = PROCEEDING_CODES.other;
   if (answers["immigration-or-asylum"] === YES_ANSWER) {
     const { "immigration-or-asylum-type": matterType } = answers;
-    if (
-      matterType === undefined &&
-      has(assessment, STEPS.under18Clr) &&
-      !has(assessment, STEPS.immigrationOrAsylumType)
-    ) {
-      // Under-18 exempt routes skip the matter-type question, so no proceeding type is known.
-      // cfe-civil's NonMeansTestedWorkflow treats controlled work + CLR + under-18 as non-means-tested,
-      // which returns a blank `eligible` result for any `proceeding_types` value, including none at all.
-      // Reusing the immigration code here avoids adding complexity for this rare route.
-      const { immigration } = PROCEEDING_CODES;
-      ccmsCode = immigration;
-    } else if (matterType === undefined) {
+    if (matterType === undefined) {
       throw new ControlledWorkCfePayloadError(
         "unresolved_matter_type",
         "Cannot build the CFE request: the immigration or asylum matter type was not asked on this route",

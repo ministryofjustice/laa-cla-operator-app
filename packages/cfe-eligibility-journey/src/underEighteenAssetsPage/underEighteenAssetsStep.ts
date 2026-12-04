@@ -13,7 +13,7 @@ const {
 
 export const underEighteenAssetsStep: StepDefinition = step({
   code: STEP_CODE,
-  path: '/under-eighteen-assets',
+  path: '/under-18-assets',
   title: 'Does your client have assets worth £2,500 or more?',
   view: { template: 'case_details/forge_forms/eligibility-question-form' },
   reachability: {

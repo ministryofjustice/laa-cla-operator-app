@@ -297,7 +297,7 @@ test.describe("Client details eligibility entry", () => {
     ).toContainText("No");
   });
 
-  test("asks about regular income after under-18 CLR and aggregation screening", async ({
+  test("completes under-18 no-income screening through the asset question", async ({
     page,
   }) => {
     const caseId = "EL-REGULAR-INCOME";
@@ -344,7 +344,28 @@ test.describe("Client details eligibility entry", () => {
 
     await page.getByRole("radio", { name: "No", exact: true }).check();
     await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).toHaveURL(`${path}/controlled-work-incomplete`);
+    await expect(page).toHaveURL(`${path}/under-18-assets`);
+    await expect(
+      page.getByRole("heading", {
+        level: 2,
+        name: "Does your client have assets worth £2,500 or more?",
+      }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Save and continue" }).click();
+    await expect(page.locator(".govuk-error-summary")).toContainText(
+      "Select yes if your client has assets worth £2,500 or more",
+    );
+    await page.getByRole("radio", { name: "No", exact: true }).check();
+    await page.getByRole("button", { name: "Save and continue" }).click();
+    await expect(page).toHaveURL(`${path}/check-answers`);
+    await page.getByRole("button", { name: "Prepare submission" }).click();
+    await expect(page).toHaveURL(`${path}/submission-ready`);
+    await page.getByText("Inspect CFE request and response").click();
+    await expect(
+      page.getByText('"not_aggregated_no_income_low_capital": true', {
+        exact: false,
+      }),
+    ).toBeVisible();
 
     await page.goto(`${path}/regular-income`);
     await expect(
