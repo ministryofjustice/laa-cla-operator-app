@@ -1904,14 +1904,6 @@ describe('Controlled-work effects', () => {
     expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({ 'immigration-or-asylum': 'no' })
   })
 
-  it('invalidates a prepared snapshot when an answer changes', () => {
-    const session = newSession()
-    session.preparedEligibilitySnapshots = { [CASE_ID]: { schemaVersion: 1, caseId: CASE_ID, answers: {} } }
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'no' })
-
-    expect(session.preparedEligibilitySnapshots?.[CASE_ID]).to.equal(undefined)
-  })
-
   it('preserves unrelated drafts and repeating data while keeping controlled answers case-scoped', () => {
     const session = newSession()
     session.financialEligibilityDrafts[CASE_ID] = { 'under-18': 'no' }

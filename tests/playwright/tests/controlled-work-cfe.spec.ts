@@ -1,31 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures/index.js";
-import { AddClientDetailsPage } from "../pages/AddClientDetailsPage.js";
-
-async function start(
-  page: Page,
-  caseId: string,
-  year: number,
-  error = false,
-): Promise<void> {
-  const path = `/case/${caseId}/add-client-details`;
-  await page.goto(`/test-auth/login?next=${encodeURIComponent(path)}`);
-  const details = new AddClientDetailsPage(page);
-  await details.fillValidForm();
-  await details.dateOfBirthYearInput.fill(String(year));
-  if (error) {
-    await details.dateOfBirthDayInput.fill("31");
-    await details.dateOfBirthMonthInput.fill("12");
-  }
-  await page
-    .getByRole("button", { name: "Check financial eligibility" })
-    .click();
-}
-
-async function singleAnswer(page: Page, answer: "Yes" | "No"): Promise<void> {
-  await page.getByRole("radio", { name: answer, exact: true }).check();
-  await page.getByRole("button", { name: "Save and continue" }).click();
-}
+import { singleAnswer, startFromDetails } from "../utils/controlledWorkJourney.js";
 
 async function noToVisibleQuestions(page: Page): Promise<void> {
   const answers = page.locator('input[type="radio"][value="no"]:visible');
@@ -34,12 +9,31 @@ async function noToVisibleQuestions(page: Page): Promise<void> {
 }
 
 test.describe("Controlled-work CFE submission (mocked responses, not live CFE evidence)", () => {
+  test("discard from review clears controlled-work answers and exits to client details", async ({
+    page,
+  }) => {
+    const caseId = "CFE-MOCK-DISCARD";
+    const journeyPath = `/cases/${caseId}/cfe-eligibility/change`;
+    await startFromDetails(page, caseId, new Date().getFullYear() - 10);
+    await singleAnswer(page, "No");
+    await singleAnswer(page, "Yes");
+    await expect(page).toHaveURL(`${journeyPath}/check-answers`);
+    await page.getByRole("link", { name: "Discard changes" }).click();
+    await page.getByRole("button", { name: "Discard changes" }).click();
+    await expect(page).toHaveURL(`/case/${caseId}/add-client-details`);
+    await page.goto(`${journeyPath}/check-answers`);
+    await expect(page).toHaveURL(`${journeyPath}/immigration-or-asylum`);
+    await expect(
+      page.getByRole("radio", { name: "No", exact: true }),
+    ).not.toBeChecked();
+  });
+
   for (const passported of [true, false]) {
     test(`adult ${passported ? "passported" : "non-passported"} route`, async ({
       page,
     }) => {
       const caseId = passported ? "CFE-MOCK-PASSPORT" : "CFE-MOCK-MEANS";
-      await start(page, caseId, 1980);
+      await startFromDetails(page, caseId, 1980);
       await singleAnswer(page, "No");
       await page.locator('input[name="partner"][value="no"]').check();
       await page
@@ -112,7 +106,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
       checkAccessibility,
     }) => {
       const caseId = error ? "CFE-MOCK-ERROR" : "CFE-MOCK-CLR";
-      await start(page, caseId, new Date().getFullYear() - 10, error);
+      await startFromDetails(page, caseId, new Date().getFullYear() - 10, error);
       await singleAnswer(page, "No");
       await singleAnswer(page, "Yes");
       await expect(page).toHaveURL(

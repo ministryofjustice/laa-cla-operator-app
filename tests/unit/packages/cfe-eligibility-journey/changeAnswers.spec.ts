@@ -23,6 +23,20 @@ const isPartnerCode = (code: string): boolean => code.startsWith('partner_') || 
 
 describe('Controlled-work change answers', () => {
   describe('starting a change', () => {
+    for (const dateOfBirth of [null, '2026-02-30'] as const) {
+      it(`blocks ${dateOfBirth === null ? 'missing' : 'invalid'} DOBs before collecting controlled-work answers`, async () => {
+        const user = new Browser(dateOfBirth)
+
+        const opened = await user.open(STEPS.immigrationOrAsylum)
+        expect(opened.step).to.equal('invalid-date-of-birth')
+
+        const submitted = await user.submit(STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
+        expect(submitted.step).to.equal('invalid-date-of-birth')
+        expect(user.savedAnswers).to.deep.equal({})
+        expect(user.changing).to.equal(false)
+      })
+    }
+
     it('prepopulates the page with the saved answer and starts a change loop for ?change=true', async () => {
       const user = new Browser().seed(SINGLE_HOMEOWNER)
 
@@ -386,7 +400,7 @@ describe('Controlled-work change answers', () => {
       user.session.casePatternDrafts = { [OTHER_CASE_ID]: { other: { rows: [{ a: 1 }] } } }
       user.session.financialEligibilityDrafts[CASE_ID] = {
         ...user.session.financialEligibilityDrafts[CASE_ID],
-        legacyAnswer: 'keep',
+        unrelatedAnswer: 'keep',
       }
       await user.open(STEPS.applicant, { change: true })
 
@@ -394,7 +408,7 @@ describe('Controlled-work change answers', () => {
 
       expect(user.session).to.have.property('unrelated').that.deep.equals({ keep: true })
       expect(user.session.casePatternDrafts?.[OTHER_CASE_ID]).to.deep.equal({ other: { rows: [{ a: 1 }] } })
-      expect(user.session.financialEligibilityDrafts[CASE_ID]).to.have.property('legacyAnswer', 'keep')
+      expect(user.session.financialEligibilityDrafts[CASE_ID]).to.have.property('unrelatedAnswer', 'keep')
       expect(readControlledWorkAnswers(user.session, OTHER_CASE_ID)).to.deep.equal(SINGLE_CLIENT)
     })
   })
