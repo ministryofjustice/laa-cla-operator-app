@@ -697,7 +697,7 @@ describe("controlled-work CFE payload construction", () => {
     const minor = (answers: ControlledWorkAnswers, collections: ControlledWorkActiveCollections = {}) =>
       build(answers, collections, { clientDateOfBirth: MINOR_DOB });
 
-    it("sends controlled legal representation for an exempt under-18 non-immigration matter", () => {
+    it("uses the other proceeding placeholder for an exempt under-18 non-immigration matter", () => {
       expect(minor({ "immigration-or-asylum": "no", "controlled-legal-representation": "yes" })).to.deep.equal({
         assessment: {
           submission_date: SUBMISSION_DATE,
@@ -712,7 +712,7 @@ describe("controlled-work CFE payload construction", () => {
       });
     });
 
-    it("uses IM030 for an immigration or asylum matter exempt because the under-18 client needs CLR", () => {
+    it("uses the immigration proceeding placeholder when an under-18 CLR exemption prevents collecting a matter type", () => {
       expect(minor({ "immigration-or-asylum": "yes", "controlled-legal-representation": "yes" })).to.deep.equal({
         assessment: {
           submission_date: SUBMISSION_DATE,
@@ -727,7 +727,7 @@ describe("controlled-work CFE payload construction", () => {
       });
     });
 
-    it("uses IM030 for an immigration or asylum matter exempt because the under-18 client has no aggregated means, regular income or high capital", () => {
+    it("uses the immigration proceeding placeholder on the under-18 low-capital exemption route", () => {
       expect(
         minor({
           "immigration-or-asylum": "yes",
@@ -877,6 +877,7 @@ describe("controlled-work CFE payload construction", () => {
       expect(payload.assessment.not_aggregated_no_income_low_capital).to.equal(false);
       expect(payload.dependants).to.deep.equal([]);
       expect(payload.irregular_incomes).to.deep.equal({ payments: [] });
+      expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "SE003", client_involvement_type: "A" }]);
     });
 
     it("sends the flag as false when means are aggregated, as CCQ does whenever the step applies", () => {

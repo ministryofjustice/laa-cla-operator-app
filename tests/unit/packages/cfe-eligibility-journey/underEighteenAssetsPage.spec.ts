@@ -17,7 +17,7 @@ describe('Under-18 assets page', () => {
     const assetsIndex = steps.findIndex((journeyStep) => journeyStep.code === STEPS.under18Assets)
 
     expect(assetsIndex).to.be.greaterThan(regularIncomeIndex)
-    expect(underEighteenAssetsStep.path).to.equal('/under-eighteen-assets')
+    expect(underEighteenAssetsStep.path).to.equal('/under-18-assets')
     expect(underEighteenAssetsStep.title).to.equal('Does your client have assets worth £2,500 or more?')
     expect(underEighteenAssetsStep.view?.template).to.equal('case_details/forge_forms/eligibility-question-form')
     expect(JSON.stringify(underEighteenAssetsStep.reachability)).to.include(CONTROLLED_WORK_DATA_KEYS.applicableSteps)
