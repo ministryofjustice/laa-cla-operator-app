@@ -15,7 +15,6 @@ export interface FinancialEligibilityEffectsWithDeps {
     CheckPreparedSubmission: (_deps: Deps, context: EffectFunctionContext) => Promise<void>;
     RestoreSubmissionError: (_deps: Deps, context: EffectFunctionContext) => Promise<void>;
     ClearDraftAnswers: (_deps: Deps, context: EffectFunctionContext) => Promise<void>;
-    SaveNewAnswerIfAnswered: (_deps: Deps, context: EffectFunctionContext) => Promise<void>;
 }
 
 export interface FinancialEligibilityApiService {

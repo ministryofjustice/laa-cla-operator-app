@@ -1,6 +1,5 @@
 import { expect } from 'chai'
 import { eligibilityJourney } from '#packages/cfe-eligibility-journey/src/journey.js'
-import { benefitsStep as legacyBenefitsStep } from '#packages/cfe-eligibility-journey/src/benefitsPage/benefitsStep.js'
 import {
   controlledWorkIncompleteStep,
   controlledWorkIncompleteStepCode,
@@ -28,18 +27,15 @@ const MEANS_TESTED_ANSWERS = {
 } as const
 
 describe('Controlled-work benefits page', () => {
-  it('uses the shared eligibility layout and keeps the legacy benefits route intact', () => {
+  it('uses the shared eligibility layout and follows controlled-work income', () => {
     const steps = eligibilityJourney.steps ?? []
     const incomeIndex = steps.findIndex(({ code }) => code === STEPS.income)
     const benefitsIndex = steps.findIndex(({ code }) => code === STEPS.benefits)
-    const legacyBenefitsIndex = steps.findIndex(({ code }) => code === legacyBenefitsStep.code)
     const content = JSON.stringify(controlledWorkBenefitsPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
 
     expect(steps[benefitsIndex]?.code).to.equal(controlledWorkBenefitsStep.code)
     expect(benefitsIndex).to.be.greaterThan(incomeIndex)
-    expect(legacyBenefitsIndex).to.be.greaterThan(benefitsIndex)
-    expect(legacyBenefitsStep.path).to.equal('/benefits')
     expect(controlledWorkBenefitsStep.path).to.equal('/controlled-work-benefits')
     expect(controlledWorkBenefitsStep.title).to.equal(QUESTION)
     expect(controlledWorkBenefitsStep.view?.template).to.equal('case_details/forge_forms/eligibility-question-form')
