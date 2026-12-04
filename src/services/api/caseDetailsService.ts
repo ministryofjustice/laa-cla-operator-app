@@ -46,7 +46,6 @@ export async function loadCase(
     const response = await configuredAxios.get<CaseDetails>(
       `/call_centre/api/v1/case/${caseId}`,
     );
-    console.log("Loaded case details: ", response.data);
     return response.data;
   }, "Error loading case");
 }

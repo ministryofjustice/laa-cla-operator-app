@@ -11,7 +11,6 @@ import {
   loadPersonalDetails,
 } from "./personalDetailsService.js";
 
-
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
 export * from "./personalDetailsService.js";

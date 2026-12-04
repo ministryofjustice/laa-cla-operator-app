@@ -10,8 +10,8 @@ export const Transformers = {
    * @param {Record<string, number> | null} value - The date of birth object containing day, month, and year.
    * @returns {Date | null} - The corresponding Date object, or null if the input is null.
    */
-  dobToDate: transformers.register(
-    "dobToDate",
+  DobToDate: transformers.register(
+    "DobToDate",
     (deps) =>
       (value: Record<string, number> | null): Date | null => {
         if (value === null) {

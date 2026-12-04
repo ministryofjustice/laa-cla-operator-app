@@ -35,7 +35,7 @@ export const clientPersonalDetailsBlock = CollectionBlock({
         ...toRows({
           label: "Date of birth",
           value: Data("personalDetails.dob").pipe(
-            Transformers.dobToDate(),
+            Transformers.DobToDate(),
             Transformer.Date.Format("D MMMM YYYY"),
           ),
           link: clientDetailsUrl("dateOfBirth"),
