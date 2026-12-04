@@ -8,7 +8,7 @@ import {
   saveAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
-} from "#src/services/api/caseDetailsService.js";
+} from "#src/services/api/index.js";
 import { strict as assert } from "assert";
 import { expect } from "chai";
 import sinon from "sinon";
