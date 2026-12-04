@@ -11,6 +11,7 @@ import {
   savePersonalDetails,
   loadPersonalDetails,
 } from "./personalDetailsService.js";
+import { getGuidanceNoteByName } from "./guidanceNotesApiService.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
@@ -31,4 +32,8 @@ export const apiService = {
 export const guidanceNotesApi = {
   getGuidanceNoteByName,
   /* c8 ignore next */
+};
+
+export const guidanceNotesApi = {
+  getGuidanceNoteByName,
 };

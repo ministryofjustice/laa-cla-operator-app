@@ -31,5 +31,8 @@ export const clientCaseStep = step({
       when: Data("case.personal_details").match(Condition.IsRequired()),
       effects: [InboundCallEffects.LoadPersonalDetails()],
     }),
+    access({
+      effects: [InboundCallEffects.LoadGuidance()],
+    }),
   ],
 });
