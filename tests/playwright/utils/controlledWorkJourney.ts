@@ -11,7 +11,7 @@ export async function startFromDetails(
   birthYear = 1990,
   useMockErrorDob = false,
 ): Promise<void> {
-  await login(page, `/case/${caseId}/add-client-details`);
+  await login(page, `/case/${caseId}/client-details`);
   const details = new AddClientDetailsPage(page);
   await details.fillValidForm();
   await details.dateOfBirthYearInput.fill(String(birthYear));
@@ -19,8 +19,10 @@ export async function startFromDetails(
     await details.dateOfBirthDayInput.fill("31");
     await details.dateOfBirthMonthInput.fill("12");
   }
+  await details.submit();
+  await page.waitForURL(`/case/${caseId}/case-homepage`);
   await page
-    .getByRole("button", { name: "Check financial eligibility" })
+    .getByRole("link", { name: "Financial eligibility", exact: true })
     .click();
 }
 
