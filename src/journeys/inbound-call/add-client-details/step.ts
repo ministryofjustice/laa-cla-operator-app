@@ -3,8 +3,6 @@ import {
   submit,
   redirect,
   access,
-  Post,
-  Condition,
   Format,
   Data,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
@@ -25,21 +23,6 @@ export const addClientDetailsStep = step({
     }),
   ],
   onSubmission: [
-    submit({
-      when: Post("action").match(Condition.Equals("start-eligibility")),
-      validate: true,
-      onValid: {
-        effects: [InboundCallEffects.saveClientDetails()],
-        next: [
-          redirect({
-            goto: Format(
-              "/cases/%1/cfe-eligibility/change",
-              Data("case.reference"),
-            ),
-          }),
-        ],
-      },
-    }),
     submit({
       validate: true,
       onValid: {

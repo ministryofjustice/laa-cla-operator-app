@@ -172,7 +172,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     assert.equal(
       setData.calledOnceWithExactly("personalDetails", {
         full_name: "Jane Doe",
-        dob: "2001-05-12",
+        date_of_birth: "2001-05-12",
         mobile_phone: "07123456789",
         safe_to_contact: "SAFE",
         email: "jane@example.com",
@@ -236,7 +236,7 @@ describe("InboundCallEffectsImplementation.saveClientDetails", () => {
     assert.equal(
       setData.calledOnceWithExactly("personalDetails", {
         full_name: "Jane Doe",
-        dob: "2001-05-12",
+        date_of_birth: "2001-05-12",
         mobile_phone: "07123456789",
         safe_to_contact: "DONT_CALL",
         email: "jane@example.com",

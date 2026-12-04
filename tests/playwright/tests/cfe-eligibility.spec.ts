@@ -7,11 +7,28 @@ import {
 } from "../utils/controlledWorkJourney.js";
 
 const detailsPath = (caseId: string): string =>
-  `/case/${caseId}/add-client-details`;
+  `/case/${caseId}/client-details`;
+const casePath = (caseId: string): string => `/case/${caseId}/case-homepage`;
 const journeyPath = (caseId: string): string =>
   `/cases/${caseId}/cfe-eligibility/change`;
 
-test.describe("Client details eligibility entry", () => {
+test.describe("Case details eligibility entry", () => {
+  test("opens eligibility for the selected case without saving client details", async ({
+    page,
+  }) => {
+    const caseId = "EL-EXISTING";
+    await login(page, casePath(caseId));
+    const link = page.getByRole("link", {
+      name: "Financial eligibility",
+      exact: true,
+    });
+    await expect(link).toHaveAttribute("href", journeyPath(caseId));
+    await link.click();
+    await expect(page).toHaveURL(
+      `${journeyPath(caseId)}/immigration-or-asylum`,
+    );
+  });
+
   test("opens the matter question with the question left and guidance right", async ({
     page,
     checkAccessibility,
@@ -164,15 +181,20 @@ test.describe("Client details eligibility entry", () => {
     );
   });
 
-  test("validates details before starting eligibility", async ({ page }) => {
+  test("removes the eligibility button and still validates client details", async ({
+    page,
+  }) => {
     const path = detailsPath("EL-INVALID");
     await login(page, path);
     await expect(
       page.getByRole("button", { name: "Check financial eligibility" }),
-    ).toHaveClass(/govuk-button--secondary/u);
-    await page
-      .getByRole("button", { name: "Check financial eligibility" })
-      .click();
+    ).toHaveCount(0);
+    const details = new AddClientDetailsPage(page);
+    await details.fullNameInput.clear();
+    await details.dateOfBirthDayInput.clear();
+    await details.dateOfBirthMonthInput.clear();
+    await details.dateOfBirthYearInput.clear();
+    await details.submit();
     await expect(page).toHaveURL(path);
     await expect(page.locator(".govuk-error-summary")).toContainText(
       "Enter a valid date of birth",
@@ -209,13 +231,17 @@ test.describe("Client details eligibility entry", () => {
     );
   });
 
-  test("still saves and continues to address lookup", async ({ page }) => {
+  test("saves client details and returns to the case homepage", async ({
+    page,
+  }) => {
     await login(page, detailsPath("EL-ADDRESS"));
     const details = new AddClientDetailsPage(page);
     await details.fillValidForm();
     await details.submit();
-    await expect(page).toHaveURL("/case/EL-ADDRESS/address-lookup");
-    await page.goto(journeyPath("EL-ADDRESS"));
+    await expect(page).toHaveURL(casePath("EL-ADDRESS"));
+    await page
+      .getByRole("link", { name: "Financial eligibility", exact: true })
+      .click();
     await expect(page).toHaveURL(
       `${journeyPath("EL-ADDRESS")}/immigration-or-asylum`,
     );
@@ -224,7 +250,10 @@ test.describe("Client details eligibility entry", () => {
   test("does not enter eligibility if saving client details fails", async ({
     page,
   }) => {
-    await startFromDetails(page, "EL-SAVE-FAIL");
+    await login(page, detailsPath("EL-SAVE-FAIL"));
+    const details = new AddClientDetailsPage(page);
+    await details.fillValidForm();
+    await details.submit();
     await expect(page).toHaveURL(detailsPath("EL-SAVE-FAIL"));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("500");
   });
@@ -339,7 +368,7 @@ test.describe("Client details eligibility entry", () => {
     ).toBeVisible();
   });
 
-  test("discard confirmation returns to the journey or discards to client details", async ({
+  test("discard confirmation returns to the journey or discards to case details", async ({
     page,
   }) => {
     const caseId = "EL-DISCARD";
@@ -358,7 +387,7 @@ test.describe("Client details eligibility entry", () => {
 
     await page.getByRole("link", { name: "Discard changes" }).click();
     await page.getByRole("button", { name: "Discard changes" }).click();
-    await expect(page).toHaveURL(detailsPath(caseId));
+    await expect(page).toHaveURL(casePath(caseId));
     await page.goto(path);
     await expect(page).toHaveURL(`${path}/immigration-or-asylum`);
     await expect(

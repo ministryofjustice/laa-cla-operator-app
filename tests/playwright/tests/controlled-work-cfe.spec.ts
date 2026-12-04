@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures/index.js";
-import { singleAnswer, startFromDetails } from "../utils/controlledWorkJourney.js";
+import {
+  singleAnswer,
+  startFromDetails,
+} from "../utils/controlledWorkJourney.js";
 
 async function noToVisibleQuestions(page: Page): Promise<void> {
   const answers = page.locator('input[type="radio"][value="no"]:visible');
@@ -9,7 +12,7 @@ async function noToVisibleQuestions(page: Page): Promise<void> {
 }
 
 test.describe("Controlled-work CFE submission (mocked responses, not live CFE evidence)", () => {
-  test("discard from review clears controlled-work answers and exits to client details", async ({
+  test("discard from review clears controlled-work answers and exits to case details", async ({
     page,
   }) => {
     const caseId = "CFE-MOCK-DISCARD";
@@ -20,7 +23,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
     await expect(page).toHaveURL(`${journeyPath}/check-answers`);
     await page.getByRole("link", { name: "Discard changes" }).click();
     await page.getByRole("button", { name: "Discard changes" }).click();
-    await expect(page).toHaveURL(`/case/${caseId}/add-client-details`);
+    await expect(page).toHaveURL(`/case/${caseId}/case-homepage`);
     await page.goto(`${journeyPath}/check-answers`);
     await expect(page).toHaveURL(`${journeyPath}/immigration-or-asylum`);
     await expect(
@@ -106,7 +109,12 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
       checkAccessibility,
     }) => {
       const caseId = error ? "CFE-MOCK-ERROR" : "CFE-MOCK-CLR";
-      await startFromDetails(page, caseId, new Date().getFullYear() - 10, error);
+      await startFromDetails(
+        page,
+        caseId,
+        new Date().getFullYear() - 10,
+        error,
+      );
       await singleAnswer(page, "No");
       await singleAnswer(page, "Yes");
       await expect(page).toHaveURL(
@@ -158,6 +166,16 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
         await expect(
           page.getByText('"timestamp"', { exact: false }),
         ).toHaveText(originalResponse ?? "");
+        await page
+          .getByRole("link", { name: "Return to case details" })
+          .click();
+        await expect(page).toHaveURL(`/case/${caseId}/case-homepage`);
+        await page
+          .getByRole("link", { name: "Financial eligibility", exact: true })
+          .click();
+        await expect(page).toHaveURL(
+          new RegExp("/immigration-or-asylum$", "u"),
+        );
       }
     });
   }
