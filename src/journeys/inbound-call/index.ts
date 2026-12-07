@@ -5,7 +5,6 @@ import {
   inboundCallJourney,
 } from "./journey.js";
 import { InboundCallEffectsRegistry } from "../effects.js";
-import { transformers } from "../transformers.js";
 import type { Deps } from "../api.js";
 import { transformers } from "../transformers.js";
 

@@ -3,6 +3,7 @@ export const EMPTY_LENGTH = 0;
 export const MS_PER_SECOND = 1000;
 export const INTERNAL_SERVER_ERROR = 500;
 export const ZERO = 0;
+export const CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS = 10;
 /* c8 ignore stop */
 
 export const ALLOWED_LAA_ACCOUNTS: readonly string[] = ["2Q209V"];

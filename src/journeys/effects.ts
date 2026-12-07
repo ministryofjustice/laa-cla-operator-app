@@ -16,7 +16,7 @@ import type { CaseDetails } from "#types/api-types.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
-import { ZERO } from "#src/constants.js";
+import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 
 /**
  * Get the current case
@@ -420,6 +420,7 @@ export const InboundCallEffectsImplementation: Record<
       _case.reference,
     );
     context.setData("eventLogs", eventLogs);
+    context.setData("caseHomepageEventLogs", eventLogs.slice(ZERO, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS));
   },
 };
 
