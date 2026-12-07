@@ -160,3 +160,11 @@ $ucd-gutter: 50px;
     white-space: nowrap;
   }
 }
+
+// This tweaks the summary arrow position in details so it's aligned with text
+.govuk-details__summary::before {
+  top: 0.7em;
+  bottom: auto;
+  margin: 0;
+  transform: translateY(-50%);
+}
