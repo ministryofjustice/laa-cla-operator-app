@@ -26,25 +26,27 @@
 
     <!-- Added a unique class to scope or exclude global styles -->
     <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds case-homepage">   
-            <form method="post" novalidate>
-                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-
-                {% for block in blocks %}
-                  {% if not loop.last %}
-                    {{ block | safe }}
+      <div class="govuk-grid-column-two-thirds case-homepage">
+          <form method="post" novalidate>
+              <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+          {# First block for Left column  #}
+              {% for block in blocks %}
+                  {% if loop.first %}
+                      {{ block | safe }}
                   {% endif %}
-                {% endfor %}
-                
-            </form>
-            {% block afterForm %} {% endblock %}
-        </div>
-        <div class="govuk-grid-column-one-third">       
-            {% for block in blocks %}
-              {% if loop.last %}
-                {{ block | safe }}
+              {% endfor %}
+
+          </form>
+          {% block afterForm %}{% endblock %}
+      </div>
+
+      <div class="govuk-grid-column-one-third">
+        {# Other blocks for Right column #}
+          {% for block in blocks %}
+              {% if not loop.first %}
+                  {{ block | safe }}
               {% endif %}
-            {% endfor %}
-        </div>
+          {% endfor %}
+      </div>
     </div>
 {% endblock %}
