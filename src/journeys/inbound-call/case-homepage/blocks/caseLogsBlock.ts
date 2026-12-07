@@ -3,6 +3,7 @@ import {
   Format,
   Item,
   Iterator,
+  Condition,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { Transformers } from "#src/journeys/transformers.js";
 import { MOJTimeline } from "@ministryofjustice/hmpps-forge/moj-components";
@@ -25,6 +26,7 @@ export const caseLogsBlocks = CollectionBlock({
       ),
     }),
     HtmlBlock({
+      visibleWhen: Data("caseHomepageEventLogs").match(Condition.IsRequired()),
       content: Format(
         `<a class="govuk-link" href="/case/%1/history">See completed Eevents timeline</a>`,
         Data("case.id"),

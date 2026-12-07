@@ -8,6 +8,7 @@
  */
 
 import { http, HttpResponse } from "msw";
+import { eventLogs } from "./data/eventLogs.js";
 
 /**
  * Combined handlers array
@@ -51,6 +52,9 @@ export const handlers = [
   http.put(
     "*/call_centre/api/v1/case/:caseId/personal_details/",
     () => new HttpResponse(null, { status: 204 }),
+  ),
+  http.get("*/call_centre/api/v1/case/:caseId/logs/", () =>
+    HttpResponse.json(eventLogs),
   ),
   // Health check endpoint for testing
   http.get("/health", () =>

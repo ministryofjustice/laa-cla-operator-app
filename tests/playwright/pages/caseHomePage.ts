@@ -88,4 +88,17 @@ export class CaseHomePageDetails {
   get thirdPartySection(): Locator {
     return this.page.getByRole("heading", { name: "Third Party Details" });
   }
+
+  async getEventLogs(): Promise<Record<string, string>[]> {
+    const logs: Record<string, string>[] = [];
+    const table = this.page.locator(".moj-timeline");
+    for (const row of await table.locator(".moj-timeline__item").all()) {
+      logs.push({
+        title: await row.locator(".moj-timeline__title").innerText(),
+        author: await row.locator(".moj-timeline__byline").innerText(),
+        date: await row.locator(".moj-timeline__date").innerText(),
+      });
+    }
+    return logs;
+  }
 }

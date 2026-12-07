@@ -420,7 +420,10 @@ export const InboundCallEffectsImplementation: Record<
       _case.reference,
     );
     context.setData("eventLogs", eventLogs);
-    context.setData("caseHomepageEventLogs", eventLogs.slice(ZERO, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS));
+    context.setData(
+      "caseHomepageEventLogs",
+      eventLogs.slice(ZERO, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS),
+    );
   },
 };
 

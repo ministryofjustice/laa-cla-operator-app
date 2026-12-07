@@ -1,6 +1,13 @@
 import { test, expect } from "../fixtures/index.js";
+import { formatLongFormDate } from "#src/scripts/helpers/dateFormatter.js";
+import { eventLogs } from "../factories/handlers/data/eventLogs.js";
 
 const TEST_AUTH_NEXT_PATH = "/case/ED-0001-0002/case-homepage";
+const expectedEventLogs = eventLogs.slice(0, 10).map((event) => ({
+  title: event.description,
+  author: `by ${event.created_by}`,
+  date: formatLongFormDate(event.created),
+}));
 
 test.describe("case home page", () => {
   test.beforeEach(async ({ page }) => {
@@ -56,5 +63,12 @@ test.describe("case home page", () => {
     const { caseHomePageDetails } = pages;
     await caseHomePageDetails.goto();
     await expect(caseHomePageDetails.thirdPartySection).toBeVisible();
+  });
+
+  test("shows event logs", async ({ pages }) => {
+    const { caseHomePageDetails } = pages;
+    await caseHomePageDetails.goto();
+    const logs = await caseHomePageDetails.getEventLogs();
+    expect(logs).toEqual(expectedEventLogs);
   });
 });
