@@ -112,12 +112,3 @@ export function setPaginatedSearchData(
   context.setData("searchTotalPages", totalPages);
   context.setData("searchPages", Array(totalPages).fill(ZERO));
 }
-
-/**
- * Checks if the current section matches the given one.
- * @param {string} section - Section to check.
- * @returns {boolean} True if current section matches.
- */
-export function isSection(section: string) {
-  return Query("section").nullish("details").match(Condition.Equals(section));
-}

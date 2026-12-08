@@ -11,6 +11,11 @@ const caseSections = [
 
 type CaseSection = (typeof caseSections)[number]["path"];
 
+/**
+ * Returns the sub navigation component for case sections.
+ * @param {CaseSection} activeSection - The currently active section.
+ * @returns {JSX.Element} The navigation component.
+ */
 export const caseSubNavigation = (activeSection: CaseSection) =>
   MOJSubNavigation({
     label: "Case sections",
