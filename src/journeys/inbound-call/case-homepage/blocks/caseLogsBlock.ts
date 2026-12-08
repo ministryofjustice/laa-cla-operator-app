@@ -11,9 +11,14 @@ import {
   HtmlBlock,
   CollectionBlock,
 } from "@ministryofjustice/hmpps-forge/core/components";
+import { GovUKHeading } from "@ministryofjustice/hmpps-forge/govuk-components";
 
 export const caseLogsBlocks = CollectionBlock({
   collection: [
+    GovUKHeading({
+      size: "m",
+      text: "Events timeline",
+    }),
     MOJTimeline({
       items: Data("caseHomepageEventLogs").each(
         Iterator.Map({
