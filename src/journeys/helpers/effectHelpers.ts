@@ -1,4 +1,8 @@
-import type { EffectFunctionContext } from "@ministryofjustice/hmpps-forge/core/authoring";
+import {
+  Query,
+  Condition,
+  type EffectFunctionContext,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import type { SearchCasesResponse } from "#types/api-types.js";
 import { isAxiosInstanceWrapper } from "#src/helpers/axiosTypeGuards.js";
@@ -107,4 +111,13 @@ export function setPaginatedSearchData(
   );
   context.setData("searchTotalPages", totalPages);
   context.setData("searchPages", Array(totalPages).fill(ZERO));
+}
+
+/**
+ * Checks if the current section matches the given one.
+ * @param {string} section - Section to check.
+ * @returns {boolean} True if current section matches.
+ */
+export function isSection(section: string) {
+  return Query("section").nullish("details").match(Condition.Equals(section));
 }

@@ -88,4 +88,23 @@ export class CaseHomePageDetails {
   get thirdPartySection(): Locator {
     return this.page.getByRole("heading", { name: "Third Party Details" });
   }
+
+  get caseSectionNavigation() {
+    return this.page.getByRole("navigation", { name: "Case sections" });
+  }
+
+  get activeCaseSection() {
+    return this.caseSectionNavigation.locator('a[aria-current="page"]');
+  }
+
+  get clientDetailSection() {
+    return this.page.getByRole("heading", { name: "Client's details" });
+  }
+
+  get scopeSection() {
+    return this.page.getByRole("heading", {
+      name: "Scope",
+      exact: true,
+    });
+  }
 }

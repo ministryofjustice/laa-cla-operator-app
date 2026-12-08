@@ -1,0 +1,22 @@
+import { MOJSubNavigation } from "@ministryofjustice/hmpps-forge/moj-components";
+
+const caseSections = [
+  { text: "Client's details", path: "client-details" },
+  { text: "Scope", path: "scope" },
+  { text: "Financial eligibility", path: "financial-eligibility" },
+  { text: "Diversity", path: "diversity" },
+  { text: "Refer", path: "refer" },
+  { text: "Case history", path: "case-history" },
+] as const;
+
+type CaseSection = (typeof caseSections)[number]["path"];
+
+export const caseSubNavigation = (activeSection: CaseSection) =>
+  MOJSubNavigation({
+    label: "Case sections",
+    items: caseSections.map(({ text, path }) => ({
+      text,
+      href: `./${path}`,
+      active: path === activeSection,
+    })),
+  });
