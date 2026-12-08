@@ -6,7 +6,7 @@ export const diversityBlock = CollectionBlock({
   collection: [
     caseSubNavigation("diversity"),
     GovUKLinkButton({
-      text: "Continue to refer case",
+      text: "Continue to referral",
       href: "./refer",
     }),
   ],

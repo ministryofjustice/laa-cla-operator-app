@@ -5,7 +5,7 @@ const caseSections = [
   { text: "Scope", path: "scope" },
   { text: "Financial eligibility", path: "financial-eligibility" },
   { text: "Diversity", path: "diversity" },
-  { text: "Refer", path: "refer" },
+  { text: "Referral", path: "refer" },
   { text: "Case history", path: "case-history" },
 ] as const;
 

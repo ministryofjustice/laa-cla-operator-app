@@ -30,7 +30,7 @@ export class CaseHomePageDetails {
     );
 
     this.manageCaseButton = this.bannerActions.getByRole("button", {
-      name: "Manage case",
+      name: "Edit case status",
     });
     this.arrangeCallbackButton = this.bannerActions.getByRole("button", {
       name: "Arrange callback",
@@ -41,7 +41,7 @@ export class CaseHomePageDetails {
   }
 
   get url(): string {
-    return `${TEST_CONFIG.BASE_URL}/case/ED-0001-0003/case-homepage`;
+    return `${TEST_CONFIG.BASE_URL}/case/ED-0001-0003/client-details`;
   }
 
   get pageTitle(): string {
@@ -65,9 +65,15 @@ export class CaseHomePageDetails {
   }
 
   get caseSectionTabs(): Locator {
-    return this.page
-      .getByRole("navigation", { name: "Case sections" })
-      .getByRole("link");
+    return this.caseSectionNavigation.getByRole("link");
+  }
+
+  get caseSectionNavigation(): Locator {
+    return this.page.getByRole("navigation", { name: "Case sections" });
+  }
+
+  get activeCaseSection(): Locator {
+    return this.caseSectionNavigation.locator('a[aria-current="page"]');
   }
 
   async getSummaryListTable(title: string): Promise<Record<string, string>> {
@@ -87,24 +93,5 @@ export class CaseHomePageDetails {
 
   get thirdPartySection(): Locator {
     return this.page.getByRole("heading", { name: "Third Party Details" });
-  }
-
-  get caseSectionNavigation() {
-    return this.page.getByRole("navigation", { name: "Case sections" });
-  }
-
-  get activeCaseSection() {
-    return this.caseSectionNavigation.locator('a[aria-current="page"]');
-  }
-
-  get clientDetailSection() {
-    return this.page.getByRole("heading", { name: "Client's details" });
-  }
-
-  get scopeSection() {
-    return this.page.getByRole("heading", {
-      name: "Scope",
-      exact: true,
-    });
   }
 }
