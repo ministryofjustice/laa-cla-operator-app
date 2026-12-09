@@ -1,4 +1,4 @@
-import { type EffectFunctionContext } from "@ministryofjustice/hmpps-forge/core/authoring";
+import type { EffectFunctionContext } from "@ministryofjustice/hmpps-forge/core/authoring";
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import type { SearchCasesResponse } from "#types/api-types.js";
 import { isAxiosInstanceWrapper } from "#src/helpers/axiosTypeGuards.js";
