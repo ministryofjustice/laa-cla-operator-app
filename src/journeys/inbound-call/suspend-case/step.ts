@@ -1,7 +1,4 @@
-import {
-  step,
-  access,
-} from "@ministryofjustice/hmpps-forge/core/authoring";
+import { step, access } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { suspendCaseBlocks } from "./block.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
@@ -13,9 +10,14 @@ export const suspendCaseStep = step({
   reachability: { entryWhen: true },
   onAccess: [
     access({
-      effects: [InboundCallEffects.LoadEventCodes({eventKey: "suspend_case", excludeEventCodes: ["MRNB", "MRCC"]})],
+      effects: [
+        InboundCallEffects.LoadEventCodes({
+          eventKey: "suspend_case",
+          excludeEventCodes: ["MRNB", "MRCC"],
+        }),
+      ],
     }),
   ],
-//   view: { template: "main/form.njk" },
+  //   view: { template: "main/form.njk" },
   blocks: [suspendCaseBlocks],
 });

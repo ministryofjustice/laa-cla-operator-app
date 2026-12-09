@@ -85,8 +85,8 @@ export interface InboundCallEffectShape {
 }
 
 interface EventCodesParams {
-  eventKey: string,
-  excludeEventCodes?: string[]
+  eventKey: string;
+  excludeEventCodes?: string[];
 }
 
 type InboundCallEffectsImplementation = (
@@ -413,19 +413,26 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
-  LoadEventCodes: (deps: Deps) => async (context: EffectFunctionContext, eventCodesParams?: EventCodesParams) => {
-    if(eventCodesParams == null) {
-      throw new Error("Event key is required");
-    };
-    let eventCodes = await deps.caseApi.loadEventCodes(
-      getAuthenticatedAxios(context),
-      eventCodesParams?.eventKey,
-    );
-    if (eventCodesParams?.excludeEventCodes) {
-      eventCodes = eventCodes.filter(event => !eventCodesParams?.excludeEventCodes?.includes(event.code));
-    }
-    context.setData("eventCodes", eventCodes);
-  },
+  LoadEventCodes:
+    (deps: Deps) =>
+    async (
+      context: EffectFunctionContext,
+      eventCodesParams?: EventCodesParams,
+    ) => {
+      if (eventCodesParams == null) {
+        throw new Error("Event key is required");
+      }
+      let eventCodes = await deps.caseApi.loadEventCodes(
+        getAuthenticatedAxios(context),
+        eventCodesParams?.eventKey,
+      );
+      if (eventCodesParams?.excludeEventCodes) {
+        eventCodes = eventCodes.filter(
+          (event) => !eventCodesParams?.excludeEventCodes?.includes(event.code),
+        );
+      }
+      context.setData("eventCodes", eventCodes);
+    },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();

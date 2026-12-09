@@ -100,30 +100,28 @@ export const Transformers = {
       return phone?.formatNational() ?? value;
     },
   ),
-SuspendCaseItems: transformers.register(
-  "SuspendCaseItems",
-  () => (eventCodes: EventCodesResponse[]) => {
-    const groups = Object.entries(EVENT_CODES_GROUPS);
-    console.log("Event codes", eventCodes);
+  SuspendCaseItems: transformers.register(
+    "SuspendCaseItems",
+    () => (eventCodes: EventCodesResponse[]) => {
+      const groups = Object.entries(EVENT_CODES_GROUPS);
+      console.log("Event codes", eventCodes);
 
-    for (const event of eventCodes) {
-      if (!groups.some(([group]) => group === event.group)) {
-        throw new Error(`Unknown suspend case group: ${event.group}`);
+      for (const event of eventCodes) {
+        if (!groups.some(([group]) => group === event.group)) {
+          throw new Error(`Unknown suspend case group: ${event.group}`);
+        }
       }
-    }
 
-    return groups.flatMap(([group, label]) => {
-      const options = eventCodes
-        .filter((event) => event.group === group)
-        .map((event) => ({
-          value: event.code,
-          text: event.description,
-        }));
+      return groups.flatMap(([group, label]) => {
+        const options = eventCodes
+          .filter((event) => event.group === group)
+          .map((event) => ({
+            value: event.code,
+            text: event.description,
+          }));
 
-      return options.length > 0
-        ? [{ divider: label }, ...options]
-        : [];
-    });
-  },
-),
+        return options.length > 0 ? [{ divider: label }, ...options] : [];
+      });
+    },
+  ),
 };

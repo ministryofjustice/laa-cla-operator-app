@@ -53,6 +53,6 @@ export const caseJourney = journey({
     addressLookupStep1,
     addressLookupStep2,
     adaptationDetails,
-    suspendCaseStep
+    suspendCaseStep,
   ],
 });
