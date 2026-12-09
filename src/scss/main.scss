@@ -160,3 +160,11 @@ $ucd-gutter: 50px;
     white-space: nowrap;
   }
 }
+
+.suspend-case-codes {
+  .govuk-radios__divider {
+    width:auto;
+    text-align: left;
+    @include govuk-font($size: 19, $weight: bold);
+  }
+}

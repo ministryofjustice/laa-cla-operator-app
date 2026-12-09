@@ -97,3 +97,9 @@ export interface saveAdaptationDetailsResponse {
   callback_preference: boolean;
   no_adaptations_required: boolean | null;
 }
+
+export interface EventCodesResponse {
+  code: string;
+  description: string;
+  group: string;
+}

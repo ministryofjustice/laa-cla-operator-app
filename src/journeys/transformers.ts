@@ -1,4 +1,6 @@
+import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
+import { EventCodesResponse } from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -98,4 +100,30 @@ export const Transformers = {
       return phone?.formatNational() ?? value;
     },
   ),
+SuspendCaseItems: transformers.register(
+  "SuspendCaseItems",
+  () => (eventCodes: EventCodesResponse[]) => {
+    const groups = Object.entries(EVENT_CODES_GROUPS);
+    console.log("Event codes", eventCodes);
+
+    for (const event of eventCodes) {
+      if (!groups.some(([group]) => group === event.group)) {
+        throw new Error(`Unknown suspend case group: ${event.group}`);
+      }
+    }
+
+    return groups.flatMap(([group, label]) => {
+      const options = eventCodes
+        .filter((event) => event.group === group)
+        .map((event) => ({
+          value: event.code,
+          text: event.description,
+        }));
+
+      return options.length > 0
+        ? [{ divider: label }, ...options]
+        : [];
+    });
+  },
+),
 };

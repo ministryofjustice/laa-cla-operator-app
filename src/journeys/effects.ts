@@ -81,10 +81,17 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  LoadEventCodes: (eventCodesParams: EventCodesParams) => EffectFunctionExpr;
+}
+
+interface EventCodesParams {
+  eventKey: string,
+  excludeEventCodes?: string[]
 }
 
 type InboundCallEffectsImplementation = (
   deps: Deps,
+  eventKeyParams?: EventCodesParams,
 ) => (context: InboundCallContext) => Promise<void>;
 
 export const InboundCallEffectsImplementation: Record<
@@ -406,6 +413,19 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+  LoadEventCodes: (deps: Deps) => async (context: EffectFunctionContext, eventCodesParams?: EventCodesParams) => {
+    if(eventCodesParams == null) {
+      throw new Error("Event key is required");
+    };
+    let eventCodes = await deps.caseApi.loadEventCodes(
+      getAuthenticatedAxios(context),
+      eventCodesParams?.eventKey,
+    );
+    if (eventCodesParams?.excludeEventCodes) {
+      eventCodes = eventCodes.filter(event => !eventCodesParams?.excludeEventCodes?.includes(event.code));
+    }
+    context.setData("eventCodes", eventCodes);
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -466,5 +486,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+  LoadEventCodes: InboundCallEffectsRegistry.register(
+    "LoadEventCodes",
+    InboundCallEffectsImplementation.LoadEventCodes,
   ),
 };

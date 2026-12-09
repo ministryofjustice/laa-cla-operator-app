@@ -11,6 +11,7 @@ import {
 } from "./address-lookup/step.js";
 
 import { clientCaseStep } from "./case-homepage/step.js";
+import { suspendCaseStep } from "./suspend-case/step.js";
 
 // Define the journeys
 export const dashboardJourney = journey({
@@ -37,6 +38,9 @@ export const caseJourney = journey({
   code: "case",
   title: "Case",
   path: "/case/:caseId",
+  view: {
+    template: "main/forms/form.njk",
+  },
   onAccess: [
     access({
       effects: [InboundCallEffects.LoadCase()],
@@ -49,5 +53,6 @@ export const caseJourney = journey({
     addressLookupStep1,
     addressLookupStep2,
     adaptationDetails,
+    suspendCaseStep
   ],
 });

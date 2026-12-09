@@ -7,6 +7,7 @@ import type {
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  EventCodesResponse,
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -128,5 +129,17 @@ export async function saveAdaptationDetails(
     ? await configuredAxios.patch<saveAdaptationDetailsResponse>(url, body)
     : await configuredAxios.post<saveAdaptationDetailsResponse>(url, body);
 
+  return response.data;
+}
+
+export async function loadEventCodes(
+  axiosMiddleware: AxiosInstanceWrapper,
+  eventKey: string,
+): Promise<EventCodesResponse[]> {
+  const configuredAxios = configureAxiosInstance(axiosMiddleware);
+  const url = `/call_centre/api/v1/event/${eventKey}/`;
+
+  const response = await configuredAxios.get<EventCodesResponse[]>(url);
+  console.log(`Event codes for event key ${eventKey}:`, response.data);
   return response.data;
 }
