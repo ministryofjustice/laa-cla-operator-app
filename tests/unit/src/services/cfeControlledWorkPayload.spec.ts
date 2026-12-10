@@ -2,7 +2,11 @@ import { expect } from "chai";
 import type { ControlledWorkAnswers } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkTypes.js";
 import type { ControlledWorkActiveCollections } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkEffects.js";
 import type { FinancialEligibilitySession } from "#packages/cfe-eligibility-journey/src/context.type.js";
-import { CfeClient, type CfeAssessmentRequest, type CfeAssessmentResponse } from "#src/services/cfeClient.js";
+import {
+  CfeClient,
+  type CfeAssessmentRequest,
+  type CfeAssessmentResponse,
+} from "#src/services/cfeClient.js";
 import {
   buildControlledWorkCfeAssessment,
   buildControlledWorkCfeAssessmentFromSession,
@@ -13,7 +17,10 @@ import {
   type ControlledWorkCfeAssessmentRequest,
   type ControlledWorkCfePayloadErrorReason,
 } from "#src/services/cfeControlledWorkPayloadTypes.js";
-import { addMoney, parseMoney } from "#src/services/cfeControlledWorkPayloadValues.js";
+import {
+  addMoney,
+  parseMoney,
+} from "#src/services/cfeControlledWorkPayloadValues.js";
 
 const NOW = new Date("2026-11-13T12:00:00.000Z");
 const SUBMISSION_DATE = "2026-11-13";
@@ -69,7 +76,9 @@ const MINIMAL_MEANS: ControlledWorkAnswers = {
   ...NO_ASSETS,
 } as ControlledWorkAnswers;
 
-const MINIMAL_COLLECTIONS: ControlledWorkActiveCollections = { bank_accounts: [{ amount: "0" }] };
+const MINIMAL_COLLECTIONS: ControlledWorkActiveCollections = {
+  bank_accounts: [{ amount: "0" }],
+};
 
 /** CCQ's capital payload shape when nothing is owned. */
 const NO_CAPITAL = { bank_accounts: [], non_liquid_capital: [] };
@@ -103,8 +112,13 @@ function build(
   });
 }
 
-function expectRejected(action: () => unknown, reason: ControlledWorkCfePayloadErrorReason): void {
-  expect(action).to.throw(ControlledWorkCfePayloadError).with.property("reason", reason);
+function expectRejected(
+  action: () => unknown,
+  reason: ControlledWorkCfePayloadErrorReason,
+): void {
+  expect(action)
+    .to.throw(ControlledWorkCfePayloadError)
+    .with.property("reason", reason);
 }
 
 function deepFreeze<T>(value: T): T {
@@ -198,12 +212,30 @@ describe("controlled-work CFE payload construction", () => {
           national_insurance: "120",
         },
       ],
-      benefits: [{ benefit_type: "Child Benefit", benefit_amount: "100", benefit_frequency: "every_two_weeks" }],
-      additional_properties: [
-        { house_value: "100,000", percentage_owned: "100", house_in_dispute: "yes" },
-        { house_value: "50000", inline_owned_with_mortgage: "yes", mortgage: "10000", percentage_owned: "50" },
+      benefits: [
+        {
+          benefit_type: "Child Benefit",
+          benefit_amount: "100",
+          benefit_frequency: "every_two_weeks",
+        },
       ],
-      bank_accounts: [{ amount: "553", account_in_dispute: "yes" }, { amount: "0" }],
+      additional_properties: [
+        {
+          house_value: "100,000",
+          percentage_owned: "100",
+          house_in_dispute: "yes",
+        },
+        {
+          house_value: "50000",
+          inline_owned_with_mortgage: "yes",
+          mortgage: "10000",
+          percentage_owned: "50",
+        },
+      ],
+      bank_accounts: [
+        { amount: "553", account_in_dispute: "yes" },
+        { amount: "0" },
+      ],
     };
 
     it("builds CCQ's payload for the equivalent answers", () => {
@@ -214,8 +246,14 @@ describe("controlled-work CFE payload construction", () => {
           controlled_legal_representation: false,
           ...COMPLETE_SECTIONS,
         },
-        applicant: { date_of_birth: ADULT_DOB, receives_qualifying_benefit: false, receives_asylum_support: false },
-        proceeding_types: [{ ccms_code: "SE003", client_involvement_type: "A" }],
+        applicant: {
+          date_of_birth: ADULT_DOB,
+          receives_qualifying_benefit: false,
+          receives_asylum_support: false,
+        },
+        proceeding_types: [
+          { ccms_code: "SE003", client_involvement_type: "A" },
+        ],
         dependants: [
           {
             date_of_birth: "2005-11-13",
@@ -231,7 +269,12 @@ describe("controlled-work CFE payload construction", () => {
             assets_value: 0,
             income: { frequency: "two_weekly", amount: 2 },
           },
-          { date_of_birth: "2015-11-13", in_full_time_education: true, relationship: "child_relative", assets_value: 0 },
+          {
+            date_of_birth: "2015-11-13",
+            in_full_time_education: true,
+            relationship: "child_relative",
+            assets_value: 0,
+          },
         ],
         employment_details: [
           {
@@ -256,24 +299,80 @@ describe("controlled-work CFE payload construction", () => {
           },
         ],
         self_employment_details: [
-          { income: { frequency: "three_monthly", gross: 3000, tax: -300, national_insurance: -120 } },
+          {
+            income: {
+              frequency: "three_monthly",
+              gross: 3000,
+              tax: -300,
+              national_insurance: -120,
+            },
+          },
         ],
         irregular_incomes: {
           payments: [
             { income_type: "student_loan", frequency: "annual", amount: 1200 },
-            { income_type: "unspecified_source", frequency: "monthly", amount: 9 },
+            {
+              income_type: "unspecified_source",
+              frequency: "monthly",
+              amount: 9,
+            },
           ],
         },
         regular_transactions: [
-          { operation: "credit", category: "friends_or_family", frequency: "weekly", amount: 45 },
-          { operation: "credit", category: "maintenance_in", frequency: "two_weekly", amount: 56 },
-          { operation: "credit", category: "property_or_lodger", frequency: "four_weekly", amount: 67 },
-          { operation: "credit", category: "pension", frequency: "monthly", amount: 78 },
-          { operation: "debit", category: "child_care", frequency: "two_weekly", amount: 23 },
-          { operation: "debit", category: "maintenance_out", frequency: "monthly", amount: 34 },
-          { operation: "debit", category: "rent_or_mortgage", frequency: "monthly", amount: 120 },
-          { operation: "credit", category: "benefits", frequency: "two_weekly", amount: 100 },
-          { operation: "credit", category: "housing_benefit", frequency: "monthly", amount: 119 },
+          {
+            operation: "credit",
+            category: "friends_or_family",
+            frequency: "weekly",
+            amount: 45,
+          },
+          {
+            operation: "credit",
+            category: "maintenance_in",
+            frequency: "two_weekly",
+            amount: 56,
+          },
+          {
+            operation: "credit",
+            category: "property_or_lodger",
+            frequency: "four_weekly",
+            amount: 67,
+          },
+          {
+            operation: "credit",
+            category: "pension",
+            frequency: "monthly",
+            amount: 78,
+          },
+          {
+            operation: "debit",
+            category: "child_care",
+            frequency: "two_weekly",
+            amount: 23,
+          },
+          {
+            operation: "debit",
+            category: "maintenance_out",
+            frequency: "monthly",
+            amount: 34,
+          },
+          {
+            operation: "debit",
+            category: "rent_or_mortgage",
+            frequency: "monthly",
+            amount: 120,
+          },
+          {
+            operation: "credit",
+            category: "benefits",
+            frequency: "two_weekly",
+            amount: 100,
+          },
+          {
+            operation: "credit",
+            category: "housing_benefit",
+            frequency: "monthly",
+            amount: 119,
+          },
         ],
         properties: {
           main_home: EMPTY_MAIN_HOME,
@@ -295,10 +394,24 @@ describe("controlled-work CFE payload construction", () => {
           ],
         },
         capitals: {
-          bank_accounts: [{ value: 553, description: "Liquid Asset", subject_matter_of_dispute: true }],
+          bank_accounts: [
+            {
+              value: 553,
+              description: "Liquid Asset",
+              subject_matter_of_dispute: true,
+            },
+          ],
           non_liquid_capital: [
-            { value: 345, description: "Non Liquid Asset", subject_matter_of_dispute: true },
-            { value: 665, description: "Non Liquid Asset", subject_matter_of_dispute: false },
+            {
+              value: 345,
+              description: "Non Liquid Asset",
+              subject_matter_of_dispute: true,
+            },
+            {
+              value: 665,
+              description: "Non Liquid Asset",
+              subject_matter_of_dispute: false,
+            },
           ],
         },
         cash_transactions: NO_CASH_TRANSACTIONS,
@@ -306,9 +419,12 @@ describe("controlled-work CFE payload construction", () => {
     });
 
     it("sends zero deductions as positive zero rather than -0", () => {
-      const [, statutoryPay] = build(answers, collections).employment_details ?? [];
+      const [, statutoryPay] =
+        build(answers, collections).employment_details ?? [];
       expect(Object.is(statutoryPay?.income.tax, 0)).to.equal(true);
-      expect(Object.is(statutoryPay?.income.national_insurance, 0)).to.equal(true);
+      expect(Object.is(statutoryPay?.income.national_insurance, 0)).to.equal(
+        true,
+      );
     });
 
     it("does not modify the saved answers or rows", () => {
@@ -322,37 +438,79 @@ describe("controlled-work CFE payload construction", () => {
     it("returns a fresh payload on each call", () => {
       const first = build(answers, collections);
       first.properties?.additional_properties?.push(EMPTY_MAIN_HOME);
-      expect(build(answers, collections).properties?.additional_properties).to.have.length(2);
-      expect(build(answers, collections).properties?.main_home).to.not.equal(first.properties?.main_home);
+      expect(
+        build(answers, collections).properties?.additional_properties,
+      ).to.have.length(2);
+      expect(build(answers, collections).properties?.main_home).to.not.equal(
+        first.properties?.main_home,
+      );
     });
 
     it("rejects dependant income rows that do not belong to a dependant", () => {
-      const extraRows = [...(collections.dependant_incomes ?? []), { amount: "1", frequency: "monthly" }, { amount: "1", frequency: "monthly" }];
-      expectRejected(() => build(answers, { ...collections, dependant_incomes: extraRows }), "invalid_answer");
+      const extraRows = [
+        ...(collections.dependant_incomes ?? []),
+        { amount: "1", frequency: "monthly" },
+        { amount: "1", frequency: "monthly" },
+      ];
+      expectRejected(
+        () => build(answers, { ...collections, dependant_incomes: extraRows }),
+        "invalid_answer",
+      );
     });
 
     it("rejects an applicable repeating step with no saved rows", () => {
-      expectRejected(() => build(answers, { ...collections, incomes: [] }), "incomplete_answers");
-      expectRejected(() => build(answers, { ...collections, bank_accounts: undefined }), "incomplete_answers");
+      expectRejected(
+        () => build(answers, { ...collections, incomes: [] }),
+        "incomplete_answers",
+      );
+      expectRejected(
+        () => build(answers, { ...collections, bank_accounts: undefined }),
+        "incomplete_answers",
+      );
     });
 
     it("rejects malformed or negative row values", () => {
       const [employment] = collections.incomes ?? [];
       expectRejected(
-        () => build(answers, { ...collections, incomes: [{ ...(employment as object), gross_income: "lots" }] }),
+        () =>
+          build(answers, {
+            ...collections,
+            incomes: [{ ...(employment as object), gross_income: "lots" }],
+          }),
         "invalid_answer",
       );
       expectRejected(
-        () => build(answers, { ...collections, incomes: [{ ...(employment as object), income_tax: "-1" }] }),
+        () =>
+          build(answers, {
+            ...collections,
+            incomes: [{ ...(employment as object), income_tax: "-1" }],
+          }),
         "invalid_answer",
       );
       expectRejected(
-        () => build(answers, { ...collections, incomes: [{ ...(employment as object), income_type: "lottery" }] }),
+        () =>
+          build(answers, {
+            ...collections,
+            incomes: [{ ...(employment as object), income_type: "lottery" }],
+          }),
         "invalid_answer",
       );
-      expectRejected(() => build(answers, { ...collections, benefits: ["Child Benefit"] }), "invalid_answer");
       expectRejected(
-        () => build(answers, { ...collections, benefits: [{ benefit_type: "", benefit_amount: "1", benefit_frequency: "monthly" }] }),
+        () => build(answers, { ...collections, benefits: ["Child Benefit"] }),
+        "invalid_answer",
+      );
+      expectRejected(
+        () =>
+          build(answers, {
+            ...collections,
+            benefits: [
+              {
+                benefit_type: "",
+                benefit_amount: "1",
+                benefit_frequency: "monthly",
+              },
+            ],
+          }),
         "invalid_answer",
       );
     });
@@ -378,7 +536,12 @@ describe("controlled-work CFE payload construction", () => {
         MINIMAL_COLLECTIONS,
       );
       expect(payload.regular_transactions).to.deep.equal([
-        { operation: "debit", category: "rent_or_mortgage", frequency: "monthly", amount: 700 },
+        {
+          operation: "debit",
+          category: "rent_or_mortgage",
+          frequency: "monthly",
+          amount: 700,
+        },
       ]);
       expect(payload.properties).to.deep.equal({
         main_home: {
@@ -412,8 +575,18 @@ describe("controlled-work CFE payload construction", () => {
         MINIMAL_COLLECTIONS,
       );
       expect(payload.regular_transactions).to.deep.equal([
-        { operation: "debit", category: "rent_or_mortgage", frequency: "three_monthly", amount: 0.3 },
-        { operation: "credit", category: "housing_benefit", frequency: "weekly", amount: 10 },
+        {
+          operation: "debit",
+          category: "rent_or_mortgage",
+          frequency: "three_monthly",
+          amount: 0.3,
+        },
+        {
+          operation: "credit",
+          category: "housing_benefit",
+          frequency: "weekly",
+          amount: 10,
+        },
       ]);
       expect(payload.properties?.main_home).to.deep.equal({
         value: 200234,
@@ -426,11 +599,21 @@ describe("controlled-work CFE payload construction", () => {
 
     it("omits a zero rent payment but keeps CCQ's unfiltered Housing Benefit credit", () => {
       const payload = build(
-        { ...MINIMAL_MEANS, housing_benefit_relevant: "yes", housing_benefit_value: "40", housing_benefit_frequency: "monthly" },
+        {
+          ...MINIMAL_MEANS,
+          housing_benefit_relevant: "yes",
+          housing_benefit_value: "40",
+          housing_benefit_frequency: "monthly",
+        },
         MINIMAL_COLLECTIONS,
       );
       expect(payload.regular_transactions).to.deep.equal([
-        { operation: "credit", category: "housing_benefit", frequency: "monthly", amount: 40 },
+        {
+          operation: "credit",
+          category: "housing_benefit",
+          frequency: "monthly",
+          amount: 40,
+        },
       ]);
     });
 
@@ -514,16 +697,31 @@ describe("controlled-work CFE payload construction", () => {
               partner_national_insurance: "0",
             },
           ],
-          partner_benefits: [{ benefit_type: "Child benefit", benefit_amount: "45", benefit_frequency: "every_week" }],
-          partner_additional_properties: [
-            { house_value: "100000", mortgage: "50000", percentage_owned: "100", house_in_dispute: "yes" },
+          partner_benefits: [
+            {
+              benefit_type: "Child benefit",
+              benefit_amount: "45",
+              benefit_frequency: "every_week",
+            },
           ],
-          partner_bank_accounts: [{ amount: "1000", account_in_dispute: "yes" }],
+          partner_additional_properties: [
+            {
+              house_value: "100000",
+              mortgage: "50000",
+              percentage_owned: "100",
+              house_in_dispute: "yes",
+            },
+          ],
+          partner_bank_accounts: [
+            { amount: "1000", account_in_dispute: "yes" },
+          ],
         },
       );
       expect(payload.partner).to.deep.equal({
         partner: { date_of_birth: "1956-11-13" },
-        irregular_incomes: [{ income_type: "student_loan", frequency: "annual", amount: 1000 }],
+        irregular_incomes: [
+          { income_type: "student_loan", frequency: "annual", amount: 1000 },
+        ],
         employment_details: [
           {
             income: {
@@ -536,20 +734,61 @@ describe("controlled-work CFE payload construction", () => {
             },
           },
         ],
-        self_employment_details: [{ income: { frequency: "four_weekly", gross: 400, tax: 0, national_insurance: 0 } }],
+        self_employment_details: [
+          {
+            income: {
+              frequency: "four_weekly",
+              gross: 400,
+              tax: 0,
+              national_insurance: 0,
+            },
+          },
+        ],
         regular_transactions: [
-          { operation: "credit", category: "friends_or_family", frequency: "weekly", amount: 100 },
-          { operation: "debit", category: "maintenance_out", frequency: "monthly", amount: 34 },
-          { operation: "credit", category: "benefits", frequency: "weekly", amount: 45 },
+          {
+            operation: "credit",
+            category: "friends_or_family",
+            frequency: "weekly",
+            amount: 100,
+          },
+          {
+            operation: "debit",
+            category: "maintenance_out",
+            frequency: "monthly",
+            amount: 34,
+          },
+          {
+            operation: "credit",
+            category: "benefits",
+            frequency: "weekly",
+            amount: 45,
+          },
         ],
         additional_properties: [
-          { value: 100000, outstanding_mortgage: 50000, percentage_owned: 100, shared_with_housing_assoc: false },
+          {
+            value: 100000,
+            outstanding_mortgage: 50000,
+            percentage_owned: 100,
+            shared_with_housing_assoc: false,
+          },
         ],
         dependants: [],
         vehicles: [],
         capitals: {
-          bank_accounts: [{ value: 1000, description: "Liquid Asset", subject_matter_of_dispute: false }],
-          non_liquid_capital: [{ value: 250, description: "Non Liquid Asset", subject_matter_of_dispute: false }],
+          bank_accounts: [
+            {
+              value: 1000,
+              description: "Liquid Asset",
+              subject_matter_of_dispute: false,
+            },
+          ],
+          non_liquid_capital: [
+            {
+              value: 250,
+              description: "Non Liquid Asset",
+              subject_matter_of_dispute: false,
+            },
+          ],
         },
       });
       expect(payload.properties).to.equal(undefined);
@@ -583,7 +822,15 @@ describe("controlled-work CFE payload construction", () => {
         {
           bank_accounts: [{ amount: "0.005" }],
           partner_bank_accounts: [{ amount: "0" }],
-          incomes: [{ income_type: "employment", income_frequency: "monthly", gross_income: "1", income_tax: "0", national_insurance: "0" }],
+          incomes: [
+            {
+              income_type: "employment",
+              income_frequency: "monthly",
+              gross_income: "1",
+              income_tax: "0",
+              national_insurance: "0",
+            },
+          ],
         },
       );
       expect(payload).to.deep.equal({
@@ -593,8 +840,14 @@ describe("controlled-work CFE payload construction", () => {
           controlled_legal_representation: false,
           ...COMPLETE_SECTIONS,
         },
-        applicant: { date_of_birth: ADULT_DOB, receives_qualifying_benefit: true, receives_asylum_support: false },
-        proceeding_types: [{ ccms_code: "SE003", client_involvement_type: "A" }],
+        applicant: {
+          date_of_birth: ADULT_DOB,
+          receives_qualifying_benefit: true,
+          receives_asylum_support: false,
+        },
+        proceeding_types: [
+          { ccms_code: "SE003", client_involvement_type: "A" },
+        ],
         properties: {
           main_home: {
             value: 150000,
@@ -605,7 +858,13 @@ describe("controlled-work CFE payload construction", () => {
           },
         },
         capitals: {
-          bank_accounts: [{ value: 0.01, description: "Liquid Asset", subject_matter_of_dispute: false }],
+          bank_accounts: [
+            {
+              value: 0.01,
+              description: "Liquid Asset",
+              subject_matter_of_dispute: false,
+            },
+          ],
           non_liquid_capital: [],
         },
         cash_transactions: NO_CASH_TRANSACTIONS,
@@ -634,7 +893,10 @@ describe("controlled-work CFE payload construction", () => {
           "asylum-support": "yes",
           passporting: "yes",
         } as ControlledWorkAnswers,
-        { bank_accounts: [{ amount: "5000" }], incomes: [{ income_type: "employment" }] },
+        {
+          bank_accounts: [{ amount: "5000" }],
+          incomes: [{ income_type: "employment" }],
+        },
       );
       expect(payload).to.deep.equal({
         assessment: {
@@ -643,8 +905,14 @@ describe("controlled-work CFE payload construction", () => {
           controlled_legal_representation: false,
           ...COMPLETE_SECTIONS,
         },
-        applicant: { date_of_birth: ADULT_DOB, receives_qualifying_benefit: false, receives_asylum_support: true },
-        proceeding_types: [{ ccms_code: "IA031", client_involvement_type: "A" }],
+        applicant: {
+          date_of_birth: ADULT_DOB,
+          receives_qualifying_benefit: false,
+          receives_asylum_support: true,
+        },
+        proceeding_types: [
+          { ccms_code: "IA031", client_involvement_type: "A" },
+        ],
         capitals: NO_CAPITAL,
         cash_transactions: NO_CASH_TRANSACTIONS,
       });
@@ -669,13 +937,25 @@ describe("controlled-work CFE payload construction", () => {
         } as ControlledWorkAnswers,
         { bank_accounts: [{ amount: "123", account_in_dispute: "yes" }] },
       );
-      expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "IM030", client_involvement_type: "A" }]);
-      expect(payload.properties?.main_home.subject_matter_of_dispute).to.equal(false);
+      expect(payload.proceeding_types).to.deep.equal([
+        { ccms_code: "IM030", client_involvement_type: "A" },
+      ]);
+      expect(payload.properties?.main_home.subject_matter_of_dispute).to.equal(
+        false,
+      );
       expect(payload.capitals.bank_accounts).to.deep.equal([
-        { value: 123, description: "Liquid Asset", subject_matter_of_dispute: false },
+        {
+          value: 123,
+          description: "Liquid Asset",
+          subject_matter_of_dispute: false,
+        },
       ]);
       expect(payload.capitals.non_liquid_capital).to.deep.equal([
-        { value: 10, description: "Non Liquid Asset", subject_matter_of_dispute: false },
+        {
+          value: 10,
+          description: "Non Liquid Asset",
+          subject_matter_of_dispute: false,
+        },
       ]);
     });
 
@@ -689,39 +969,65 @@ describe("controlled-work CFE payload construction", () => {
         } as ControlledWorkAnswers,
         MINIMAL_COLLECTIONS,
       );
-      expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "IA031", client_involvement_type: "A" }]);
+      expect(payload.proceeding_types).to.deep.equal([
+        { ccms_code: "IA031", client_involvement_type: "A" },
+      ]);
     });
   });
 
   describe("under-18 clients", () => {
-    const minor = (answers: ControlledWorkAnswers, collections: ControlledWorkActiveCollections = {}) =>
-      build(answers, collections, { clientDateOfBirth: MINOR_DOB });
+    const minor = (
+      answers: ControlledWorkAnswers,
+      collections: ControlledWorkActiveCollections = {},
+    ) => build(answers, collections, { clientDateOfBirth: MINOR_DOB });
 
     it("uses the other proceeding placeholder for an exempt under-18 non-immigration matter", () => {
-      expect(minor({ "immigration-or-asylum": "no", "controlled-legal-representation": "yes" })).to.deep.equal({
+      expect(
+        minor({
+          "immigration-or-asylum": "no",
+          "controlled-legal-representation": "yes",
+        }),
+      ).to.deep.equal({
         assessment: {
           submission_date: SUBMISSION_DATE,
           level_of_help: "controlled",
           controlled_legal_representation: true,
           ...COMPLETE_SECTIONS,
         },
-        applicant: { date_of_birth: MINOR_DOB, receives_qualifying_benefit: false, receives_asylum_support: false },
-        proceeding_types: [{ ccms_code: "SE003", client_involvement_type: "A" }],
+        applicant: {
+          date_of_birth: MINOR_DOB,
+          receives_qualifying_benefit: false,
+          receives_asylum_support: false,
+        },
+        proceeding_types: [
+          { ccms_code: "SE003", client_involvement_type: "A" },
+        ],
         capitals: NO_CAPITAL,
         cash_transactions: NO_CASH_TRANSACTIONS,
       });
     });
 
     it("uses the immigration proceeding placeholder when an under-18 CLR exemption prevents collecting a matter type", () => {
-      expect(minor({ "immigration-or-asylum": "yes", "controlled-legal-representation": "yes" })).to.deep.equal({
+      expect(
+        minor({
+          "immigration-or-asylum": "yes",
+          "controlled-legal-representation": "yes",
+        }),
+      ).to.deep.equal({
         assessment: {
           submission_date: SUBMISSION_DATE,
           level_of_help: "controlled",
           controlled_legal_representation: true,
           ...COMPLETE_SECTIONS,
         },
-        applicant: { date_of_birth: MINOR_DOB, receives_qualifying_benefit: false, receives_asylum_support: false },
-        proceeding_types: [{ ccms_code: "IM030", client_involvement_type: "A" }],
+        applicant: {
+          date_of_birth: MINOR_DOB,
+          receives_qualifying_benefit: false,
+          receives_asylum_support: false,
+        },
+        proceeding_types: [
+          { ccms_code: "IM030", client_involvement_type: "A" },
+        ],
         capitals: NO_CAPITAL,
         cash_transactions: NO_CASH_TRANSACTIONS,
       });
@@ -744,8 +1050,14 @@ describe("controlled-work CFE payload construction", () => {
           not_aggregated_no_income_low_capital: true,
           ...COMPLETE_SECTIONS,
         },
-        applicant: { date_of_birth: MINOR_DOB, receives_qualifying_benefit: false, receives_asylum_support: false },
-        proceeding_types: [{ ccms_code: "IM030", client_involvement_type: "A" }],
+        applicant: {
+          date_of_birth: MINOR_DOB,
+          receives_qualifying_benefit: false,
+          receives_asylum_support: false,
+        },
+        proceeding_types: [
+          { ccms_code: "IM030", client_involvement_type: "A" },
+        ],
         capitals: NO_CAPITAL,
         cash_transactions: NO_CASH_TRANSACTIONS,
       });
@@ -769,9 +1081,13 @@ describe("controlled-work CFE payload construction", () => {
           "immigration-or-asylum-type": "asylum",
           "asylum-support": "yes",
         } as ControlledWorkAnswers);
-        const payload = minor(answers, { bank_accounts: [{ amount: "10000" }] });
+        const payload = minor(answers, {
+          bank_accounts: [{ amount: "10000" }],
+        });
 
-        expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "IM030", client_involvement_type: "A" }]);
+        expect(payload.proceeding_types).to.deep.equal([
+          { ccms_code: "IM030", client_involvement_type: "A" },
+        ]);
         expect(payload.applicant.receives_asylum_support).to.equal(false);
         expect(payload.capitals).to.deep.equal(NO_CAPITAL);
         expect(payload).to.not.have.property("dependants");
@@ -794,14 +1110,20 @@ describe("controlled-work CFE payload construction", () => {
         not_aggregated_no_income_low_capital: true,
         ...COMPLETE_SECTIONS,
       });
-      expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "SE003", client_involvement_type: "A" }]);
+      expect(payload.proceeding_types).to.deep.equal([
+        { ccms_code: "SE003", client_involvement_type: "A" },
+      ]);
       expect(payload).to.not.have.property("dependants");
     });
 
     it("retains CCQ's matter-type mapping on every under-18 means-tested route", () => {
       const routes: ControlledWorkAnswers[] = [
         { "controlled-legal-representation": "no", "aggregated-means": "yes" },
-        { "controlled-legal-representation": "no", "aggregated-means": "no", "regular-income": "yes" },
+        {
+          "controlled-legal-representation": "no",
+          "aggregated-means": "no",
+          "regular-income": "yes",
+        },
         {
           "controlled-legal-representation": "no",
           "aggregated-means": "no",
@@ -826,7 +1148,9 @@ describe("controlled-work CFE payload construction", () => {
             },
             MINIMAL_COLLECTIONS,
           );
-          expect(payload.proceeding_types).to.deep.equal([{ ccms_code: ccmsCode, client_involvement_type: "A" }]);
+          expect(payload.proceeding_types).to.deep.equal([
+            { ccms_code: ccmsCode, client_involvement_type: "A" },
+          ]);
           expect(payload.dependants).to.deep.equal([]);
         }
       }
@@ -840,7 +1164,9 @@ describe("controlled-work CFE payload construction", () => {
         "immigration-or-asylum-type": "asylum",
         "asylum-support": "yes",
       });
-      expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "IA031", client_involvement_type: "A" }]);
+      expect(payload.proceeding_types).to.deep.equal([
+        { ccms_code: "IA031", client_involvement_type: "A" },
+      ]);
       expect(payload.applicant.receives_asylum_support).to.equal(true);
     });
 
@@ -852,12 +1178,22 @@ describe("controlled-work CFE payload construction", () => {
         "aggregated-means": "yes",
         "asylum-support": "no",
       };
-      expectRejected(() => minor(answers, MINIMAL_COLLECTIONS), "incomplete_answers");
-      expectRejected(() => build(answers, MINIMAL_COLLECTIONS), "incomplete_answers");
+      expectRejected(
+        () => minor(answers, MINIMAL_COLLECTIONS),
+        "incomplete_answers",
+      );
+      expectRejected(
+        () => build(answers, MINIMAL_COLLECTIONS),
+        "incomplete_answers",
+      );
       expectRejected(
         () =>
           minor(
-            { ...answers, "immigration-or-asylum-type": "asylum", "asylum-support": undefined },
+            {
+              ...answers,
+              "immigration-or-asylum-type": "asylum",
+              "asylum-support": undefined,
+            },
             MINIMAL_COLLECTIONS,
           ),
         "incomplete_answers",
@@ -874,34 +1210,56 @@ describe("controlled-work CFE payload construction", () => {
         } as ControlledWorkAnswers,
         MINIMAL_COLLECTIONS,
       );
-      expect(payload.assessment.not_aggregated_no_income_low_capital).to.equal(false);
+      expect(payload.assessment.not_aggregated_no_income_low_capital).to.equal(
+        false,
+      );
       expect(payload.dependants).to.deep.equal([]);
       expect(payload.irregular_incomes).to.deep.equal({ payments: [] });
-      expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "SE003", client_involvement_type: "A" }]);
+      expect(payload.proceeding_types).to.deep.equal([
+        { ccms_code: "SE003", client_involvement_type: "A" },
+      ]);
     });
 
     it("sends the flag as false when means are aggregated, as CCQ does whenever the step applies", () => {
       const payload = minor(
-        { ...MINIMAL_MEANS, "controlled-legal-representation": "no", "aggregated-means": "yes" } as ControlledWorkAnswers,
+        {
+          ...MINIMAL_MEANS,
+          "controlled-legal-representation": "no",
+          "aggregated-means": "yes",
+        } as ControlledWorkAnswers,
         MINIMAL_COLLECTIONS,
       );
-      expect(payload.assessment.not_aggregated_no_income_low_capital).to.equal(false);
-      expect(payload.assessment.controlled_legal_representation).to.equal(false);
+      expect(payload.assessment.not_aggregated_no_income_low_capital).to.equal(
+        false,
+      );
+      expect(payload.assessment.controlled_legal_representation).to.equal(
+        false,
+      );
     });
 
     it("ignores under-18 answers once the client is an adult", () => {
       const payload = build(
-        { ...MINIMAL_MEANS, "controlled-legal-representation": "yes", "aggregated-means": "no" } as ControlledWorkAnswers,
+        {
+          ...MINIMAL_MEANS,
+          "controlled-legal-representation": "yes",
+          "aggregated-means": "no",
+        } as ControlledWorkAnswers,
         MINIMAL_COLLECTIONS,
       );
-      expect(payload.assessment.controlled_legal_representation).to.equal(false);
-      expect(payload.assessment).to.not.have.property("not_aggregated_no_income_low_capital");
+      expect(payload.assessment.controlled_legal_representation).to.equal(
+        false,
+      );
+      expect(payload.assessment).to.not.have.property(
+        "not_aggregated_no_income_low_capital",
+      );
     });
   });
 
   describe("dates", () => {
     it("uses the UK calendar date of submission", () => {
-      const payload = build(MINIMAL_MEANS, MINIMAL_COLLECTIONS, { now: new Date("2027-03-31T23:30:00.000Z") });
+      const payload = build(MINIMAL_MEANS, MINIMAL_COLLECTIONS, {
+        now: new Date("2027-03-31T23:30:00.000Z"),
+      });
       expect(payload.assessment.submission_date).to.equal("2027-04-01");
     });
 
@@ -929,29 +1287,54 @@ describe("controlled-work CFE payload construction", () => {
       );
       expect(payload.assessment.submission_date).to.equal("2028-02-29");
       expect(payload.partner?.partner.date_of_birth).to.equal("1978-02-28");
-      expect(payload.dependants?.map((dependant) => dependant.date_of_birth)).to.deep.equal(["2007-02-28"]);
+      expect(
+        payload.dependants?.map((dependant) => dependant.date_of_birth),
+      ).to.deep.equal(["2007-02-28"]);
     });
 
     it("gives the same payload for the same inputs", () => {
-      expect(build(MINIMAL_MEANS, MINIMAL_COLLECTIONS)).to.deep.equal(build(MINIMAL_MEANS, MINIMAL_COLLECTIONS));
+      expect(build(MINIMAL_MEANS, MINIMAL_COLLECTIONS)).to.deep.equal(
+        build(MINIMAL_MEANS, MINIMAL_COLLECTIONS),
+      );
     });
   });
 
   describe("rejection", () => {
     it("rejects incomplete answers", () => {
-      const { "other-income-completed": _completed, ...incomplete } = MINIMAL_MEANS;
-      expectRejected(() => build(incomplete, MINIMAL_COLLECTIONS), "incomplete_answers");
+      const { "other-income-completed": _completed, ...incomplete } =
+        MINIMAL_MEANS;
+      expectRejected(
+        () => build(incomplete, MINIMAL_COLLECTIONS),
+        "incomplete_answers",
+      );
       expectRejected(() => build({}, {}), "incomplete_answers");
     });
 
     it("rejects a missing or invalid client date of birth", () => {
-      for (const clientDateOfBirth of [undefined, "", "17/05/1980", "2026-02-30", "2027-01-01", 19800517]) {
-        expectRejected(() => build(MINIMAL_MEANS, MINIMAL_COLLECTIONS, { clientDateOfBirth }), "invalid_date_of_birth");
+      for (const clientDateOfBirth of [
+        undefined,
+        "",
+        "17/05/1980",
+        "2026-02-30",
+        "2027-01-01",
+        19800517,
+      ]) {
+        expectRejected(
+          () =>
+            build(MINIMAL_MEANS, MINIMAL_COLLECTIONS, { clientDateOfBirth }),
+          "invalid_date_of_birth",
+        );
       }
     });
 
     it("rejects an invalid submission date", () => {
-      expectRejected(() => build(MINIMAL_MEANS, MINIMAL_COLLECTIONS, { now: new Date("invalid") }), "invalid_reference_date");
+      expectRejected(
+        () =>
+          build(MINIMAL_MEANS, MINIMAL_COLLECTIONS, {
+            now: new Date("invalid"),
+          }),
+        "invalid_reference_date",
+      );
     });
 
     it("never includes rejected values in the error message", () => {
@@ -960,7 +1343,9 @@ describe("controlled-work CFE payload construction", () => {
         expect.fail("expected an error");
       } catch (error) {
         expect(error).to.be.instanceOf(ControlledWorkCfePayloadError);
-        expect((error as Error).message).to.include("bank_accounts[0].amount").and.not.include("secret-123");
+        expect((error as Error).message)
+          .to.include("bank_accounts[0].amount")
+          .and.not.include("secret-123");
       }
     });
   });
@@ -975,7 +1360,9 @@ describe("controlled-work CFE payload construction", () => {
         },
         casePatternDrafts: {
           [caseId]: {
-            assets: { bank_accounts: [{ amount: "42", account_in_dispute: "yes" }] },
+            assets: {
+              bank_accounts: [{ amount: "42", account_in_dispute: "yes" }],
+            },
             income: { incomes: [{ income_type: "employment" }] },
           },
         },
@@ -984,13 +1371,24 @@ describe("controlled-work CFE payload construction", () => {
     it("builds the payload from the case's saved answers and active rows without modifying the session", () => {
       const saved = session();
       const before = structuredClone(saved);
-      const payload = buildControlledWorkCfeAssessmentFromSession(deepFreeze(saved), caseId, ADULT_DOB, NOW);
+      const payload = buildControlledWorkCfeAssessmentFromSession(
+        deepFreeze(saved),
+        caseId,
+        ADULT_DOB,
+        NOW,
+      );
       expect(saved).to.deep.equal(before);
       expect(payload).to.deep.equal(
-        build(MINIMAL_MEANS, { bank_accounts: [{ amount: "42", account_in_dispute: "yes" }] }),
+        build(MINIMAL_MEANS, {
+          bank_accounts: [{ amount: "42", account_in_dispute: "yes" }],
+        }),
       );
       expect(payload.capitals.bank_accounts).to.deep.equal([
-        { value: 42, description: "Liquid Asset", subject_matter_of_dispute: true },
+        {
+          value: 42,
+          description: "Liquid Asset",
+          subject_matter_of_dispute: true,
+        },
       ]);
       expect(payload).to.not.have.property("employment_details");
     });
@@ -998,13 +1396,26 @@ describe("controlled-work CFE payload construction", () => {
     it("reads legacy controlled-work answers and rejects a case with no answers", () => {
       const legacy = {
         controlledWorkAnswers: { [caseId]: MINIMAL_MEANS },
-        casePatternDrafts: { [caseId]: { assets: { bank_accounts: [{ amount: "0" }] } } },
+        casePatternDrafts: {
+          [caseId]: { assets: { bank_accounts: [{ amount: "0" }] } },
+        },
       } as unknown as FinancialEligibilitySession;
-      expect(buildControlledWorkCfeAssessmentFromSession(legacy, caseId, ADULT_DOB, NOW)).to.deep.equal(
-        build(MINIMAL_MEANS, MINIMAL_COLLECTIONS),
-      );
+      expect(
+        buildControlledWorkCfeAssessmentFromSession(
+          legacy,
+          caseId,
+          ADULT_DOB,
+          NOW,
+        ),
+      ).to.deep.equal(build(MINIMAL_MEANS, MINIMAL_COLLECTIONS));
       expectRejected(
-        () => buildControlledWorkCfeAssessmentFromSession(session(), "missing-case", ADULT_DOB, NOW),
+        () =>
+          buildControlledWorkCfeAssessmentFromSession(
+            session(),
+            "missing-case",
+            ADULT_DOB,
+            NOW,
+          ),
         "incomplete_answers",
       );
     });
@@ -1019,14 +1430,23 @@ describe("controlled-work CFE payload construction", () => {
             "asylum-support": "yes",
           },
         },
-        casePatternDrafts: { [caseId]: { assets: { bank_accounts: [{ amount: "10000" }] } } },
+        casePatternDrafts: {
+          [caseId]: { assets: { bank_accounts: [{ amount: "10000" }] } },
+        },
       } as unknown as FinancialEligibilitySession;
       const before = structuredClone(saved);
 
-      const payload = buildControlledWorkCfeAssessmentFromSession(deepFreeze(saved), caseId, MINOR_DOB, NOW);
+      const payload = buildControlledWorkCfeAssessmentFromSession(
+        deepFreeze(saved),
+        caseId,
+        MINOR_DOB,
+        NOW,
+      );
 
       expect(saved).to.deep.equal(before);
-      expect(payload.proceeding_types).to.deep.equal([{ ccms_code: "IM030", client_involvement_type: "A" }]);
+      expect(payload.proceeding_types).to.deep.equal([
+        { ccms_code: "IM030", client_involvement_type: "A" },
+      ]);
       expect(payload.applicant.receives_asylum_support).to.equal(false);
       expect(payload.capitals).to.deep.equal(NO_CAPITAL);
     });
@@ -1046,8 +1466,17 @@ describe("controlled-work CFE payload construction", () => {
         version: "7",
         success: true,
         result_summary: {
-          overall_result: { result: "eligible", capital_contribution: 0, income_contribution: 0, proceeding_types: [proceedingResult] },
-          gross_income: { total_gross_income: 0, combined_total_gross_income: 0, proceeding_types: [proceedingResult] },
+          overall_result: {
+            result: "eligible",
+            capital_contribution: 0,
+            income_contribution: 0,
+            proceeding_types: [proceedingResult],
+          },
+          gross_income: {
+            total_gross_income: 0,
+            combined_total_gross_income: 0,
+            proceeding_types: [proceedingResult],
+          },
           disposable_income: { total_disposable_income: 0 },
           capital: { assessed_capital: 0 },
         },
@@ -1056,7 +1485,10 @@ describe("controlled-work CFE payload construction", () => {
     };
 
     it("is assignable to the client's request type and serialises without loss", () => {
-      const payload: CfeAssessmentRequest = build(MINIMAL_MEANS, MINIMAL_COLLECTIONS);
+      const payload: CfeAssessmentRequest = build(
+        MINIMAL_MEANS,
+        MINIMAL_COLLECTIONS,
+      );
       expect(JSON.parse(JSON.stringify(payload))).to.deep.equal(payload);
     });
 
@@ -1067,11 +1499,19 @@ describe("controlled-work CFE payload construction", () => {
         baseUrl: "https://cfe.example.test",
         fetchImpl: async (_input, init) => {
           bodies.push(JSON.parse(String(init?.body)));
-          return new Response(JSON.stringify(response), { status: 200, headers: { "Content-Type": "application/json" } });
+          return new Response(JSON.stringify(response), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
         },
       });
       const payload = build(
-        { ...MINIMAL_MEANS, housing_benefit_relevant: "yes", housing_benefit_value: "40", housing_benefit_frequency: "monthly" },
+        {
+          ...MINIMAL_MEANS,
+          housing_benefit_relevant: "yes",
+          housing_benefit_value: "40",
+          housing_benefit_frequency: "monthly",
+        },
         MINIMAL_COLLECTIONS,
       );
 
@@ -1087,11 +1527,17 @@ describe("controlled-work CFE payload construction", () => {
         baseUrl: "https://cfe.example.test",
         fetchImpl: async (_input, init) => {
           bodies.push(JSON.parse(String(init?.body)));
-          return new Response(JSON.stringify(response), { status: 200, headers: { "Content-Type": "application/json" } });
+          return new Response(JSON.stringify(response), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
         },
       });
       const scenarios: ControlledWorkAnswers[] = [
-        { "immigration-or-asylum": "yes", "controlled-legal-representation": "yes" },
+        {
+          "immigration-or-asylum": "yes",
+          "controlled-legal-representation": "yes",
+        },
         {
           "immigration-or-asylum": "yes",
           "controlled-legal-representation": "no",
@@ -1102,17 +1548,25 @@ describe("controlled-work CFE payload construction", () => {
       ];
       const payloads: CfeAssessmentRequest[] = [];
       for (const answers of scenarios) {
-        const payload: CfeAssessmentRequest = build(answers, {}, { clientDateOfBirth: MINOR_DOB });
+        const payload: CfeAssessmentRequest = build(
+          answers,
+          {},
+          { clientDateOfBirth: MINOR_DOB },
+        );
         payloads.push(payload);
         const result = await client.submitAssessment(payload);
-        expect(result.result_summary.overall_result.result).to.equal("eligible");
+        expect(result.result_summary.overall_result.result).to.equal(
+          "eligible",
+        );
       }
 
       expect(bodies).to.deep.equal(payloads);
-      expect(payloads.map((payload) => payload.proceeding_types)).to.deep.equal([
-        [{ ccms_code: "IM030", client_involvement_type: "A" }],
-        [{ ccms_code: "IM030", client_involvement_type: "A" }],
-      ]);
+      expect(payloads.map((payload) => payload.proceeding_types)).to.deep.equal(
+        [
+          [{ ccms_code: "IM030", client_involvement_type: "A" }],
+          [{ ccms_code: "IM030", client_involvement_type: "A" }],
+        ],
+      );
     });
   });
 
@@ -1138,8 +1592,23 @@ describe("controlled-work CFE payload construction", () => {
     });
 
     it("rejects amounts that are not non-negative money", () => {
-      for (const value of [undefined, null, "", ".", "-1", "1e3", "1,23", "abc", Number.NaN, Infinity, -5, true]) {
-        expect(() => parseMoney(value, "amount"), String(value)).to.throw(ControlledWorkCfePayloadError);
+      for (const value of [
+        undefined,
+        null,
+        "",
+        ".",
+        "-1",
+        "1e3",
+        "1,23",
+        "abc",
+        Number.NaN,
+        Infinity,
+        -5,
+        true,
+      ]) {
+        expect(() => parseMoney(value, "amount"), String(value)).to.throw(
+          ControlledWorkCfePayloadError,
+        );
       }
     });
 

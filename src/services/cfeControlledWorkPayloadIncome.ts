@@ -20,7 +20,11 @@ import {
 
 const NO_BENEFITS_IN_KIND = 0;
 const NO_AMOUNT = 0;
-const INCOME_TYPES = new Set(["employment", "statutory_pay", "self_employment"]);
+const INCOME_TYPES = new Set([
+  "employment",
+  "statutory_pay",
+  "self_employment",
+]);
 
 /** Dynamic view of the active answers, used for the prefixed income and outgoings answer codes. */
 export type AnswerLookup = Readonly<Record<string, unknown>>;
@@ -54,7 +58,9 @@ export const PARTNER_EMPLOYMENT_FIELDS: EmploymentRowFields = {
 };
 
 /** CCQ `CFE_INCOME_TRANSLATIONS`: CFE category to journey answer stem. */
-const INCOME_CATEGORIES: ReadonlyArray<readonly [CfeRegularTransactionCategory, string]> = [
+const INCOME_CATEGORIES: ReadonlyArray<
+  readonly [CfeRegularTransactionCategory, string]
+> = [
   ["friends_or_family", "friends_or_family"],
   ["maintenance_in", "maintenance"],
   ["property_or_lodger", "property_or_lodger"],
@@ -62,7 +68,9 @@ const INCOME_CATEGORIES: ReadonlyArray<readonly [CfeRegularTransactionCategory, 
 ];
 
 /** CCQ `CFE_OUTGOINGS_TRANSLATIONS`: CFE category to journey answer stem. */
-const OUTGOING_CATEGORIES: ReadonlyArray<readonly [CfeRegularTransactionCategory, string]> = [
+const OUTGOING_CATEGORIES: ReadonlyArray<
+  readonly [CfeRegularTransactionCategory, string]
+> = [
   ["child_care", "childcare_payments"],
   ["maintenance_out", "maintenance_payments"],
   ["legal_aid", "legal_aid_payments"],
@@ -92,19 +100,35 @@ export function buildEmploymentSections(
      * @param {string} name The field name
      * @returns {string} The qualified field name
      */
-    const field = (name: string): string => `${fields.collection}[${index}].${name}`;
+    const field = (name: string): string =>
+      `${fields.collection}[${index}].${name}`;
     const { [fields.type]: type } = row;
-    if (typeof type !== "string" || !INCOME_TYPES.has(type)) invalidAnswer(field(fields.type));
+    if (typeof type !== "string" || !INCOME_TYPES.has(type))
+      invalidAnswer(field(fields.type));
 
-    const frequency = translateFrequency(EMPLOYMENT_FREQUENCIES, row[fields.frequency], field(fields.frequency));
+    const frequency = translateFrequency(
+      EMPLOYMENT_FREQUENCIES,
+      row[fields.frequency],
+      field(fields.frequency),
+    );
     const gross = parseMoney(row[fields.gross], field(fields.gross));
     const tax = asDeduction(parseMoney(row[fields.tax], field(fields.tax)));
     const nationalInsurance = asDeduction(
-      parseMoney(row[fields.nationalInsurance], field(fields.nationalInsurance)),
+      parseMoney(
+        row[fields.nationalInsurance],
+        field(fields.nationalInsurance),
+      ),
     );
 
     if (type === "self_employment") {
-      sections.selfEmployment.push({ income: { frequency, gross, tax, national_insurance: nationalInsurance } });
+      sections.selfEmployment.push({
+        income: {
+          frequency,
+          gross,
+          tax,
+          national_insurance: nationalInsurance,
+        },
+      });
       return;
     }
     sections.employment.push({
@@ -114,7 +138,8 @@ export function buildEmploymentSections(
         benefits_in_kind: NO_BENEFITS_IN_KIND,
         tax,
         national_insurance: nationalInsurance,
-        receiving_only_statutory_sick_or_maternity_pay: type === "statutory_pay",
+        receiving_only_statutory_sick_or_maternity_pay:
+          type === "statutory_pay",
       },
     });
   });
@@ -147,11 +172,19 @@ export function buildIrregularIncomePayments(
   const payments: CfeIrregularIncomePayment[] = [];
   const studentFinance = relevantAmount(answers, `${prefix}student_finance`);
   if (studentFinance > NO_AMOUNT) {
-    payments.push({ income_type: "student_loan", frequency: "annual", amount: studentFinance });
+    payments.push({
+      income_type: "student_loan",
+      frequency: "annual",
+      amount: studentFinance,
+    });
   }
   const other = relevantAmount(answers, `${prefix}other`);
   if (other > NO_AMOUNT) {
-    payments.push({ income_type: "unspecified_source", frequency: "monthly", amount: other });
+    payments.push({
+      income_type: "unspecified_source",
+      frequency: "monthly",
+      amount: other,
+    });
   }
   return payments;
 }
@@ -168,12 +201,17 @@ function categoryTransactions(
   prefix: string,
   operation: "credit" | "debit",
 ): CfeRegularTransaction[] {
-  const categories = operation === "credit" ? INCOME_CATEGORIES : OUTGOING_CATEGORIES;
+  const categories =
+    operation === "credit" ? INCOME_CATEGORIES : OUTGOING_CATEGORIES;
   return categories.flatMap(([category, stem]) => {
     const amount = relevantAmount(answers, `${prefix}${stem}`);
     if (amount <= NO_AMOUNT) return [];
     const frequencyCode = `${prefix}${stem}_frequency`;
-    const frequency = translateFrequency(REGULAR_TRANSACTION_FREQUENCIES, answers[frequencyCode], frequencyCode);
+    const frequency = translateFrequency(
+      REGULAR_TRANSACTION_FREQUENCIES,
+      answers[frequencyCode],
+      frequencyCode,
+    );
     return [{ operation, category, frequency, amount }];
   });
 }
@@ -184,7 +222,10 @@ function categoryTransactions(
  * @param {string} prefix `""` for the client or `"partner_"` for the partner
  * @returns {CfeRegularTransaction[]} Positive regular income credits
  */
-export function buildRegularIncome(answers: AnswerLookup, prefix: string): CfeRegularTransaction[] {
+export function buildRegularIncome(
+  answers: AnswerLookup,
+  prefix: string,
+): CfeRegularTransaction[] {
   return categoryTransactions(answers, prefix, "credit");
 }
 
@@ -194,7 +235,10 @@ export function buildRegularIncome(answers: AnswerLookup, prefix: string): CfeRe
  * @param {string} prefix `""` for the client or `"partner_"` for the partner
  * @returns {CfeRegularTransaction[]} Positive outgoing debits
  */
-export function buildOutgoings(answers: AnswerLookup, prefix: string): CfeRegularTransaction[] {
+export function buildOutgoings(
+  answers: AnswerLookup,
+  prefix: string,
+): CfeRegularTransaction[] {
   return categoryTransactions(answers, prefix, "debit");
 }
 
@@ -204,7 +248,10 @@ export function buildOutgoings(answers: AnswerLookup, prefix: string): CfeRegula
  * @param {string} collection The collection name used in errors
  * @returns {CfeRegularTransaction[]} One credit per benefit
  */
-export function buildBenefits(rows: readonly unknown[], collection: string): CfeRegularTransaction[] {
+export function buildBenefits(
+  rows: readonly unknown[],
+  collection: string,
+): CfeRegularTransaction[] {
   return rows.map((value, index) => {
     const row: PayloadRow = asRow(value, `${collection}[${index}]`);
     /**
@@ -213,19 +260,27 @@ export function buildBenefits(rows: readonly unknown[], collection: string): Cfe
      * @returns {string} The qualified field name
      */
     const field = (name: string): string => `${collection}[${index}].${name}`;
-    if (typeof row.benefit_type !== "string" || row.benefit_type.trim() === "") {
+    if (
+      typeof row.benefit_type !== "string" ||
+      row.benefit_type.trim() === ""
+    ) {
       invalidAnswer(field("benefit_type"));
     }
     return {
       operation: "credit",
       category: "benefits",
-      frequency: translateFrequency(REGULAR_TRANSACTION_FREQUENCIES, row.benefit_frequency, field("benefit_frequency")),
+      frequency: translateFrequency(
+        REGULAR_TRANSACTION_FREQUENCIES,
+        row.benefit_frequency,
+        field("benefit_frequency"),
+      ),
       amount: parseMoney(row.benefit_amount, field("benefit_amount")),
     };
   });
 }
 
-export type HousingCostsPage = "mortgage_or_loan" | "shared_ownership" | "housing_costs";
+export type HousingCostsPage =
+  "mortgage_or_loan" | "shared_ownership" | "housing_costs";
 
 /**
  * Reads the housing payment and its frequency answer code for the applicable page.
@@ -233,10 +288,16 @@ export type HousingCostsPage = "mortgage_or_loan" | "shared_ownership" | "housin
  * @param {HousingCostsPage} page The applicable housing-cost page
  * @returns {{ amount: number; frequencyCode: string }} The amount and the code of its frequency answer
  */
-function housingPaymentAnswers(answers: AnswerLookup, page: HousingCostsPage): { amount: number; frequencyCode: string } {
+function housingPaymentAnswers(
+  answers: AnswerLookup,
+  page: HousingCostsPage,
+): { amount: number; frequencyCode: string } {
   if (page === "mortgage_or_loan") {
     return {
-      amount: parseMoney(answers.housing_loan_payments, "housing_loan_payments"),
+      amount: parseMoney(
+        answers.housing_loan_payments,
+        "housing_loan_payments",
+      ),
       frequencyCode: "housing_payments_loan_frequency",
     };
   }
@@ -244,12 +305,18 @@ function housingPaymentAnswers(answers: AnswerLookup, page: HousingCostsPage): {
     return {
       amount: addMoney(
         parseMoney(answers.rent, "rent"),
-        parseMoney(answers.shared_ownership_mortgage, "shared_ownership_mortgage"),
+        parseMoney(
+          answers.shared_ownership_mortgage,
+          "shared_ownership_mortgage",
+        ),
       ),
       frequencyCode: "combined_frequency",
     };
   }
-  return { amount: parseMoney(answers.housing_payments, "housing_payments"), frequencyCode: "housing_payments_frequency" };
+  return {
+    amount: parseMoney(answers.housing_payments, "housing_payments"),
+    frequencyCode: "housing_payments_frequency",
+  };
 }
 
 /**
@@ -258,12 +325,21 @@ function housingPaymentAnswers(answers: AnswerLookup, page: HousingCostsPage): {
  * @param {HousingCostsPage} page The applicable housing-cost page
  * @returns {CfeRegularTransaction[]} The debit, or none when the amount is zero
  */
-export function buildHousingPayment(answers: AnswerLookup, page: HousingCostsPage): CfeRegularTransaction[] {
+export function buildHousingPayment(
+  answers: AnswerLookup,
+  page: HousingCostsPage,
+): CfeRegularTransaction[] {
   const { amount, frequencyCode } = housingPaymentAnswers(answers, page);
   if (amount <= NO_AMOUNT) return [];
 
-  const frequency = translateFrequency(REGULAR_TRANSACTION_FREQUENCIES, answers[frequencyCode], frequencyCode);
-  return [{ operation: "debit", category: "rent_or_mortgage", frequency, amount }];
+  const frequency = translateFrequency(
+    REGULAR_TRANSACTION_FREQUENCIES,
+    answers[frequencyCode],
+    frequencyCode,
+  );
+  return [
+    { operation: "debit", category: "rent_or_mortgage", frequency, amount },
+  ];
 }
 
 /**
@@ -272,8 +348,15 @@ export function buildHousingPayment(answers: AnswerLookup, page: HousingCostsPag
  * @param {HousingCostsPage} page The applicable housing-cost page
  * @returns {CfeRegularTransaction[]} The credit, or none when Housing Benefit is not received
  */
-export function buildHousingBenefit(answers: AnswerLookup, page: HousingCostsPage): CfeRegularTransaction[] {
-  if (page === "mortgage_or_loan" || answers.housing_benefit_relevant !== YES_ANSWER) return [];
+export function buildHousingBenefit(
+  answers: AnswerLookup,
+  page: HousingCostsPage,
+): CfeRegularTransaction[] {
+  if (
+    page === "mortgage_or_loan" ||
+    answers.housing_benefit_relevant !== YES_ANSWER
+  )
+    return [];
   return [
     {
       operation: "credit",
@@ -283,7 +366,10 @@ export function buildHousingBenefit(answers: AnswerLookup, page: HousingCostsPag
         answers.housing_benefit_frequency,
         "housing_benefit_frequency",
       ),
-      amount: parseMoney(answers.housing_benefit_value, "housing_benefit_value"),
+      amount: parseMoney(
+        answers.housing_benefit_value,
+        "housing_benefit_value",
+      ),
     },
   ];
 }

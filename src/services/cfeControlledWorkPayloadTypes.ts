@@ -1,11 +1,7 @@
 import type { CfeAssessmentRequest } from "#src/services/cfeClient.js";
 
 export type CfeIncomeFrequency =
-  | "weekly"
-  | "two_weekly"
-  | "four_weekly"
-  | "monthly"
-  | "three_monthly";
+  "weekly" | "two_weekly" | "four_weekly" | "monthly" | "three_monthly";
 
 export interface CfeDependantIncome {
   frequency: CfeIncomeFrequency;
@@ -144,7 +140,10 @@ export class ControlledWorkCfePayloadError extends Error {
    * @param {ControlledWorkCfePayloadErrorReason} reason Why the payload could not be built
    * @param {string} message A description that never includes answer values
    */
-  public constructor(reason: ControlledWorkCfePayloadErrorReason, message: string) {
+  public constructor(
+    reason: ControlledWorkCfePayloadErrorReason,
+    message: string,
+  ) {
     super(message);
     this.name = "ControlledWorkCfePayloadError";
     this.reason = reason;
