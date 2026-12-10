@@ -105,6 +105,16 @@ $ucd-gutter: 50px;
   background-color: govuk-colour("light-grey");
 }
 
+.cfe-summary-box--ineligible {
+  background-color: govuk-colour("red");
+
+  .govuk-body,
+  .govuk-body-l,
+  .govuk-heading-m {
+    color: govuk-colour("white");
+  }
+}
+
 /* Outer layer: always full viewport width */
 .pageHeaderBanner {
   width: 100vw;

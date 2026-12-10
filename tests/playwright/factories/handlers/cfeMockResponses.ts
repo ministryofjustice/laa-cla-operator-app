@@ -40,30 +40,43 @@ export const cfeMockResponseHandlers = [
       const assessmentCount = (assessmentCounts.get(requestKey) ?? 0) + 1;
       assessmentCounts.set(requestKey, assessmentCount);
       const totalGrossIncome = 1234;
+      const ineligibleGrossIncome =
+        requestBody.applicant.date_of_birth ===
+        `${new Date().getFullYear() - 11}-03-27`;
       return HttpResponse.json({
         timestamp: "2026-11-05T00:00:00Z",
         version: "7",
         success: true,
         result_summary: {
           overall_result: {
-            result: "eligible",
+            result: ineligibleGrossIncome ? "ineligible" : "eligible",
             capital_contribution: 0,
             income_contribution: 0,
-            proceeding_types: [proceedingResult],
+            proceeding_types: [
+              ineligibleGrossIncome
+                ? { ...proceedingResult, result: "ineligible" }
+                : proceedingResult,
+            ],
           },
           gross_income: {
             total_gross_income: totalGrossIncome,
             combined_total_gross_income: totalGrossIncome,
-            proceeding_types: [proceedingResult],
+            proceeding_types: [
+              ineligibleGrossIncome
+                ? { ...proceedingResult, result: "ineligible" }
+                : proceedingResult,
+            ],
           },
           disposable_income: {
             total_disposable_income: 1100,
             total_outgoings_and_allowances: 134,
+            proceeding_types: [proceedingResult],
           },
           capital: {
             total_liquid: 125,
             total_capital: 125,
             assessed_capital: 125,
+            proceeding_types: [proceedingResult],
           },
         },
         assessment: {

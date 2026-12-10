@@ -15,6 +15,7 @@ interface CfeBreakdownGroup {
 interface CfeSummaryTotal {
   label: string;
   amount: string;
+  status: "ineligible" | "default";
 }
 
 /**
@@ -32,16 +33,18 @@ export function getSummaryTotals(
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
   });
-  const totals: Array<{ label: string; value: unknown }> = [
+  const totals = [
     {
       label: "Gross monthly income",
       value: summary.gross_income.combined_total_gross_income,
+      proceedings: summary.gross_income.proceeding_types,
     },
     {
       label: "Disposable monthly income",
       value:
         summary.disposable_income.combined_total_disposable_income ??
         summary.disposable_income.total_disposable_income,
+      proceedings: summary.disposable_income.proceeding_types,
     },
     {
       label: "Capital",
@@ -49,12 +52,23 @@ export function getSummaryTotals(
         summary.capital.combined_assessed_capital ??
         summary.capital.assessed_capital ??
         summary.capital.total_capital,
+      proceedings: summary.capital.proceeding_types,
     },
   ];
 
-  return totals.flatMap(({ label, value }) =>
+  return totals.flatMap(({ label, value, proceedings }) =>
     typeof value === "number" && Number.isFinite(value)
-      ? [{ label, amount: currency.format(value) }]
+      ? [
+          {
+            label,
+            amount: currency.format(value),
+            status:
+              proceedings?.some(({ result }) => result === "ineligible") ===
+              true
+                ? ("ineligible" as const)
+                : ("default" as const),
+          },
+        ]
       : [],
   );
 }
