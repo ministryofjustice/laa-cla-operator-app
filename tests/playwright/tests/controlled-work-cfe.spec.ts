@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures/index.js";
 import {
+  login,
   singleAnswer,
   startFromDetails,
 } from "../utils/controlledWorkJourney.js";
@@ -12,6 +13,39 @@ async function noToVisibleQuestions(page: Page): Promise<void> {
 }
 
 test.describe("Controlled-work CFE submission (mocked responses, not live CFE evidence)", () => {
+  test("highlights only ineligible totals without displaying proceeding outcomes", async ({
+    page,
+    checkAccessibility,
+  }) => {
+    await login(page, "/case/CFE-MOCK-INELIGIBLE/client-details");
+    await page
+      .getByRole("link", { name: "Financial eligibility", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Enter financial eligibility" })
+      .click();
+    await singleAnswer(page, "No");
+    await singleAnswer(page, "Yes");
+    await page.getByRole("button", { name: "Prepare submission" }).click();
+    await expect(page).toHaveURL(new RegExp("/submission-ready$", "u"));
+
+    const boxes = page.locator(".cfe-summary-box");
+    const gross = boxes.filter({ hasText: "Gross monthly income" });
+    await expect(gross).toHaveClass(/cfe-summary-box--ineligible/u);
+    await expect(gross).toHaveCSS("background-color", "rgb(202, 53, 53)");
+    await expect(gross.getByText("Ineligible", { exact: true })).toBeVisible();
+    await expect(
+      boxes.filter({ hasText: "Disposable monthly income" }),
+    ).not.toHaveClass(/cfe-summary-box--ineligible/u);
+    await expect(boxes.filter({ hasText: "Capital" })).not.toHaveClass(
+      /cfe-summary-box--ineligible/u,
+    );
+    await expect(
+      page.getByRole("heading", { name: "Proceeding outcomes" }),
+    ).toHaveCount(0);
+    await checkAccessibility();
+  });
+
   test("discard from review clears controlled-work answers and exits to case details", async ({
     page,
   }) => {

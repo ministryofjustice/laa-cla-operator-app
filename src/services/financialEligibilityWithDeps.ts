@@ -389,10 +389,6 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       context.setData("cfeBreakdown", getBreakdown(prepared.response));
       context.setData("cfeRemarks", getRemarks(prepared.response));
       context.setData(
-        "cfeProceedings",
-        prepared.response.result_summary.overall_result.proceeding_types,
-      );
-      context.setData(
         "cfeInspectionEnabled",
         process.env.NODE_ENV !== "production",
       );
