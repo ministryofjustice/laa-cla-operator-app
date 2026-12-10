@@ -169,7 +169,7 @@ const houseValueField = GovUKTextInput({
   ],
 })
 
-const inlineMortgageQuestion = GovUKRadioInput({
+const createInlineMortgageQuestion = () => GovUKRadioInput({
   code: INLINE_MORTGAGE_CODE,
   defaultValue: Item().path('inline_owned_with_mortgage'),
   fieldset: {
@@ -180,7 +180,7 @@ const inlineMortgageQuestion = GovUKRadioInput({
   },
   hint: { text: MORTGAGE_HINT },
   items: [
-    { value: 'yes', text: 'Yes' },
+    { value: 'yes', text: 'Yes', block: [conditionalMortgageField] },
     { value: 'no', text: 'No' },
   ],
   visibleWhen: Loop.Index0().match(Condition.Number.GreaterThan(0)),
@@ -242,7 +242,6 @@ const conditionalMortgageField = GovUKTextInput({
   attributes: { inputmode: 'decimal' },
   prefix: { text: '£' },
   classes: GovUKUtilityClasses.Input.Width10,
-  visibleWhen: INLINE_MORTGAGE_APPLIES,
   dependentWhen: INLINE_MORTGAGE_APPLIES,
   validWhen: mortgageValidations,
 })
@@ -304,6 +303,8 @@ const houseInDisputeField = GovUKCheckboxInput({
   ],
 })
 
+const inlineMortgageQuestion = createInlineMortgageQuestion()
+
 const propertyRows = CollectionBlock({
   collection: Data(COLLECTION_CODE).each(
     Iterator.Map([
@@ -330,7 +331,6 @@ const propertyRows = CollectionBlock({
       houseValueField,
       inlineMortgageQuestion,
       predeterminedMortgageField,
-      conditionalMortgageField,
       percentageOwnedField,
       houseInDisputeField,
       subjectMatterOfDisputeDetails,
