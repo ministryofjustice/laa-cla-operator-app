@@ -20,7 +20,7 @@ export async function startFromDetails(
     await details.dateOfBirthMonthInput.fill("12");
   }
   await details.submit();
-  await page.waitForURL(`/case/${caseId}/case-homepage`);
+  await page.waitForURL(`/case/${caseId}/client-details`);
   await page
     .getByRole("link", { name: "Financial eligibility", exact: true })
     .click();
