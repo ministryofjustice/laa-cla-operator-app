@@ -1,6 +1,6 @@
 import { test, expect } from "../fixtures/index.js";
 
-const TEST_AUTH_NEXT_PATH = "/case/ED-0001-0002/case-homepage";
+const TEST_AUTH_NEXT_PATH = "/case/ED-0001-0002/client-details";
 
 test.describe("case home page", () => {
   test.beforeEach(async ({ page }) => {
@@ -31,8 +31,60 @@ test.describe("case home page", () => {
       "Scope",
       "Financial eligibility",
       "Diversity",
-      "Refer",
+      "Referral",
       "Case history",
     ]);
+  });
+
+  test("navigates between case sections and marks the active tab", async ({
+    page,
+    pages,
+  }) => {
+    const { caseHomePageDetails } = pages;
+    const sections = [
+      { name: "Client's details", path: "client-details" },
+      { name: "Scope", path: "scope" },
+      { name: "Financial eligibility", path: "financial-eligibility" },
+      { name: "Diversity", path: "diversity" },
+      { name: "Referral", path: "refer" },
+      { name: "Case history", path: "case-history" },
+    ];
+
+    for (const section of sections) {
+      const tab = caseHomePageDetails.caseSectionNavigation.getByRole("link", {
+        name: section.name,
+        exact: true,
+      });
+
+      await tab.click();
+      await expect(page).toHaveURL(
+        new RegExp(`/case/ED-0001-0002/${section.path}$`),
+      );
+      await expect(caseHomePageDetails.activeCaseSection).toHaveText(
+        section.name,
+      );
+    }
+  });
+
+  test("shows client personal details section", async ({ pages }) => {
+    const page = pages.caseHomePageDetails;
+    await page.goto();
+    const summaryList = await page.getSummaryListTable("Client details");
+    expect(summaryList).toEqual({
+      title: "Client details",
+      Name: "Jane Doe",
+      "Date of birth": "10 October 1988",
+      "Email address": "jane.doe@example.com",
+      "Phone number": "01234 567890",
+      "Safe to call?": "XXXXX TBD",
+      "Withheld numbers accepted?": "XXXXX TBD",
+      Address: "102 Petty France, SW1H 9AJ",
+    });
+  });
+
+  test("shows third party section", async ({ pages }) => {
+    const { caseHomePageDetails } = pages;
+    await caseHomePageDetails.goto();
+    await expect(caseHomePageDetails.thirdPartySection).toBeVisible();
   });
 });

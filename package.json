@@ -16,12 +16,12 @@
     "proxy-addr": "2.0.8",
     "qs": "6.16.1",
     "tar": "7.5.22",
-    "ws": "8.21.3",
+    "ws": "8.23.1",
     "zod": "4.6.6"
   },
   "overrides": {
     "@ministryofjustice/hmpps-forge": {
-      "ws": "8.21.3"
+      "ws": "8.23.1"
     },
     "router": {
       "path-to-regexp": "8.4.2"
@@ -51,7 +51,7 @@
     "@azure/msal-node": "7.1.0",
     "@ministryofjustice/frontend": "^11.1.0",
     "@ministryofjustice/hmpps-forge": "^0.4.5",
-    "axios": "1.20.0",
+    "axios": "1.21.0",
     "body-parser": "2.4.0",
     "chalk": "^6.0.1",
     "compression": "^1.8.2",

@@ -48,6 +48,8 @@ export default defineConfig({
     env: {
       NODE_ENV: "test",
       PORT: "3001",
+      // Parallel browser tests share one IP and rate-limit window.
+      RATE_LIMIT_MAX: "10000",
       SESSION_SECRET: "test-secret-key-for-playwright-tests",
       SESSION_NAME: "test-session",
       TEST_ACCESS_TOKEN: "test-access-token",

@@ -30,7 +30,7 @@ export class CaseHomePageDetails {
     );
 
     this.manageCaseButton = this.bannerActions.getByRole("button", {
-      name: "Manage case",
+      name: "Edit case status",
     });
     this.arrangeCallbackButton = this.bannerActions.getByRole("button", {
       name: "Arrange callback",
@@ -41,7 +41,7 @@ export class CaseHomePageDetails {
   }
 
   get url(): string {
-    return `${TEST_CONFIG.BASE_URL}/case/ED-0001-0002/case-homepage`;
+    return `${TEST_CONFIG.BASE_URL}/case/ED-0001-0003/client-details`;
   }
 
   get pageTitle(): string {
@@ -65,8 +65,33 @@ export class CaseHomePageDetails {
   }
 
   get caseSectionTabs(): Locator {
-    return this.page
-      .getByRole("navigation", { name: "Case sections" })
-      .getByRole("link");
+    return this.caseSectionNavigation.getByRole("link");
+  }
+
+  get caseSectionNavigation(): Locator {
+    return this.page.getByRole("navigation", { name: "Case sections" });
+  }
+
+  get activeCaseSection(): Locator {
+    return this.caseSectionNavigation.locator('a[aria-current="page"]');
+  }
+
+  async getSummaryListTable(title: string): Promise<Record<string, string>> {
+    const summary: Record<string, string> = {
+      title: title,
+    };
+    const table = this.page
+      .locator(`.govuk-summary-card__title:has-text("${title}")`)
+      .locator("../..");
+    for (const row of await table.locator(".govuk-summary-list__row").all()) {
+      const key = await row.locator(".govuk-summary-list__key").innerText();
+      const value = await row.locator(".govuk-summary-list__value").innerText();
+      summary[key] = value;
+    }
+    return summary;
+  }
+
+  get thirdPartySection(): Locator {
+    return this.page.getByRole("heading", { name: "Third Party Details" });
   }
 }

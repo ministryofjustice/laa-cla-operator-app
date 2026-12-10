@@ -6,6 +6,7 @@ import type {
   SearchCasesResponse,
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
+  ThirdPartyDetails,
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -50,26 +51,20 @@ export async function loadCase(
 }
 
 /**
- * Updates the personal details (address) for a case.
- *
- * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
- * @param {string} caseId The id of the case to update.
- * @param {{ address: Record<string, unknown> }} body The personal details payload.
- * @param {Record<string, unknown>} body.address The address fields to save.
- * @returns {Promise<void>} Resolves when the personal details have been updated.
+ * Get third party details for a case.
+ * @param {AxiosInstanceWrapper} axiosMiddleware - Axios wrapper
+ * @param {string} caseId - Case ID
+ * @returns {Promise<ThirdPartyDetails>} Third party info
  */
-export async function updatePersonalDetails(
+export async function getThirdpartyDetails(
   axiosMiddleware: AxiosInstanceWrapper,
   caseId: string,
-  body: Record<string, unknown>,
-): Promise<void> {
-  await handleApiCall(async () => {
-    const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    await configuredAxios.patch(
-      `/call_centre/api/v1/case/${caseId}/personal_details/`,
-      body,
-    );
-  }, "Error updating personal details");
+): Promise<ThirdPartyDetails> {
+  const configuredAxios = configureAxiosInstance(axiosMiddleware);
+  const response = await configuredAxios.get<ThirdPartyDetails>(
+    `/call_centre/api/v1/case/${caseId}/thirdparty_details/`,
+  );
+  return response.data;
 }
 
 /**

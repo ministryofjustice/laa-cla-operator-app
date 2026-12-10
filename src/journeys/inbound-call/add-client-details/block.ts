@@ -6,6 +6,7 @@ import {
   or,
   Generator,
   Transformer,
+  Data,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
 import {
@@ -27,6 +28,7 @@ export const clientDetailsBlock = CollectionBlock({
     GovUKTextInput({
       code: "fullName",
       label: { text: "Name", classes: GovUKUtilityClasses.Label.Small },
+      defaultValue: Data("case.full_name"),
       validWhen: [
         validation({
           condition: Self().match(Condition.IsRequired()),
@@ -37,6 +39,7 @@ export const clientDetailsBlock = CollectionBlock({
 
     GovUKDateInputFull({
       code: "dateOfBirth",
+      defaultValue: Data("case.date_of_birth"),
       fieldset: {
         legend: {
           text: "Date of birth",
@@ -83,6 +86,7 @@ export const clientDetailsBlock = CollectionBlock({
         text: "Phone number",
         classes: GovUKUtilityClasses.Label.Small,
       },
+      defaultValue: Data("personalDetails.mobile_phone"),
       validWhen: [
         validation({
           condition: and(
@@ -103,8 +107,8 @@ export const clientDetailsBlock = CollectionBlock({
         },
       },
       items: [
-        { value: "yes", text: "Yes" },
-        { value: "no", text: "No" },
+        { value: "SAFE", text: "Yes" },
+        { value: "DONT_CALL", text: "No" },
       ],
     }),
 
@@ -161,6 +165,7 @@ export const clientDetailsBlock = CollectionBlock({
 
     GovUKTextInput({
       code: "email",
+      defaultValue: Data("personalDetails.email"),
       label: {
         text: "Email (optional)",
         classes: GovUKUtilityClasses.Label.Small,
