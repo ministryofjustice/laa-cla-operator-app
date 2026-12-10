@@ -78,6 +78,33 @@ $ucd-gutter: 50px;
   margin: govuk-spacing(6) 0;
 }
 
+.cfe-result-content {
+  .govuk-panel {
+    margin-bottom: govuk-spacing(8);
+    background-color: govuk-colour("blue");
+    text-align: left;
+
+    * {
+      color: govuk-colour("white") !important;
+    }
+  }
+}
+
+.cfe-summary-box-holder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: govuk-spacing(2);
+  margin-bottom: govuk-spacing(6);
+}
+
+.cfe-summary-box {
+  box-sizing: border-box;
+  flex: 1 1 11rem;
+  min-width: 0;
+  padding: govuk-spacing(2);
+  background-color: govuk-colour("light-grey");
+}
+
 /* Outer layer: always full viewport width */
 .pageHeaderBanner {
   width: 100vw;
