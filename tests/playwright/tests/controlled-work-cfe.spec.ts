@@ -23,7 +23,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
     await expect(page).toHaveURL(`${journeyPath}/check-answers`);
     await page.getByRole("link", { name: "Discard changes" }).click();
     await page.getByRole("button", { name: "Discard changes" }).click();
-    await expect(page).toHaveURL(`/case/${caseId}/case-homepage`);
+    await expect(page).toHaveURL(`/case/${caseId}/client-details`);
     await page.goto(`${journeyPath}/check-answers`);
     await expect(page).toHaveURL(`${journeyPath}/immigration-or-asylum`);
     await expect(
@@ -169,7 +169,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
         await page
           .getByRole("link", { name: "Return to case details" })
           .click();
-        await expect(page).toHaveURL(`/case/${caseId}/case-homepage`);
+        await expect(page).toHaveURL(`/case/${caseId}/client-details`);
         await page
           .getByRole("link", { name: "Financial eligibility", exact: true })
           .click();

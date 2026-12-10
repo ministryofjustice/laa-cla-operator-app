@@ -56,7 +56,7 @@ export const submissionReadyStep: StepDefinition = step({
     HtmlBlock({
       tag: 'a',
       classes: 'govuk-link',
-      attributes: { href: [Format('/case/%1/case-homepage', Params('caseId'))] },
+      attributes: { href: [Format('/case/%1/client-details', Params('caseId'))] },
       content: 'Return to case details',
     }),
   ],
