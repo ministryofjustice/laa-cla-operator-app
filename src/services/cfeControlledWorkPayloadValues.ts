@@ -3,7 +3,8 @@ import {
   type CfeIncomeFrequency,
 } from "#src/services/cfeControlledWorkPayloadTypes.js";
 
-const MONEY_PATTERN = /^(?<sign>-?)(?<whole>\d+|\d{1,3}(?:,\d{3})+)?(?:\.(?<fraction>\d*))?$/u;
+const MONEY_PATTERN =
+  /^(?<sign>-?)(?<whole>\d+|\d{1,3}(?:,\d{3})+)?(?:\.(?<fraction>\d*))?$/u;
 const PENCE_PER_POUND = 100;
 const PENCE_DIGITS = 2;
 const ROUNDING_DIGIT_INDEX = 2;
@@ -18,7 +19,9 @@ export const YES_ANSWER = "yes";
 export const NO_ANSWER = "no";
 
 /** CCQ `CfeParamBuilders::Employment::FREQUENCY_TRANSLATIONS` for controlled-work options. */
-export const EMPLOYMENT_FREQUENCIES: Readonly<Record<string, CfeIncomeFrequency>> = {
+export const EMPLOYMENT_FREQUENCIES: Readonly<
+  Record<string, CfeIncomeFrequency>
+> = {
   every_week: "weekly",
   every_two_weeks: "two_weekly",
   every_four_weeks: "four_weekly",
@@ -27,7 +30,9 @@ export const EMPLOYMENT_FREQUENCIES: Readonly<Record<string, CfeIncomeFrequency>
 };
 
 /** CCQ `CfeParamBuilders::RegularTransactions::CFE_FREQUENCIES`. */
-export const REGULAR_TRANSACTION_FREQUENCIES: Readonly<Record<string, CfeIncomeFrequency>> = {
+export const REGULAR_TRANSACTION_FREQUENCIES: Readonly<
+  Record<string, CfeIncomeFrequency>
+> = {
   every_week: "weekly",
   every_two_weeks: "two_weekly",
   every_four_weeks: "four_weekly",
@@ -88,8 +93,13 @@ function moneyParts(value: unknown): MoneyParts | undefined {
  */
 function toPence({ whole, fraction }: MoneyParts): number {
   const pounds = whole === "" ? NO_PENCE : Number(whole.replace(/,/gu, ""));
-  const pence = Number(fraction.slice(ZERO, PENCE_DIGITS).padEnd(PENCE_DIGITS, "0"));
-  const roundingDigit = fraction.length > ROUNDING_DIGIT_INDEX ? Number(fraction.charAt(ROUNDING_DIGIT_INDEX)) : NO_PENCE;
+  const pence = Number(
+    fraction.slice(ZERO, PENCE_DIGITS).padEnd(PENCE_DIGITS, "0"),
+  );
+  const roundingDigit =
+    fraction.length > ROUNDING_DIGIT_INDEX
+      ? Number(fraction.charAt(ROUNDING_DIGIT_INDEX))
+      : NO_PENCE;
   const roundUp = roundingDigit >= ROUND_UP_FROM ? ROUND_UP_PENNY : NO_PENCE;
   return pounds * PENCE_PER_POUND + pence + roundUp;
 }
@@ -106,7 +116,11 @@ export function parseMoney(value: unknown, field: string): number {
   if (parts === undefined) return invalidAnswer(field);
   const totalPence = toPence(parts);
   // The journey's patterns accept a minus sign, so "-0" is a valid zero; any other negative is not.
-  if (!Number.isSafeInteger(totalPence) || (parts.negative && totalPence !== NO_PENCE)) return invalidAnswer(field);
+  if (
+    !Number.isSafeInteger(totalPence) ||
+    (parts.negative && totalPence !== NO_PENCE)
+  )
+    return invalidAnswer(field);
   return totalPence / PENCE_PER_POUND;
 }
 
@@ -118,7 +132,8 @@ export function parseMoney(value: unknown, field: string): number {
  */
 export function addMoney(first: number, second: number): number {
   return (
-    (Math.round(first * PENCE_PER_POUND) + Math.round(second * PENCE_PER_POUND)) /
+    (Math.round(first * PENCE_PER_POUND) +
+      Math.round(second * PENCE_PER_POUND)) /
     PENCE_PER_POUND
   );
 }

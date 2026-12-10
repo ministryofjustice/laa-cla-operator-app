@@ -15,7 +15,10 @@ import {
   type ControlledWorkActiveCollections,
 } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkEffects.js";
 import { readControlledWorkAnswers } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkSession.js";
-import { parseIsoDate, ukCalendarDate } from "#packages/cfe-eligibility-journey/src/clientAge.js";
+import {
+  parseIsoDate,
+  ukCalendarDate,
+} from "#packages/cfe-eligibility-journey/src/clientAge.js";
 import type { FinancialEligibilitySession } from "#packages/cfe-eligibility-journey/src/context.type.js";
 import { dateYearsBefore } from "#src/services/cfeControlledWorkDependants.js";
 import {
@@ -71,7 +74,11 @@ const CLIENT_INVOLVEMENT_APPLICANT = "A";
 const NO_ROWS = 0;
 
 /** CCQ `ProceedingsPayloadService::PROCEEDING_TYPES` for controlled work. */
-const PROCEEDING_CODES = { immigration: "IM030", asylum: "IA031", other: "SE003" } as const;
+const PROCEEDING_CODES = {
+  immigration: "IM030",
+  asylum: "IA031",
+  other: "SE003",
+} as const;
 
 /** Each repeating collection and the step whose page collects it. */
 const COLLECTION_STEPS = [
@@ -81,7 +88,10 @@ const COLLECTION_STEPS = [
   [STEPS.benefitDetails, KEYS.benefitCollection],
   [STEPS.partnerBenefitDetails, KEYS.partnerBenefitCollection],
   [STEPS.additionalPropertyDetails, KEYS.additionalPropertyCollection],
-  [STEPS.partnerAdditionalPropertyDetails, KEYS.partnerAdditionalPropertyCollection],
+  [
+    STEPS.partnerAdditionalPropertyDetails,
+    KEYS.partnerAdditionalPropertyCollection,
+  ],
   [STEPS.assets, KEYS.assetBankAccountCollection],
   [STEPS.partnerAssets, KEYS.partnerAssetBankAccountCollection],
 ] as const;
@@ -113,7 +123,10 @@ interface ResolvedAssessment {
  * @param {ControlledWorkStepCode} step The step code
  * @returns {boolean} Whether the step applies
  */
-function has(assessment: ResolvedAssessment, step: ControlledWorkStepCode): boolean {
+function has(
+  assessment: ResolvedAssessment,
+  step: ControlledWorkStepCode,
+): boolean {
   return assessment.steps.has(step);
 }
 
@@ -123,14 +136,20 @@ function has(assessment: ResolvedAssessment, step: ControlledWorkStepCode): bool
  * @param {CollectionCode} collection The collection code
  * @returns {readonly unknown[]} The rows, or none when the step does not apply
  */
-function rowsFor(assessment: ResolvedAssessment, collection: CollectionCode): readonly unknown[] {
+function rowsFor(
+  assessment: ResolvedAssessment,
+  collection: CollectionCode,
+): readonly unknown[] {
   const [step] = COLLECTION_STEPS.find(([, code]) => code === collection) ?? [];
   if (step === undefined || !has(assessment, step)) return [];
   const {
     collections: { [collection]: rows },
   } = assessment;
   if (!Array.isArray(rows) || rows.length === NO_ROWS) {
-    throw new ControlledWorkCfePayloadError("incomplete_answers", `Cannot build the CFE request: ${collection} has no rows`);
+    throw new ControlledWorkCfePayloadError(
+      "incomplete_answers",
+      `Cannot build the CFE request: ${collection} has no rows`,
+    );
   }
   return rows;
 }
@@ -142,7 +161,10 @@ function rowsFor(assessment: ResolvedAssessment, collection: CollectionCode): re
  */
 function referenceDateFor(now: Date): Date {
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
-    throw new ControlledWorkCfePayloadError("invalid_reference_date", "Cannot build the CFE request without a valid submission date");
+    throw new ControlledWorkCfePayloadError(
+      "invalid_reference_date",
+      "Cannot build the CFE request without a valid submission date",
+    );
   }
   const { year, month, day } = ukCalendarDate(now);
   return new Date(Date.UTC(year, month - MONTH_INDEX_OFFSET, day));
@@ -153,11 +175,19 @@ function referenceDateFor(now: Date): Date {
  * @param {ControlledWorkCfePayloadInput} input The saved answers, collections and case facts
  * @returns {ResolvedAssessment} Only the answers and steps on the active route
  */
-function resolveAssessment(input: ControlledWorkCfePayloadInput): ResolvedAssessment {
+function resolveAssessment(
+  input: ControlledWorkCfePayloadInput,
+): ResolvedAssessment {
   const referenceDate = referenceDateFor(input.now);
-  const ageContext = deriveControlledWorkContext(input.clientDateOfBirth, input.now);
+  const ageContext = deriveControlledWorkContext(
+    input.clientDateOfBirth,
+    input.now,
+  );
   if (ageContext.isUnder18 === undefined) {
-    throw new ControlledWorkCfePayloadError("invalid_date_of_birth", "Cannot build the CFE request without a valid client date of birth");
+    throw new ControlledWorkCfePayloadError(
+      "invalid_date_of_birth",
+      "Cannot build the CFE request without a valid client date of birth",
+    );
   }
   const answers = { ...input.answers };
   const context: ControlledWorkContext = {
@@ -169,7 +199,10 @@ function resolveAssessment(input: ControlledWorkCfePayloadInput): ResolvedAssess
     ),
   };
   if (!isControlledWorkComplete(answers, context)) {
-    throw new ControlledWorkCfePayloadError("incomplete_answers", "Cannot build the CFE request: the eligibility answers are incomplete");
+    throw new ControlledWorkCfePayloadError(
+      "incomplete_answers",
+      "Cannot build the CFE request: the eligibility answers are incomplete",
+    );
   }
 
   const resolved = resolveControlledWorkJourney(answers, context);
@@ -187,13 +220,18 @@ function resolveAssessment(input: ControlledWorkCfePayloadInput): ResolvedAssess
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {ControlledWorkCfeAssessmentRequest["assessment"]} The assessment section
  */
-function buildAssessmentSection(assessment: ResolvedAssessment): ControlledWorkCfeAssessmentRequest["assessment"] {
+function buildAssessmentSection(
+  assessment: ResolvedAssessment,
+): ControlledWorkCfeAssessmentRequest["assessment"] {
   const { answers } = assessment;
   return {
-    submission_date: assessment.referenceDate.toISOString().slice(ISO_DATE_START, ISO_DATE_LENGTH),
+    submission_date: assessment.referenceDate
+      .toISOString()
+      .slice(ISO_DATE_START, ISO_DATE_LENGTH),
     level_of_help: "controlled",
     controlled_legal_representation:
-      has(assessment, STEPS.under18Clr) && answers["controlled-legal-representation"] === YES_ANSWER,
+      has(assessment, STEPS.under18Clr) &&
+      answers["controlled-legal-representation"] === YES_ANSWER,
     section_gross_income: "complete",
     section_disposable_income: "complete",
     section_capital: "complete",
@@ -213,7 +251,9 @@ function buildAssessmentSection(assessment: ResolvedAssessment): ControlledWorkC
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {ControlledWorkCfeAssessmentRequest["proceeding_types"]} The proceeding type for the assessment
  */
-function buildProceedingTypes(assessment: ResolvedAssessment): ControlledWorkCfeAssessmentRequest["proceeding_types"] {
+function buildProceedingTypes(
+  assessment: ResolvedAssessment,
+): ControlledWorkCfeAssessmentRequest["proceeding_types"] {
   const { answers } = assessment;
   const isUnder18ExemptRoute =
     has(assessment, STEPS.under18Clr) &&
@@ -221,8 +261,15 @@ function buildProceedingTypes(assessment: ResolvedAssessment): ControlledWorkCfe
     !has(assessment, STEPS.asylumSupport);
   if (isUnder18ExemptRoute) {
     const ccmsCode =
-      answers["immigration-or-asylum"] === YES_ANSWER ? PROCEEDING_CODES.immigration : PROCEEDING_CODES.other;
-    return [{ ccms_code: ccmsCode, client_involvement_type: CLIENT_INVOLVEMENT_APPLICANT }];
+      answers["immigration-or-asylum"] === YES_ANSWER
+        ? PROCEEDING_CODES.immigration
+        : PROCEEDING_CODES.other;
+    return [
+      {
+        ccms_code: ccmsCode,
+        client_involvement_type: CLIENT_INVOLVEMENT_APPLICANT,
+      },
+    ];
   }
 
   let ccmsCode: string = PROCEEDING_CODES.other;
@@ -234,10 +281,18 @@ function buildProceedingTypes(assessment: ResolvedAssessment): ControlledWorkCfe
         "Cannot build the CFE request: the immigration or asylum matter type was not asked on this route",
       );
     } else {
-      ccmsCode = matterType === "immigration_clr" ? PROCEEDING_CODES.immigration : PROCEEDING_CODES.asylum;
+      ccmsCode =
+        matterType === "immigration_clr"
+          ? PROCEEDING_CODES.immigration
+          : PROCEEDING_CODES.asylum;
     }
   }
-  return [{ ccms_code: ccmsCode, client_involvement_type: CLIENT_INVOLVEMENT_APPLICANT }];
+  return [
+    {
+      ccms_code: ccmsCode,
+      client_involvement_type: CLIENT_INVOLVEMENT_APPLICANT,
+    },
+  ];
 }
 
 /**
@@ -246,10 +301,15 @@ function buildProceedingTypes(assessment: ResolvedAssessment): ControlledWorkCfe
  * @param {string} category `child` or `adult`
  * @returns {number} The number of dependants in the category
  */
-function dependantCount(answers: AnswerLookup, category: "child" | "adult"): number {
+function dependantCount(
+  answers: AnswerLookup,
+  category: "child" | "adult",
+): number {
   if (answers[`${category}-dependants`] !== YES_ANSWER) return NO_DEPENDANTS;
   const count = Number(answers[`${category}-dependants-count`]);
-  return Number.isInteger(count) && count > NO_DEPENDANTS ? count : invalidAnswer(`${category}-dependants-count`);
+  return Number.isInteger(count) && count > NO_DEPENDANTS
+    ? count
+    : invalidAnswer(`${category}-dependants-count`);
 }
 
 /**
@@ -257,16 +317,26 @@ function dependantCount(answers: AnswerLookup, category: "child" | "adult"): num
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {CfeControlledWorkDependant[]} The dependants
  */
-function buildDependants(assessment: ResolvedAssessment): CfeControlledWorkDependant[] {
+function buildDependants(
+  assessment: ResolvedAssessment,
+): CfeControlledWorkDependant[] {
   const people = [
-    ...Array<"adult">(dependantCount(assessment.answers, "adult")).fill("adult"),
-    ...Array<"child">(dependantCount(assessment.answers, "child")).fill("child"),
+    ...Array<"adult">(dependantCount(assessment.answers, "adult")).fill(
+      "adult",
+    ),
+    ...Array<"child">(dependantCount(assessment.answers, "child")).fill(
+      "child",
+    ),
   ];
   const incomes = rowsFor(assessment, KEYS.dependantIncomeCollection);
-  if (incomes.length > people.length) invalidAnswer(KEYS.dependantIncomeCollection);
+  if (incomes.length > people.length)
+    invalidAnswer(KEYS.dependantIncomeCollection);
 
   return people.map((person, index) => {
-    const incomeRow = index < incomes.length ? asRow(incomes[index], `${KEYS.dependantIncomeCollection}[${index}]`) : undefined;
+    const incomeRow =
+      index < incomes.length
+        ? asRow(incomes[index], `${KEYS.dependantIncomeCollection}[${index}]`)
+        : undefined;
     let age = CHILD_DEPENDANT_AGE;
     if (person === "adult") age = ADULT_DEPENDANT_AGE;
     else if (incomeRow !== undefined) age = CHILD_DEPENDANT_WITH_INCOME_AGE;
@@ -275,7 +345,8 @@ function buildDependants(assessment: ResolvedAssessment): CfeControlledWorkDepen
      * @param {string} name The field name
      * @returns {string} The qualified field name
      */
-    const field = (name: string): string => `${KEYS.dependantIncomeCollection}[${index}].${name}`;
+    const field = (name: string): string =>
+      `${KEYS.dependantIncomeCollection}[${index}].${name}`;
     return {
       date_of_birth: dateYearsBefore(assessment.referenceDate, age),
       in_full_time_education: person === "child",
@@ -285,7 +356,11 @@ function buildDependants(assessment: ResolvedAssessment): CfeControlledWorkDepen
         ? {}
         : {
             income: {
-              frequency: translateFrequency(EMPLOYMENT_FREQUENCIES, incomeRow.frequency, field("frequency")),
+              frequency: translateFrequency(
+                EMPLOYMENT_FREQUENCIES,
+                incomeRow.frequency,
+                field("frequency"),
+              ),
               amount: parseMoney(incomeRow.amount, field("amount")),
             },
           }),
@@ -298,9 +373,12 @@ function buildDependants(assessment: ResolvedAssessment): CfeControlledWorkDepen
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {HousingCostsPage | undefined} The applicable page
  */
-function housingCostsPage(assessment: ResolvedAssessment): HousingCostsPage | undefined {
+function housingCostsPage(
+  assessment: ResolvedAssessment,
+): HousingCostsPage | undefined {
   if (has(assessment, STEPS.mortgageOrLoanPayment)) return "mortgage_or_loan";
-  if (has(assessment, STEPS.sharedOwnershipHousingCosts)) return "shared_ownership";
+  if (has(assessment, STEPS.sharedOwnershipHousingCosts))
+    return "shared_ownership";
   if (has(assessment, STEPS.housingCosts)) return "housing_costs";
   return undefined;
 }
@@ -310,20 +388,35 @@ function housingCostsPage(assessment: ResolvedAssessment): HousingCostsPage | un
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {CfeRegularTransaction[] | undefined} The transactions, or undefined when no source page applies
  */
-function buildClientRegularTransactions(assessment: ResolvedAssessment): CfeRegularTransaction[] | undefined {
+function buildClientRegularTransactions(
+  assessment: ResolvedAssessment,
+): CfeRegularTransaction[] | undefined {
   const housingPage = housingCostsPage(assessment);
   const hasOtherIncome = has(assessment, STEPS.otherIncome);
   const hasOutgoings = has(assessment, STEPS.outgoings);
   const hasBenefits = has(assessment, STEPS.benefitDetails);
-  if (!hasOtherIncome && !hasOutgoings && !hasBenefits && housingPage === undefined) return undefined;
+  if (
+    !hasOtherIncome &&
+    !hasOutgoings &&
+    !hasBenefits &&
+    housingPage === undefined
+  )
+    return undefined;
 
   const { answers } = assessment;
   return [
     ...(hasOtherIncome ? buildRegularIncome(answers, "") : []),
     ...(hasOutgoings ? buildOutgoings(answers, "") : []),
-    ...(housingPage === undefined ? [] : buildHousingPayment(answers, housingPage)),
-    ...buildBenefits(rowsFor(assessment, KEYS.benefitCollection), KEYS.benefitCollection),
-    ...(housingPage === undefined ? [] : buildHousingBenefit(answers, housingPage)),
+    ...(housingPage === undefined
+      ? []
+      : buildHousingPayment(answers, housingPage)),
+    ...buildBenefits(
+      rowsFor(assessment, KEYS.benefitCollection),
+      KEYS.benefitCollection,
+    ),
+    ...(housingPage === undefined
+      ? []
+      : buildHousingBenefit(answers, housingPage)),
   ];
 }
 
@@ -332,17 +425,28 @@ function buildClientRegularTransactions(assessment: ResolvedAssessment): CfeRegu
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {CfeControlledWorkProperties | undefined} The properties, or undefined when none are owned
  */
-function buildProperties(assessment: ResolvedAssessment): CfeControlledWorkProperties | undefined {
+function buildProperties(
+  assessment: ResolvedAssessment,
+): CfeControlledWorkProperties | undefined {
   const { answers, smodApplies } = assessment;
-  const mainHome = has(assessment, STEPS.propertyEntry) ? buildMainHome(answers, smodApplies) : undefined;
-  const additionalProperties = has(assessment, STEPS.additionalPropertyDetails)
-    ? buildAdditionalProperties(rowsFor(assessment, KEYS.additionalPropertyCollection), answers["additional-property-owned"], smodApplies)
+  const mainHome = has(assessment, STEPS.propertyEntry)
+    ? buildMainHome(answers, smodApplies)
     : undefined;
-  if (mainHome === undefined && additionalProperties === undefined) return undefined;
+  const additionalProperties = has(assessment, STEPS.additionalPropertyDetails)
+    ? buildAdditionalProperties(
+        rowsFor(assessment, KEYS.additionalPropertyCollection),
+        answers["additional-property-owned"],
+        smodApplies,
+      )
+    : undefined;
+  if (mainHome === undefined && additionalProperties === undefined)
+    return undefined;
 
   return {
     main_home: mainHome ?? { ...EMPTY_MAIN_HOME },
-    ...(additionalProperties === undefined ? {} : { additional_properties: additionalProperties }),
+    ...(additionalProperties === undefined
+      ? {}
+      : { additional_properties: additionalProperties }),
   };
 }
 
@@ -351,18 +455,26 @@ function buildProperties(assessment: ResolvedAssessment): CfeControlledWorkPrope
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {CfeControlledWorkPartner} The partner section
  */
-function buildPartner(assessment: ResolvedAssessment): CfeControlledWorkPartner {
+function buildPartner(
+  assessment: ResolvedAssessment,
+): CfeControlledWorkPartner {
   const { answers } = assessment;
   const prefix = "partner_";
   const hasOtherIncome = has(assessment, STEPS.partnerOtherIncome);
   const hasOutgoings = has(assessment, STEPS.partnerOutgoings);
-  const employment = buildEmploymentSections(rowsFor(assessment, KEYS.partnerIncomeCollection), PARTNER_EMPLOYMENT_FIELDS);
+  const employment = buildEmploymentSections(
+    rowsFor(assessment, KEYS.partnerIncomeCollection),
+    PARTNER_EMPLOYMENT_FIELDS,
+  );
   const regularTransactions =
     hasOtherIncome || hasOutgoings
       ? [
           ...(hasOtherIncome ? buildRegularIncome(answers, prefix) : []),
           ...(hasOutgoings ? buildOutgoings(answers, prefix) : []),
-          ...buildBenefits(rowsFor(assessment, KEYS.partnerBenefitCollection), KEYS.partnerBenefitCollection),
+          ...buildBenefits(
+            rowsFor(assessment, KEYS.partnerBenefitCollection),
+            KEYS.partnerBenefitCollection,
+          ),
         ]
       : [];
 
@@ -370,10 +482,14 @@ function buildPartner(assessment: ResolvedAssessment): CfeControlledWorkPartner 
     partner: {
       date_of_birth: dateYearsBefore(
         assessment.referenceDate,
-        answers["partner-over-60"] === YES_ANSWER ? PARTNER_OVER_60_AGE : PARTNER_AGE,
+        answers["partner-over-60"] === YES_ANSWER
+          ? PARTNER_OVER_60_AGE
+          : PARTNER_AGE,
       ),
     },
-    irregular_incomes: hasOtherIncome ? buildIrregularIncomePayments(answers, prefix) : [],
+    irregular_incomes: hasOtherIncome
+      ? buildIrregularIncomePayments(answers, prefix)
+      : [],
     employment_details: employment.employment,
     self_employment_details: employment.selfEmployment,
     regular_transactions: regularTransactions,
@@ -386,7 +502,11 @@ function buildPartner(assessment: ResolvedAssessment): CfeControlledWorkPartner 
     ...(has(assessment, STEPS.partnerAssets)
       ? {
           capitals: {
-            bank_accounts: buildBankAccounts(rowsFor(assessment, KEYS.partnerAssetBankAccountCollection), KEYS.partnerAssetBankAccountCollection, false),
+            bank_accounts: buildBankAccounts(
+              rowsFor(assessment, KEYS.partnerAssetBankAccountCollection),
+              KEYS.partnerAssetBankAccountCollection,
+              false,
+            ),
             non_liquid_capital: buildNonLiquidCapital(answers, prefix, false),
           },
         }
@@ -402,27 +522,45 @@ function buildPartner(assessment: ResolvedAssessment): CfeControlledWorkPartner 
  * @returns {ControlledWorkCfeAssessmentRequest} A request accepted by `CfeClient.submitAssessment()`
  * @throws {ControlledWorkCfePayloadError} When the answers are incomplete, invalid or cannot be mapped
  */
-export function buildControlledWorkCfeAssessment(input: ControlledWorkCfePayloadInput): ControlledWorkCfeAssessmentRequest {
+export function buildControlledWorkCfeAssessment(
+  input: ControlledWorkCfePayloadInput,
+): ControlledWorkCfeAssessmentRequest {
   const assessment = resolveAssessment(input);
   const { answers, smodApplies } = assessment;
-  const dateOfBirth = parseIsoDate(input.clientDateOfBirth) === null ? "" : String(input.clientDateOfBirth).trim();
+  const dateOfBirth =
+    parseIsoDate(input.clientDateOfBirth) === null
+      ? ""
+      : String(input.clientDateOfBirth).trim();
 
   const request: ControlledWorkCfeAssessmentRequest = {
     assessment: buildAssessmentSection(assessment),
     applicant: {
       date_of_birth: dateOfBirth,
-      receives_qualifying_benefit: has(assessment, STEPS.applicant) && answers.passporting === YES_ANSWER,
-      receives_asylum_support: has(assessment, STEPS.asylumSupport) && answers["asylum-support"] === YES_ANSWER,
+      receives_qualifying_benefit:
+        has(assessment, STEPS.applicant) && answers.passporting === YES_ANSWER,
+      receives_asylum_support:
+        has(assessment, STEPS.asylumSupport) &&
+        answers["asylum-support"] === YES_ANSWER,
     },
     proceeding_types: buildProceedingTypes(assessment),
     capitals: {
-      bank_accounts: buildBankAccounts(rowsFor(assessment, KEYS.assetBankAccountCollection), KEYS.assetBankAccountCollection, smodApplies),
-      non_liquid_capital: has(assessment, STEPS.assets) ? buildNonLiquidCapital(answers, "", smodApplies) : [],
+      bank_accounts: buildBankAccounts(
+        rowsFor(assessment, KEYS.assetBankAccountCollection),
+        KEYS.assetBankAccountCollection,
+        smodApplies,
+      ),
+      non_liquid_capital: has(assessment, STEPS.assets)
+        ? buildNonLiquidCapital(answers, "", smodApplies)
+        : [],
     },
     cash_transactions: { income: [], outgoings: [] },
   };
 
-  return { ...request, ...buildIncomeSections(assessment), ...buildOtherSections(assessment) };
+  return {
+    ...request,
+    ...buildIncomeSections(assessment),
+    ...buildOtherSections(assessment),
+  };
 }
 
 /**
@@ -430,9 +568,12 @@ export function buildControlledWorkCfeAssessment(input: ControlledWorkCfePayload
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {Partial<ControlledWorkCfeAssessmentRequest>} The applicable sections
  */
-function buildIncomeSections(assessment: ResolvedAssessment): Partial<ControlledWorkCfeAssessmentRequest> {
+function buildIncomeSections(
+  assessment: ResolvedAssessment,
+): Partial<ControlledWorkCfeAssessmentRequest> {
   const request: Partial<ControlledWorkCfeAssessmentRequest> = {};
-  if (has(assessment, STEPS.dependantDetails)) request.dependants = buildDependants(assessment);
+  if (has(assessment, STEPS.dependantDetails))
+    request.dependants = buildDependants(assessment);
   if (has(assessment, STEPS.income)) {
     const { employment, selfEmployment } = buildEmploymentSections(
       rowsFor(assessment, KEYS.incomeCollection),
@@ -442,7 +583,9 @@ function buildIncomeSections(assessment: ResolvedAssessment): Partial<Controlled
     request.self_employment_details = selfEmployment;
   }
   if (has(assessment, STEPS.otherIncome)) {
-    request.irregular_incomes = { payments: buildIrregularIncomePayments(assessment.answers, "") };
+    request.irregular_incomes = {
+      payments: buildIrregularIncomePayments(assessment.answers, ""),
+    };
   }
   return request;
 }
@@ -452,13 +595,17 @@ function buildIncomeSections(assessment: ResolvedAssessment): Partial<Controlled
  * @param {ResolvedAssessment} assessment The resolved assessment
  * @returns {Partial<ControlledWorkCfeAssessmentRequest>} The applicable sections
  */
-function buildOtherSections(assessment: ResolvedAssessment): Partial<ControlledWorkCfeAssessmentRequest> {
+function buildOtherSections(
+  assessment: ResolvedAssessment,
+): Partial<ControlledWorkCfeAssessmentRequest> {
   const request: Partial<ControlledWorkCfeAssessmentRequest> = {};
   const regularTransactions = buildClientRegularTransactions(assessment);
-  if (regularTransactions !== undefined) request.regular_transactions = regularTransactions;
+  if (regularTransactions !== undefined)
+    request.regular_transactions = regularTransactions;
   const properties = buildProperties(assessment);
   if (properties !== undefined) request.properties = properties;
-  if (has(assessment, STEPS.partnerDetails)) request.partner = buildPartner(assessment);
+  if (has(assessment, STEPS.partnerDetails))
+    request.partner = buildPartner(assessment);
   return request;
 }
 
@@ -477,11 +624,16 @@ export function buildControlledWorkCfeAssessmentFromSession(
   clientDateOfBirth: unknown,
   now: Date,
 ): ControlledWorkCfeAssessmentRequest {
-  const casePatterns: Partial<Record<string, Partial<Record<string, unknown>>>> = session.casePatternDrafts?.[caseId] ?? {};
+  const casePatterns: Partial<
+    Record<string, Partial<Record<string, unknown>>>
+  > = session.casePatternDrafts?.[caseId] ?? {};
   const collections: ControlledWorkActiveCollections = {};
   for (const [step, collection] of COLLECTION_STEPS) {
     const rows = casePatterns[step]?.[collection];
-    if (Array.isArray(rows)) collections[collection] = rows.map((row: unknown) => (typeof row === "object" && row !== null ? { ...row } : row));
+    if (Array.isArray(rows))
+      collections[collection] = rows.map((row: unknown) =>
+        typeof row === "object" && row !== null ? { ...row } : row,
+      );
   }
 
   return buildControlledWorkCfeAssessment({
