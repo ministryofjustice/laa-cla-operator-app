@@ -11,7 +11,11 @@ import {
   type CfeAssessmentResponse,
 } from "#src/services/cfeClient.js";
 import { FinancialEligibilityEffectsWithDepsImpl } from "#src/services/financialEligibilityWithDeps.js";
-import { getBreakdown, getRemarks } from "#src/services/cfeResultDisplay.js";
+import {
+  getBreakdown,
+  getRemarks,
+  getSummaryTotals,
+} from "#src/services/cfeResultDisplay.js";
 
 const proceeding = {
   ccms_code: "SE003",
@@ -94,6 +98,10 @@ describe("controlled-work CFE submission", () => {
       assessmentId,
     );
     expect(context.getData("preparedSubmissionExists")).to.equal(true);
+    expect(context.getData("cfeOverallResult")).to.equal("Eligible");
+    expect(context.getData("cfeSummaryTotals")).to.deep.equal([
+      { label: "Gross monthly income", amount: "£0" },
+    ]);
   });
 
   it("invalidates results on answer, row, and DOB changes", async () => {
@@ -240,6 +248,9 @@ describe("CFE result display", () => {
         .flatMap(({ items }) => items)
         .some(({ amount }) => amount === "£0.00"),
     ).to.equal(true);
+    expect(getSummaryTotals(response)).to.deep.equal([
+      { label: "Gross monthly income", amount: "£0" },
+    ]);
     expect(getRemarks(response)).to.deep.equal([
       { label: "capital.warning", detail: '["Check evidence"]' },
     ]);

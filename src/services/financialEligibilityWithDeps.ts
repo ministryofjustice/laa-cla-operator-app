@@ -25,7 +25,11 @@ import type { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesCli
 import { CfeClient, CfeClientError } from "#src/services/cfeClient.js";
 import { buildControlledWorkCfeAssessmentFromSession } from "#src/services/cfeControlledWorkPayload.js";
 import { ControlledWorkCfePayloadError } from "#src/services/cfeControlledWorkPayloadTypes.js";
-import { getBreakdown, getRemarks } from "#src/services/cfeResultDisplay.js";
+import {
+  getBreakdown,
+  getRemarks,
+  getSummaryTotals,
+} from "#src/services/cfeResultDisplay.js";
 
 interface HostApiService {
   loadCase: typeof loadCase;
@@ -372,19 +376,17 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       delete session.controlledWorkAssessments[caseId];
     }
     if (exists && prepared !== undefined) {
+      const overallResult =
+        prepared.response.result_summary.overall_result.result.replaceAll(
+          "_",
+          " ",
+        );
       context.setData(
         "cfeOverallResult",
-        prepared.response.result_summary.overall_result.result,
+        `${overallResult[0].toUpperCase()}${overallResult.slice(1)}`,
       );
-      context.setData(
-        "cfeBreakdown",
-        getBreakdown(prepared.response).flatMap(({ section, items }) =>
-          items.map(({ label, amount }) => ({
-            label: `${section}: ${label}`,
-            amount,
-          })),
-        ),
-      );
+      context.setData("cfeSummaryTotals", getSummaryTotals(prepared.response));
+      context.setData("cfeBreakdown", getBreakdown(prepared.response));
       context.setData("cfeRemarks", getRemarks(prepared.response));
       context.setData(
         "cfeProceedings",

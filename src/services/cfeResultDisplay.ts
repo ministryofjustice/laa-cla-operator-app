@@ -12,6 +12,53 @@ interface CfeBreakdownGroup {
   items: CfeBreakdownLine[];
 }
 
+interface CfeSummaryTotal {
+  label: string;
+  amount: string;
+}
+
+/**
+ * Selects the available headline monthly totals returned by CFE.
+ * @param {CfeAssessmentResponse} response Validated CFE response.
+ * @returns {CfeSummaryTotal[]} Available summary totals in display order.
+ */
+export function getSummaryTotals(
+  response: CfeAssessmentResponse,
+): CfeSummaryTotal[] {
+  const { result_summary: summary } = response;
+  const currency = new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "GBP",
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+  });
+  const totals: Array<{ label: string; value: unknown }> = [
+    {
+      label: "Gross monthly income",
+      value: summary.gross_income.combined_total_gross_income,
+    },
+    {
+      label: "Disposable monthly income",
+      value:
+        summary.disposable_income.combined_total_disposable_income ??
+        summary.disposable_income.total_disposable_income,
+    },
+    {
+      label: "Capital",
+      value:
+        summary.capital.combined_assessed_capital ??
+        summary.capital.assessed_capital ??
+        summary.capital.total_capital,
+    },
+  ];
+
+  return totals.flatMap(({ label, value }) =>
+    typeof value === "number" && Number.isFinite(value)
+      ? [{ label, amount: currency.format(value) }]
+      : [],
+  );
+}
+
 /**
  * Selects only numeric values actually returned by CFE for the result display.
  * @param {CfeAssessmentResponse} response Validated CFE response.

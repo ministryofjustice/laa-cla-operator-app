@@ -73,14 +73,24 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
       await expect(
         page.getByRole("heading", { name: "Financial eligibility result" }),
       ).toBeVisible();
-      await expect(page.getByText("eligible", { exact: true })).toBeVisible();
+      await expect(page.getByText("Eligible", { exact: true })).toBeVisible();
       await expect(
-        page.getByText("Gross income: Applicant total gross income per month"),
+        page.getByRole("heading", {
+          name: "Your client's key eligibility totals",
+        }),
       ).toBeVisible();
+      await expect(page.getByText("£1,234", { exact: true })).toBeVisible();
+      await page.getByText("Gross income", { exact: true }).click();
       await expect(
-        page.getByText("Disposable income: Total disposable income per month"),
+        page.getByText("Applicant total gross income per month"),
       ).toBeVisible();
-      await expect(page.getByText("Capital: Assessed capital")).toBeVisible();
+      await page.getByText("Disposable income", { exact: true }).click();
+      await expect(
+        page.getByText("Total disposable income per month"),
+      ).toBeVisible();
+      await page.getByText("Capital", { exact: true }).last().click();
+      await expect(page.getByText("Assessed capital")).toBeVisible();
+      await page.getByText("Remarks and reasons", { exact: true }).click();
       await expect(page.getByText('["mock-remark"]')).toBeVisible();
       await page.getByText("Inspect CFE request and response").click();
       await expect(
@@ -141,7 +151,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
             exact: false,
           }),
         ).toBeVisible();
-        await expect(page.getByText("eligible", { exact: true })).toBeVisible();
+        await expect(page.getByText("Eligible", { exact: true })).toBeVisible();
         await checkAccessibility();
         await page.getByText("Inspect CFE request and response").click();
         await expect(
@@ -156,7 +166,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
           .getByText('"timestamp"', { exact: false })
           .textContent();
         await page.reload();
-        await expect(page.getByText("eligible", { exact: true })).toBeVisible();
+        await expect(page.getByText("Eligible", { exact: true })).toBeVisible();
         await page
           .getByRole("link", { name: "Return to check your answers" })
           .click();
