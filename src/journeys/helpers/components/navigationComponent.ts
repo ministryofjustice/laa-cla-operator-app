@@ -1,5 +1,4 @@
 import { MOJSubNavigation } from "@ministryofjustice/hmpps-forge/moj-components";
-import { Data, Format } from "@ministryofjustice/hmpps-forge/core/authoring";
 
 const caseSections = [
   { text: "Client's details", path: "client-details" },
@@ -24,13 +23,7 @@ export const caseSubNavigation = (
     label: "Case sections",
     items: caseSections.map(({ text, path }) => ({
       text,
-      href:
-        path === "financial-eligibility"
-          ? Format(
-              "/cases/%1/cfe-eligibility/change",
-              Data("case.reference"),
-            )
-          : `./${path}`,
+      href: `./${path}`,
       active: path === activeSection,
     })),
   });

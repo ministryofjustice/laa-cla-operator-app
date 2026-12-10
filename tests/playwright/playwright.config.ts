@@ -56,8 +56,6 @@ export default defineConfig({
       BACKEND_BASE_URL: MSW_CONFIG.API_BASE_URL,
       CFE_API_BASE_URL:
         "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk",
-      // Parallel browser tests share one IP and exceed the production rate limit.
-      RATE_LIMIT_MAX: "10000",
     },
   },
 });
