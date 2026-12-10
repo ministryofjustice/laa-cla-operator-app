@@ -99,7 +99,7 @@ router.get(
   requireAuth,
   (req: Request<{ caseId: string }>, res: Response): void => {
     res.redirect(
-      `/case/${encodeURIComponent(req.params.caseId)}/case-homepage`,
+      `/case/${encodeURIComponent(req.params.caseId)}/client-details`,
     );
   },
 );

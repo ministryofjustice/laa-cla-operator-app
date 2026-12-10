@@ -8,7 +8,7 @@ import {
 
 const detailsPath = (caseId: string): string =>
   `/case/${caseId}/client-details`;
-const casePath = (caseId: string): string => `/case/${caseId}/case-homepage`;
+const casePath = (caseId: string): string => `/case/${caseId}/client-details`;
 const journeyPath = (caseId: string): string =>
   `/cases/${caseId}/cfe-eligibility/change`;
 
