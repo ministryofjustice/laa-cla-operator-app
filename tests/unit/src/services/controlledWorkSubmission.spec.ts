@@ -171,7 +171,9 @@ describe("controlled-work CFE submission", () => {
     const context = createTestEffectContext({
       params: { caseId: "CASE1" },
       session: {
-        controlledWorkSubmissionErrors: { CASE1: "A previous assessment failed." },
+        controlledWorkSubmissionErrors: {
+          CASE1: "A previous assessment failed.",
+        },
       },
     });
     await effects.RestoreSubmissionError(deps, context);
