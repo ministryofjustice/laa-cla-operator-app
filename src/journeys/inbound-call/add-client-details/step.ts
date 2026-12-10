@@ -12,7 +12,7 @@ import { clientDetailsBlock } from "./block.js";
 // Step 3: Add new client if clicked on "Start a new case"
 export const addClientDetailsStep = step({
   code: "client-details",
-  path: "client-details",
+  path: "add-client-details",
   title: "Client's details",
   reachability: { entryWhen: true },
   view: { template: "main/add-client-details.njk" },

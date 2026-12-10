@@ -1,14 +1,19 @@
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
-import { GovUKSummaryList } from "@ministryofjustice/hmpps-forge/govuk-components";
+import {
+  GovUKSummaryList,
+  GovUKLinkButton,
+} from "@ministryofjustice/hmpps-forge/govuk-components";
 import { toRows } from "#src/journeys/helpers/summaryListRowBuilder.js";
 import {
   Data,
   Format,
+  Condition,
   type ChainableGenerator,
   Transformer,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 
 import { Transformers } from "#src/journeys/transformers.js";
+import { caseSubNavigation } from "../../../helpers/navigationComponent.js";
 
 /**
  * Get Client Details URL for a specific section
@@ -22,7 +27,7 @@ const clientAddressLookupUrl = Format(
   Data("case.reference"),
 );
 
-export const clientPersonalDetailsBlock = CollectionBlock({
+const clientPersonalDetailsBlock = CollectionBlock({
   collection: [
     GovUKSummaryList({
       card: { title: { text: "Client details" } },
@@ -74,6 +79,85 @@ export const clientPersonalDetailsBlock = CollectionBlock({
           ),
         }),
       ],
+    }),
+  ],
+});
+
+const thirdPartySummaryBlock = CollectionBlock({
+  collection: [
+    GovUKSummaryList({
+      visibleWhen: Data("case.thirdparty_details").match(
+        Condition.IsRequired(),
+      ),
+      card: { title: { text: "Third party details" } },
+      rows: [
+        ...toRows({
+          label: "Name",
+          value: Data("thirdparty.personal_details.full_name"),
+          link: "#",
+        }),
+        ...toRows({
+          label: "Phone number",
+          value: Data("thirdparty.personal_details.mobile_phone"),
+          link: "#",
+        }),
+        ...toRows({
+          label: "Email address",
+          value: Data("thirdparty.personal_details.email"),
+          link: "#",
+        }),
+        ...toRows({
+          label: "Address",
+          value: Data("thirdparty.personal_details.street"),
+          link: "#",
+        }),
+        ...toRows({
+          label: "Relationship to client",
+          value: Data("thirdparty.personal_relationship"),
+          link: "#",
+        }),
+        ...toRows({
+          label: "Password",
+          value: Data("thirdparty.pass_phrase"),
+          link: "#",
+        }),
+        ...toRows({
+          label: "Password exemption",
+          value: Data("thirdparty.notes"),
+          link: "#",
+        }),
+        ...toRows({
+          label: "Has agent spoken to client?",
+          value: Data("thirdparty.notes"),
+          link: "#",
+        }),
+      ],
+    }),
+    GovUKSummaryList({
+      visibleWhen: Data("case.thirdparty_details").not.match(
+        Condition.IsRequired(),
+      ),
+      card: { title: { text: "Third party details" } },
+      rows: [
+        {
+          key: { text: "Third party" },
+          value: {
+            html: '<a href="#" class="govuk-link">Enter details</a>',
+          },
+        },
+      ],
+    }),
+  ],
+});
+
+export const caseDetailsBlock = CollectionBlock({
+  collection: [
+    caseSubNavigation("client-details"),
+    clientPersonalDetailsBlock,
+    thirdPartySummaryBlock,
+    GovUKLinkButton({
+      text: "Continue to scope",
+      href: "./scope",
     }),
   ],
 });
