@@ -1,63 +1,179 @@
-import { access, Condition, Data, Format, Item, Iterator, Params, redirect } from '@ministryofjustice/hmpps-forge/core/authoring'
-import { CollectionBlock, HtmlBlock } from '@ministryofjustice/hmpps-forge/core/components'
-import { GovUKBody, GovUKDetails, GovUKHeading, GovUKSummaryList } from '@ministryofjustice/hmpps-forge/govuk-components'
-import { step, type StepDefinition } from '../authoring.js'
-import { FinancialEligibilityEffects } from '../effects.js'
+import {
+  access,
+  Condition,
+  Data,
+  Format,
+  Item,
+  Iterator,
+  Params,
+  redirect,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
+import {
+  CollectionBlock,
+  HtmlBlock,
+} from "@ministryofjustice/hmpps-forge/core/components";
+import {
+  GovUKBody,
+  GovUKDetails,
+  GovUKHeading,
+  GovUKPanel,
+  GovUKSummaryList,
+} from "@ministryofjustice/hmpps-forge/govuk-components";
+import { step, type StepDefinition } from "../authoring.js";
+import { FinancialEligibilityEffects } from "../effects.js";
 
 export const submissionReadyStep: StepDefinition = step({
-  code: 'submission-ready',
-  path: '/submission-ready',
-  title: 'Submission ready',
+  code: "submission-ready",
+  path: "/submission-ready",
+  title: "Submission ready",
   reachability: { entryWhen: true },
   blocks: [
     HtmlBlock({
-      tag: 'div',
+      tag: "div",
+      classes: "cfe-result-content",
       content: [
-        GovUKHeading({ text: 'Financial eligibility result', size: 'l' }),
-        GovUKBody({ text: 'This result has not been saved to the case. It is held in this session only.' }),
-        GovUKHeading({ text: 'Overall result', size: 'm' }),
-        GovUKBody({ text: Data('cfeOverallResult') }),
-        GovUKHeading({ text: 'Proceeding outcomes', size: 'm' }),
-        CollectionBlock({
-          collection: Data('cfeProceedings').each(Iterator.Map([
-            GovUKBody({ text: Format('%1 (%2): %3', Item().path('ccms_code'), Item().path('client_involvement_type'), Item().path('result')) }),
-          ])),
+        GovUKHeading({ text: "Financial eligibility result", size: "l" }),
+        GovUKPanel({
+          titleText: Data("cfeOverallResult"),
+          headingLevel: 2,
+          text: "This result has not been saved to the case. It is held in this session only.",
         }),
-        GovUKHeading({ text: 'Remarks and reasons', size: 'm' }),
-        CollectionBlock({
-          collection: Data('cfeRemarks').each(Iterator.Map([
-            GovUKSummaryList({ rows: [{ key: { text: Item().path('label') }, value: { text: Item().path('detail') } }] }),
-          ])),
+        GovUKHeading({
+          text: "Your client's key eligibility totals",
+          size: "m",
         }),
-        GovUKHeading({ text: 'Financial breakdown', size: 'm' }),
+        HtmlBlock({
+          tag: "div",
+          classes: "cfe-summary-box-holder",
+          content: [
+            CollectionBlock({
+              collection: Data("cfeSummaryTotals").each(
+                Iterator.Map([
+                  HtmlBlock({
+                    tag: "div",
+                    classes: "cfe-summary-box",
+                    content: [
+                      GovUKBody({
+                        text: Item().path("label"),
+                        classes: "govuk-body-l govuk-!-margin-bottom-1",
+                      }),
+                      GovUKHeading({
+                        text: Item().path("amount"),
+                        size: "m",
+                        classes: "govuk-!-margin-bottom-0",
+                      }),
+                    ],
+                  }),
+                ]),
+              ),
+            }),
+          ],
+        }),
+        GovUKHeading({ text: "Proceeding outcomes", size: "m" }),
         CollectionBlock({
-          collection: Data('cfeBreakdown').each(Iterator.Map([
-            GovUKSummaryList({ rows: [{ key: { text: Item().path('label') }, value: { text: Item().path('amount') } }] }),
-          ])),
+          collection: Data("cfeProceedings").each(
+            Iterator.Map([
+              GovUKBody({
+                text: Format(
+                  "%1 (%2): %3",
+                  Item().path("ccms_code"),
+                  Item().path("client_involvement_type"),
+                  Item().path("result"),
+                ),
+              }),
+            ]),
+          ),
+        }),
+        GovUKHeading({
+          text: "How we calculated your client's financial eligibility",
+          size: "m",
+        }),
+        CollectionBlock({
+          collection: Data("cfeBreakdown").each(
+            Iterator.Map([
+              GovUKDetails({
+                summaryText: Item().path("section"),
+                content: [
+                  CollectionBlock({
+                    collection: Item()
+                      .path("items")
+                      .each(
+                        Iterator.Map([
+                          GovUKSummaryList({
+                            rows: [
+                              {
+                                key: { text: Item().path("label") },
+                                value: { text: Item().path("amount") },
+                              },
+                            ],
+                          }),
+                        ]),
+                      ),
+                  }),
+                ],
+              }),
+            ]),
+          ),
         }),
         GovUKDetails({
-          summaryText: 'Inspect CFE request and response',
-          visibleWhen: Data('cfeInspectionEnabled').match(Condition.Equals(true)),
+          summaryText: "Remarks and reasons",
           content: [
-            GovUKHeading({ text: 'Request', size: 's' }),
-            GovUKBody({ text: Data('cfeRequestJson') }),
-            GovUKHeading({ text: 'Response', size: 's' }),
-            GovUKBody({ text: Data('cfeResponseJson') }),
+            CollectionBlock({
+              collection: Data("cfeRemarks").each(
+                Iterator.Map([
+                  GovUKSummaryList({
+                    rows: [
+                      {
+                        key: { text: Item().path("label") },
+                        value: { text: Item().path("detail") },
+                      },
+                    ],
+                  }),
+                ]),
+              ),
+            }),
+          ],
+        }),
+        GovUKDetails({
+          summaryText: "Inspect CFE request and response",
+          visibleWhen: Data("cfeInspectionEnabled").match(
+            Condition.Equals(true),
+          ),
+          content: [
+            GovUKHeading({ text: "Request", size: "s" }),
+            GovUKBody({ text: Data("cfeRequestJson") }),
+            GovUKHeading({ text: "Response", size: "s" }),
+            GovUKBody({ text: Data("cfeResponseJson") }),
           ],
         }),
       ],
     }),
     HtmlBlock({
-      tag: 'a',
-      classes: 'govuk-link',
-      attributes: { href: [Format('/cases/%1/cfe-eligibility/change/check-answers', Params('caseId'))] },
-      content: 'Return to check your answers',
-    }),
-    HtmlBlock({
-      tag: 'a',
-      classes: 'govuk-link',
-      attributes: { href: [Format('/case/%1/client-details', Params('caseId'))] },
-      content: 'Return to case details',
+      tag: "div",
+      classes: "govuk-button-group",
+      content: [
+        HtmlBlock({
+          tag: "a",
+          classes: "govuk-button",
+          attributes: {
+            href: [
+              Format(
+                "/cases/%1/cfe-eligibility/change/check-answers",
+                Params("caseId"),
+              ),
+            ],
+          },
+          content: "Return to check your answers",
+        }),
+        HtmlBlock({
+          tag: "a",
+          classes: "govuk-button govuk-button--secondary",
+          attributes: {
+            href: [Format("/case/%1/client-details", Params("caseId"))],
+          },
+          content: "Return to case details",
+        }),
+      ],
     }),
   ],
   onAccess: [
@@ -65,10 +181,12 @@ export const submissionReadyStep: StepDefinition = step({
       effects: [FinancialEligibilityEffects.CheckPreparedSubmission()],
       next: [
         redirect({
-          when: Data('preparedSubmissionExists').not.match(Condition.Equals(true)),
-          goto: 'check-answers',
+          when: Data("preparedSubmissionExists").not.match(
+            Condition.Equals(true),
+          ),
+          goto: "check-answers",
         }),
       ],
     }),
   ],
-})
+});
