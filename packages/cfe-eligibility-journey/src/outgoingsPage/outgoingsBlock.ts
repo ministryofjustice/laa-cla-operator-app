@@ -111,7 +111,6 @@ function amountField(category: OutgoingsCategory, isPartner: boolean): ReturnTyp
     attributes: { inputmode: 'decimal' },
     prefix: { text: '£' },
     classes: GovUKUtilityClasses.Input.Width10,
-    visibleWhen: isRelevant,
     dependentWhen: isRelevant,
     validWhen: [
       validation({
@@ -149,7 +148,6 @@ function frequencyField(category: OutgoingsCategory, isPartner: boolean): Return
       },
     },
     items: [...FREQUENCIES],
-    visibleWhen: isRelevant,
     dependentWhen: isRelevant,
     validWhen: [
       validation({

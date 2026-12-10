@@ -117,7 +117,7 @@ describe('Controlled-work partner other income page', () => {
     expect(content).to.include('Every 4 weeks')
     expect(content).to.include('Every month')
     expect(content).to.not.include('Total in last 3 months')
-    expect(content).to.include('visibleWhen')
+    expect(content).to.include('"block":')
     expect(content).to.include('dependentWhen')
     expect(partnerOtherIncomeQuestionFields).to.have.length(OTHER_INCOME_QUESTION_COUNT)
     expect(partnerOtherIncomeQuestionFields.map(({ code }) => code)).to.deep.equal([

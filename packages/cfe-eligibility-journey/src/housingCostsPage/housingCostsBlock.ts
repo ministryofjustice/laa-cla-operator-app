@@ -149,7 +149,6 @@ const housingBenefitAmountField = GovUKTextInput({
   attributes: { inputmode: 'decimal' },
   prefix: { text: '£' },
   classes: GovUKUtilityClasses.Input.Width10,
-  visibleWhen: HAS_HOUSING_BENEFIT,
   dependentWhen: HAS_HOUSING_BENEFIT,
   validWhen: [
     validation({ condition: Self().match(Condition.IsRequired()), message: 'Enter the Housing Benefit amount.' }),
@@ -171,7 +170,6 @@ const housingBenefitFrequencyField = GovUKRadioInput({
   code: 'housing_benefit_frequency',
   fieldset: { legend: { text: 'Frequency', classes: 'govuk-fieldset__legend--s govuk-!-font-weight-regular' } },
   items: BENEFIT_FREQUENCIES,
-  visibleWhen: HAS_HOUSING_BENEFIT,
   dependentWhen: HAS_HOUSING_BENEFIT,
   validWhen: [
     validation({

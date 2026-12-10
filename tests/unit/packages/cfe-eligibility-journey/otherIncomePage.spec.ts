@@ -118,7 +118,7 @@ describe('Controlled-work other income page', () => {
     expect(content).to.include('Every 4 weeks')
     expect(content).to.include('Every month')
     expect(content).to.not.include('Total in last 3 months')
-    expect(content).to.include('visibleWhen')
+    expect(content).to.include('"block":')
     expect(content).to.include('dependentWhen')
   })
 
