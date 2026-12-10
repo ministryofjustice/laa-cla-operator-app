@@ -1,4 +1,8 @@
-import { step, access } from "@ministryofjustice/hmpps-forge/core/authoring";
+import {
+  step,
+  access,
+  submit,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
 import { suspendCaseBlocks } from "./block.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
@@ -20,4 +24,9 @@ export const suspendCaseStep = step({
   ],
   //   view: { template: "main/form.njk" },
   blocks: [suspendCaseBlocks],
+  onSubmission: [
+    submit({
+      validate: true,
+    }),
+  ],
 });
