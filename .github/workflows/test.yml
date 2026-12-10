@@ -2,7 +2,8 @@ name: Test
 
 on: workflow_call
 
-permissions: {}
+permissions:
+  contents: read
 
 env:
   SESSION_SECRET: "TEST_SESSION_SECRET"

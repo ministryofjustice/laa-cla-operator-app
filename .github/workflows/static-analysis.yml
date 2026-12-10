@@ -7,7 +7,8 @@ on:
       GITLEAKS_LICENSE:
         required: true
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   dependency-integrity:
