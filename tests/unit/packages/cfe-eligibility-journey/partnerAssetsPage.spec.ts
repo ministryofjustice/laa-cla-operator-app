@@ -99,8 +99,10 @@ describe('Controlled-work partner assets page', () => {
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(partnerAssetsFields.bankAccountAmount).to.not.equal(undefined)
-    expect(partnerAssetsFields.investmentsAmount.visibleWhen).to.not.equal(undefined)
-    expect(partnerAssetsFields.valuablesAmount.visibleWhen).to.not.equal(undefined)
+    expect(partnerAssetsFields.investmentsAmount.dependentWhen).to.not.equal(undefined)
+    expect(partnerAssetsFields.valuablesAmount.dependentWhen).to.not.equal(undefined)
+    expect(JSON.stringify(partnerAssetsFields.investmentsRelevant.items)).to.include('"code":"partner_investments"')
+    expect(JSON.stringify(partnerAssetsFields.valuablesRelevant.items)).to.include('"code":"partner_valuables"')
     expect(partnerAssetsBankAccountFieldCodes).to.deep.equal(['amount'])
   })
 

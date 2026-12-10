@@ -50,9 +50,9 @@ describe('Controlled-work dependant details page', () => {
     expect(JSON.stringify(adultDependantsField)).to.include('Does your client or their partner have any adult dependants?')
     expect(JSON.stringify(adultDependantsField)).to.include('Select yes if your client has adult dependants')
 
-    for (const field of [childDependantsField, adultDependantsField]) {
+    for (const [field, count] of [[childDependantsField, childDependantsCountField], [adultDependantsField, adultDependantsCountField]] as const) {
       expect(field.items).to.deep.equal([
-        { value: 'yes', text: 'Yes', hint: { text: 'If yes, enter a number', classes: 'govuk-visually-hidden' } },
+        { value: 'yes', text: 'Yes', hint: { text: 'If yes, enter a number', classes: 'govuk-visually-hidden' }, block: [count] },
         { value: 'no', text: 'No' },
       ])
     }
@@ -98,7 +98,7 @@ describe('Controlled-work dependant details page', () => {
       expect(field.code).to.equal(answerCodeCount)
       expect(field.label).to.equal(label)
       expect(field.inputType).to.equal('text')
-      expect(JSON.stringify(field.visibleWhen)).to.include(answerCode)
+      expect(JSON.stringify(field.dependentWhen)).to.include(answerCode)
       for (const error of errors) expect(JSON.stringify(field.validWhen)).to.include(error)
       expect(JSON.stringify(field.validWhen)).to.include('IsRequired')
     }

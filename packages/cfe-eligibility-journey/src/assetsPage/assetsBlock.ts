@@ -9,6 +9,7 @@ import {
   Loop,
   Self,
   Transformer,
+  and,
   validation,
 } from '@ministryofjustice/hmpps-forge/core/authoring'
 import { CollectionBlock, HtmlBlock } from '@ministryofjustice/hmpps-forge/core/components'
@@ -203,11 +204,11 @@ const addBankAccountButton = GovUKButton({
   classes: 'govuk-button--secondary',
 })
 
-const investmentsRelevant = GovUKRadioInput({
+const createInvestmentsRelevant = () => GovUKRadioInput({
   code: 'investments_relevant',
   fieldset: { legend: { text: 'Does your client have any investments?', classes: 'govuk-fieldset__legend--s' } },
   items: [
-    { value: 'yes', text: 'Yes' },
+    { value: 'yes', text: 'Yes', block: [investmentsAmount, investmentsDispute] },
     { value: 'no', text: 'No' },
   ],
   validWhen: [
@@ -240,7 +241,6 @@ const investmentsAmount = GovUKTextInput({
   attributes: { inputmode: 'decimal' },
   prefix: { text: '£' },
   classes: GovUKUtilityClasses.Input.Width10,
-  visibleWhen: INVESTMENTS_APPLY,
   dependentWhen: INVESTMENTS_APPLY,
   validWhen: [
     validation({
@@ -261,7 +261,7 @@ const investmentsAmount = GovUKTextInput({
 const investmentsDispute = GovUKCheckboxInput({
   code: 'investments_in_dispute',
   visibleWhen: SUBJECT_MATTER_OF_DISPUTE_APPLIES,
-  dependentWhen: SUBJECT_MATTER_OF_DISPUTE_APPLIES,
+  dependentWhen: and(SUBJECT_MATTER_OF_DISPUTE_APPLIES, INVESTMENTS_APPLY),
   items: [
     {
       value: 'yes',
@@ -271,13 +271,13 @@ const investmentsDispute = GovUKCheckboxInput({
   ],
 })
 
-const valuablesRelevant = GovUKRadioInput({
+const createValuablesRelevant = () => GovUKRadioInput({
   code: 'valuables_relevant',
   fieldset: {
     legend: { text: 'Does your client have valuable items worth £500 or more?', classes: 'govuk-fieldset__legend--s' },
   },
   items: [
-    { value: 'yes', text: 'Yes' },
+    { value: 'yes', text: 'Yes', block: [valuablesAmount, valuablesDispute] },
     { value: 'no', text: 'No' },
   ],
   validWhen: [
@@ -305,7 +305,6 @@ const valuablesAmount = GovUKTextInput({
   attributes: { inputmode: 'decimal' },
   prefix: { text: '£' },
   classes: GovUKUtilityClasses.Input.Width10,
-  visibleWhen: VALUABLES_APPLY,
   dependentWhen: VALUABLES_APPLY,
   validWhen: [
     validation({
@@ -326,7 +325,7 @@ const valuablesAmount = GovUKTextInput({
 const valuablesDispute = GovUKCheckboxInput({
   code: 'valuables_in_dispute',
   visibleWhen: SUBJECT_MATTER_OF_DISPUTE_APPLIES,
-  dependentWhen: SUBJECT_MATTER_OF_DISPUTE_APPLIES,
+  dependentWhen: and(SUBJECT_MATTER_OF_DISPUTE_APPLIES, VALUABLES_APPLY),
   items: [
     {
       value: 'yes',
@@ -363,6 +362,9 @@ const disputeGuidanceLink = {
 
 export const assetsBankAccountFieldCodes = ['amount', 'account_in_dispute']
 
+const investmentsRelevant = createInvestmentsRelevant()
+const valuablesRelevant = createValuablesRelevant()
+
 export const assetsPageContent = eligibilityQuestionPageLayout({
   questionBlocks: [
     assetsHeading,
@@ -384,13 +386,9 @@ export const assetsPageContent = eligibilityQuestionPageLayout({
     investmentsRelevant,
     investmentsHint,
     investmentsHintWithPartner,
-    investmentsAmount,
-    investmentsDispute,
     valuablesRelevant,
     valuablesHint,
     valuablesDetails,
-    valuablesAmount,
-    valuablesDispute,
   ],
   guidanceBlocks: [assetsGuidanceLink, disputeGuidanceLink],
 })

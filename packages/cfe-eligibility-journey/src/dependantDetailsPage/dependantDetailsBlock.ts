@@ -68,6 +68,15 @@ const title = Conditional({
   else: "Tell us about your client's dependants",
 })
 
+export const childDependantsCountField = GovUKTextInput({
+  code: 'child-dependants-count',
+  label: 'How many child dependants are there?',
+  inputType: 'text',
+  classes: GovUKUtilityClasses.Input.Width5,
+  dependentWhen: HAS_CHILD_DEPENDANTS,
+  validWhen: dependantCountValidations('child-dependants', 'child', 'Child'),
+})
+
 export const childDependantsField = GovUKRadioInput({
   code: 'child-dependants',
   fieldset: {
@@ -80,7 +89,7 @@ export const childDependantsField = GovUKRadioInput({
     },
   },
   items: [
-    { value: 'yes', text: 'Yes', hint: { text: 'If yes, enter a number', classes: 'govuk-visually-hidden' } },
+    { value: 'yes', text: 'Yes', hint: { text: 'If yes, enter a number', classes: 'govuk-visually-hidden' }, block: [childDependantsCountField] },
     { value: 'no', text: 'No' },
   ],
   validWhen: [
@@ -89,15 +98,6 @@ export const childDependantsField = GovUKRadioInput({
       message: 'Select yes if your client has child dependants',
     }),
   ],
-})
-
-export const childDependantsCountField = GovUKTextInput({
-  code: 'child-dependants-count',
-  label: 'How many child dependants are there?',
-  inputType: 'text',
-  classes: GovUKUtilityClasses.Input.Width5,
-  visibleWhen: HAS_CHILD_DEPENDANTS,
-  validWhen: dependantCountValidations('child-dependants', 'child', 'Child'),
 })
 
 const childDependantsDetails = GovUKDetails({
@@ -121,6 +121,15 @@ const childDependantsDetails = GovUKDetails({
   }),
 })
 
+export const adultDependantsCountField = GovUKTextInput({
+  code: 'adult-dependants-count',
+  label: 'How many adult dependants are there?',
+  inputType: 'text',
+  classes: GovUKUtilityClasses.Input.Width5,
+  dependentWhen: HAS_ADULT_DEPENDANTS,
+  validWhen: dependantCountValidations('adult-dependants', 'adult', 'Adult'),
+})
+
 export const adultDependantsField = GovUKRadioInput({
   code: 'adult-dependants',
   fieldset: {
@@ -133,7 +142,7 @@ export const adultDependantsField = GovUKRadioInput({
     },
   },
   items: [
-    { value: 'yes', text: 'Yes', hint: { text: 'If yes, enter a number', classes: 'govuk-visually-hidden' } },
+    { value: 'yes', text: 'Yes', hint: { text: 'If yes, enter a number', classes: 'govuk-visually-hidden' }, block: [adultDependantsCountField] },
     { value: 'no', text: 'No' },
   ],
   validWhen: [
@@ -142,15 +151,6 @@ export const adultDependantsField = GovUKRadioInput({
       message: 'Select yes if your client has adult dependants',
     }),
   ],
-})
-
-export const adultDependantsCountField = GovUKTextInput({
-  code: 'adult-dependants-count',
-  label: 'How many adult dependants are there?',
-  inputType: 'text',
-  classes: GovUKUtilityClasses.Input.Width5,
-  visibleWhen: HAS_ADULT_DEPENDANTS,
-  validWhen: dependantCountValidations('adult-dependants', 'adult', 'Adult'),
 })
 
 const adultDependantsDetails = GovUKDetails({
@@ -189,10 +189,8 @@ export const dependantDetailsPageContent = eligibilityQuestionPageLayout({
     GovUKWarningText({ text: `Do not include any dependants with ${DEPENDANT_INCOME_LIMIT} or more income every month` }),
     childDependantsField,
     childDependantsDetails,
-    childDependantsCountField,
     adultDependantsField,
     adultDependantsDetails,
-    adultDependantsCountField,
   ],
   guidanceBlocks: [dependantsGuidanceLink],
 })

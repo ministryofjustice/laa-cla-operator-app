@@ -168,11 +168,11 @@ const addBankAccountButton = GovUKButton({
   classes: 'govuk-button--secondary',
 })
 
-const investmentsRelevant = GovUKRadioInput({
+const createInvestmentsRelevant = () => GovUKRadioInput({
   code: 'partner_investments_relevant',
   fieldset: { legend: { text: 'Does the partner have any investments?', classes: 'govuk-fieldset__legend--s' } },
   items: [
-    { value: 'yes', text: 'Yes' },
+    { value: 'yes', text: 'Yes', block: [investmentsAmount] },
     { value: 'no', text: 'No' },
   ],
   validWhen: [
@@ -196,7 +196,6 @@ const investmentsAmount = GovUKTextInput({
   attributes: { inputmode: 'decimal' },
   prefix: { text: '£' },
   classes: GovUKUtilityClasses.Input.Width10,
-  visibleWhen: INVESTMENTS_APPLY,
   dependentWhen: INVESTMENTS_APPLY,
   validWhen: [
     validation({
@@ -214,13 +213,13 @@ const investmentsAmount = GovUKTextInput({
   ],
 })
 
-const valuablesRelevant = GovUKRadioInput({
+const createValuablesRelevant = () => GovUKRadioInput({
   code: 'partner_valuables_relevant',
   fieldset: {
     legend: { text: 'Does the partner have valuable items worth £500 or more?', classes: 'govuk-fieldset__legend--s' },
   },
   items: [
-    { value: 'yes', text: 'Yes' },
+    { value: 'yes', text: 'Yes', block: [valuablesAmount] },
     { value: 'no', text: 'No' },
   ],
   validWhen: [
@@ -249,7 +248,6 @@ const valuablesAmount = GovUKTextInput({
   attributes: { inputmode: 'decimal' },
   prefix: { text: '£' },
   classes: GovUKUtilityClasses.Input.Width10,
-  visibleWhen: VALUABLES_APPLY,
   dependentWhen: VALUABLES_APPLY,
   validWhen: [
     validation({
@@ -280,6 +278,9 @@ const assetsGuidanceLink = HtmlBlock({
 
 export const partnerAssetsBankAccountFieldCodes = ['amount']
 
+const investmentsRelevant = createInvestmentsRelevant()
+const valuablesRelevant = createValuablesRelevant()
+
 export const partnerAssetsPageContent = eligibilityQuestionPageLayout({
   questionBlocks: [
     partnerAssetsHeading,
@@ -300,11 +301,9 @@ export const partnerAssetsPageContent = eligibilityQuestionPageLayout({
     addBankAccountButton,
     investmentsRelevant,
     investmentsHints,
-    investmentsAmount,
     valuablesRelevant,
     valuablesHints,
     valuablesDetails,
-    valuablesAmount,
   ],
   guidanceBlocks: [assetsGuidanceLink],
 })

@@ -95,7 +95,8 @@ describe('Controlled-work additional property details page', () => {
     expect(layout).to.include('"text":"Guidance"')
     expect(additionalPropertyDetailsFields.inlineMortgageQuestion.visibleWhen).to.not.equal(undefined)
     expect(additionalPropertyDetailsFields.predeterminedMortgage.visibleWhen).to.not.equal(undefined)
-    expect(additionalPropertyDetailsFields.conditionalMortgage.visibleWhen).to.not.equal(undefined)
+    expect(additionalPropertyDetailsFields.conditionalMortgage.dependentWhen).to.not.equal(undefined)
+    expect(JSON.stringify(additionalPropertyDetailsFields.inlineMortgageQuestion.items)).to.include('Enter the value of the outstanding mortgage')
     expect(additionalPropertyDetailsFields.houseInDispute.visibleWhen).to.not.equal(undefined)
     expect(additionalPropertyDetailsFieldCodes).to.deep.equal([
       'house_value',
