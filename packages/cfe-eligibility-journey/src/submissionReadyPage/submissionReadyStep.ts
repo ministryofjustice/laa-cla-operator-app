@@ -51,7 +51,10 @@ export const submissionReadyStep: StepDefinition = step({
                 Iterator.Map([
                   HtmlBlock({
                     tag: "div",
-                    classes: "cfe-summary-box",
+                    classes: Format(
+                      "cfe-summary-box cfe-summary-box--%1",
+                      Item().path("status"),
+                    ),
                     content: [
                       GovUKBody({
                         text: Item().path("label"),
@@ -62,27 +65,19 @@ export const submissionReadyStep: StepDefinition = step({
                         size: "m",
                         classes: "govuk-!-margin-bottom-0",
                       }),
+                      GovUKBody({
+                        text: "Ineligible",
+                        classes: "govuk-!-margin-top-1 govuk-!-margin-bottom-0",
+                        visibleWhen: Item().path("status").match(
+                          Condition.Equals("ineligible"),
+                        ),
+                      }),
                     ],
                   }),
                 ]),
               ),
             }),
           ],
-        }),
-        GovUKHeading({ text: "Proceeding outcomes", size: "m" }),
-        CollectionBlock({
-          collection: Data("cfeProceedings").each(
-            Iterator.Map([
-              GovUKBody({
-                text: Format(
-                  "%1 (%2): %3",
-                  Item().path("ccms_code"),
-                  Item().path("client_involvement_type"),
-                  Item().path("result"),
-                ),
-              }),
-            ]),
-          ),
         }),
         GovUKHeading({
           text: "How we calculated your client's financial eligibility",

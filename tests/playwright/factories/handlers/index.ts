@@ -39,7 +39,9 @@ export const handlers = [
         date_of_birth:
           params.caseId === "EL-NO-DOB"
             ? null
-            : (personalDetails.get(params.caseId)?.dob ?? "1980-05-14"),
+            : params.caseId === "CFE-MOCK-INELIGIBLE"
+              ? `${new Date().getFullYear() - 11}-03-27`
+              : (personalDetails.get(params.caseId)?.dob ?? "1980-05-14"),
       }),
   ),
   // No personal details available for this specific case, returns empty object
