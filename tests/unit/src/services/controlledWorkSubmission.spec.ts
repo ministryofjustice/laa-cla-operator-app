@@ -100,7 +100,7 @@ describe("controlled-work CFE submission", () => {
     expect(context.getData("preparedSubmissionExists")).to.equal(true);
     expect(context.getData("cfeOverallResult")).to.equal("Eligible");
     expect(context.getData("cfeSummaryTotals")).to.deep.equal([
-      { label: "Gross monthly income", amount: "£0" },
+      { label: "Gross monthly income", amount: "£0", status: "default" },
     ]);
   });
 
@@ -249,10 +249,53 @@ describe("CFE result display", () => {
         .some(({ amount }) => amount === "£0.00"),
     ).to.equal(true);
     expect(getSummaryTotals(response)).to.deep.equal([
-      { label: "Gross monthly income", amount: "£0" },
+      { label: "Gross monthly income", amount: "£0", status: "default" },
     ]);
     expect(getRemarks(response)).to.deep.equal([
       { label: "capital.warning", detail: '["Check evidence"]' },
     ]);
+  });
+
+  it("marks only categories reported as ineligible, without treating missing or uncalculated results as ineligible", () => {
+    for (const ineligibleCategory of [
+      "gross_income",
+      "disposable_income",
+      "capital",
+    ] as const) {
+      const ineligible = { ...proceeding, result: "ineligible" as const };
+      const result: CfeAssessmentResponse = {
+        ...response,
+        result_summary: {
+          ...response.result_summary,
+          gross_income: {
+            ...response.result_summary.gross_income,
+            proceeding_types:
+              ineligibleCategory === "gross_income"
+                ? [ineligible]
+                : [proceeding],
+          },
+          disposable_income: {
+            total_disposable_income: 100,
+            proceeding_types:
+              ineligibleCategory === "disposable_income"
+                ? [ineligible]
+                : [{ ...proceeding, result: "not_calculated" }],
+          },
+          capital: {
+            assessed_capital: 200,
+            ...(ineligibleCategory === "capital"
+              ? { proceeding_types: [ineligible] }
+              : {}),
+          },
+        },
+      };
+      expect(
+        getSummaryTotals(result).map(({ status }) => status),
+      ).to.deep.equal(
+        ["gross_income", "disposable_income", "capital"].map((category) =>
+          category === ineligibleCategory ? "ineligible" : "default",
+        ),
+      );
+    }
   });
 });
