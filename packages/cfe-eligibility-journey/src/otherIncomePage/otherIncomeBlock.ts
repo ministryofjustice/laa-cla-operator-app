@@ -250,7 +250,6 @@ const amountField = (category: OtherIncomeCategory, isPartner: boolean): ReturnT
     attributes: { inputmode: 'decimal' },
     prefix: { text: '£' },
     classes: GovUKUtilityClasses.Input.Width10,
-    visibleWhen: isRelevant,
     dependentWhen: isRelevant,
     validWhen: [
       validation({
@@ -288,7 +287,6 @@ const frequencyField = (category: FrequencyOtherIncomeCategory, isPartner: boole
       },
     },
     items: [...FREQUENCIES],
-    visibleWhen: isRelevant,
     dependentWhen: isRelevant,
     validWhen: [
       validation({

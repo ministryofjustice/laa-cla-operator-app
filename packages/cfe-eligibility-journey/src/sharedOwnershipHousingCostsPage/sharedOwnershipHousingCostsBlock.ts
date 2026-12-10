@@ -148,7 +148,6 @@ const housingBenefitAmountField = GovUKTextInput({
   attributes: { inputmode: 'decimal' },
   prefix: { text: '£' },
   classes: GovUKUtilityClasses.Input.Width10,
-  visibleWhen: HAS_HOUSING_BENEFIT,
   dependentWhen: HAS_HOUSING_BENEFIT,
   validWhen: [
     validation({
@@ -186,7 +185,6 @@ const housingBenefitFrequencyField = GovUKRadioInput({
     },
   },
   items: [...BENEFIT_FREQUENCIES],
-  visibleWhen: HAS_HOUSING_BENEFIT,
   dependentWhen: HAS_HOUSING_BENEFIT,
   validWhen: [
     validation({

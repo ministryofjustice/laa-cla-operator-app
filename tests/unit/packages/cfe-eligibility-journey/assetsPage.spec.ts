@@ -97,8 +97,10 @@ describe('Controlled-work client assets page', () => {
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(assetsFields.bankAccountDispute.visibleWhen).to.not.equal(undefined)
-    expect(assetsFields.investmentsAmount.visibleWhen).to.not.equal(undefined)
-    expect(assetsFields.valuablesAmount.visibleWhen).to.not.equal(undefined)
+    expect(assetsFields.investmentsAmount.dependentWhen).to.not.equal(undefined)
+    expect(assetsFields.valuablesAmount.dependentWhen).to.not.equal(undefined)
+    expect(JSON.stringify(assetsFields.investmentsRelevant.items)).to.include('"code":"investments"')
+    expect(JSON.stringify(assetsFields.valuablesRelevant.items)).to.include('"code":"valuables"')
     expect(assetsBankAccountFieldCodes).to.deep.equal(['amount', 'account_in_dispute'])
   })
 
