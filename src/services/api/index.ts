@@ -5,11 +5,14 @@ import {
   loadCase,
   saveAdaptationDetails,
   getThirdpartyDetails,
+  getFinancialEligibility,
+  updateFinancialEligibility,
 } from "./caseDetailsService.js";
 import {
   savePersonalDetails,
   loadPersonalDetails,
 } from "./personalDetailsService.js";
+import { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesClient.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
@@ -24,6 +27,9 @@ export const apiService = {
   saveAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
+  getFinancialEligibility,
+  updateFinancialEligibility,
+  getBenefitTypeSuggestions,
 
   /* c8 ignore next */
 };
