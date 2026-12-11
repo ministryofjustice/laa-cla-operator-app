@@ -42,7 +42,7 @@
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
                 {% for block in blocks %}
-                    {{ block | safe }}
+                    {{ block.html | safe }}
                 {% endfor %}
             </form>
 

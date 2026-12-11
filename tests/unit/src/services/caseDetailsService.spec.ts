@@ -8,8 +8,9 @@ import {
   saveAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
+  loadCaseEventLogs,
 } from "#src/services/api/index.js";
-import { strict as assert } from "assert";
+import { strict as assert, ok } from "assert";
 import { expect } from "chai";
 import sinon from "sinon";
 
@@ -481,5 +482,38 @@ describe("caseDetailsService", () => {
     // Assert
     expect(result).to.deep.equal(mockResponse.data);
     expect(result.reference).to.equal(mockResponse.data.reference);
+  });
+
+  it("should load case event logs", async () => {
+    // Arrange
+    const mockResponse = {
+      data: [
+        {
+          code: "EVENT123",
+          created: "2024-06-01T12:00:00Z",
+          created_by: "User1",
+          description: "Event description",
+          notes: "Event notes",
+          type: "Event type",
+        },
+        {
+          code: "EVENT124",
+          created: "2024-06-02T12:00:00Z",
+          created_by: "User2",
+          description: "Another event description",
+          notes: "Another event notes",
+          type: "Event type",
+        },
+      ],
+    };
+
+    getStub.resolves(mockResponse);
+
+    // Act
+    const result = await loadCaseEventLogs(axiosMiddlewareStub, "FA-3465-9114");
+
+    // Assert
+    expect(result).to.deep.equal(mockResponse.data);
+    ok(getStub.calledOnce);
   });
 });

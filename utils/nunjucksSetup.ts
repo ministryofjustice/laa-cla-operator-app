@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Application } from "express";
 import { getLatestBuildFile } from "./buildHelper.js";
 import { nunjucksT } from "#src/scripts/helpers/index.js";
+import { formatLongFormDate } from "#src/scripts/helpers/dateFormatter.js";
 
 /**
  * Sets up Nunjucks as the template engine for the given Express application.
@@ -51,6 +52,8 @@ export const nunjucksSetup = (app: Application): nunjucks.Environment => {
 
   // Add global variables
   nunjucksEnv.addGlobal("t", nunjucksT);
+
+  nunjucksEnv.addFilter("mojDate", formatLongFormDate); // required for MOJ Timeline component, to set the style choice
 
   return nunjucksEnv;
 };

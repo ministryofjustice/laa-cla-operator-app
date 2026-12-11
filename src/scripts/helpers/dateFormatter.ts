@@ -8,6 +8,19 @@
 const DATE_PADDING_WIDTH = 2;
 const DATE_PADDING_CHAR = "0";
 
+const FORMAT_OPTIONS_DATE_LONG_PART: Intl.DateTimeFormatOptions = {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/London",
+};
+const FORMAT_OPTIONS_TIME_PART: Intl.DateTimeFormatOptions = {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "Europe/London",
+};
+
 /**
  * Format date for display in table cells and UI components
  * @param {string} dateString ISO date string
@@ -44,4 +57,30 @@ export function dateStringFromThreeFields(
   const paddedMonth = month.padStart(DATE_PADDING_WIDTH, DATE_PADDING_CHAR);
   const paddedDay = day.padStart(DATE_PADDING_WIDTH, DATE_PADDING_CHAR);
   return `${year}-${paddedMonth}-${paddedDay}`;
+}
+
+/**
+ * Format date in long format
+ * @param {string} dateString ISO date string
+ * @returns {string} Formatted date in D MMM YYYY H:MMam/pm format (e.g., "6 January 1986 at 2:01pm")
+ */
+export function formatLongFormDate(dateString: string): string {
+  const date = new Date(dateString);
+
+  if (isNaN(date.getTime())) {
+    return dateString;
+  }
+
+  // Intl.DateTimeFormat handles BST for us
+  const datePart = new Intl.DateTimeFormat(
+    "en-GB",
+    FORMAT_OPTIONS_DATE_LONG_PART,
+  ).format(date);
+
+  const timePart = new Intl.DateTimeFormat(
+    "en-GB",
+    FORMAT_OPTIONS_TIME_PART,
+  ).format(date);
+
+  return `${datePart} at ${timePart}`;
 }

@@ -7,6 +7,7 @@ import type {
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  CaseLogResponse,
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -129,4 +130,23 @@ export async function saveAdaptationDetails(
     : await configuredAxios.post<saveAdaptationDetailsResponse>(url, body);
 
   return response.data;
+}
+
+/**
+ * Load case event logs from the API for a specific case.
+ * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
+ * @param {string} caseId The ID of the case to fetch event logs for.
+ * @returns {Promise<CaseLogResponse[]>} The response containing the case event logs.
+ */
+export async function loadCaseEventLogs(
+  axiosMiddleware: AxiosInstanceWrapper,
+  caseId: string,
+): Promise<CaseLogResponse[]> {
+  return await handleApiCall(async () => {
+    const configuredAxios = configureAxiosInstance(axiosMiddleware);
+    const response = await configuredAxios.get<CaseLogResponse[]>(
+      `/call_centre/api/v1/case/${caseId}/logs/`,
+    );
+    return response.data;
+  }, "Error fetching case logs");
 }

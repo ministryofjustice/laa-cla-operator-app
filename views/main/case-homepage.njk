@@ -30,12 +30,21 @@
             <form method="post" novalidate>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
-                {% for block in blocks %}
-                        {{ block | safe }}
+                {% for entry in blocks %}
+                    {%if not entry.block.properties.attributes.region or entry.block.properties.attributes.region == "lhs" %}
+                        {{ entry.html | safe }}
+                    {% endif %}
                 {% endfor %}
                 
             </form>
             {% block afterForm %} {% endblock %}
+        </div>
+        <div class="govuk-grid-column-one-third">
+            {% for entry in blocks %}
+                {%if entry.block.properties.attributes.region == "rhs" %}
+                    {{ entry.html | safe }}
+                {% endif %}
+            {% endfor %}
         </div>
     </div>
 {% endblock %}
