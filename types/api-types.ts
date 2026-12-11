@@ -97,3 +97,26 @@ export interface saveAdaptationDetailsResponse {
   callback_preference: boolean;
   no_adaptations_required: boolean | null;
 }
+
+export interface PersonalDetails {
+  reference: string;
+  title: string | null;
+  full_name: string;
+  postcode: string;
+  street: string;
+  mobile_phone: string;
+  home_phone: string;
+  email: string;
+  dob: {
+    month: string;
+    day: string;
+    year: string;
+  };
+  ni_number: string;
+  contact_for_research: boolean;
+  contact_for_research_methods: string[];
+  safe_to_contact: string;
+  vulnerable_user: boolean;
+  has_diversity: boolean;
+  announce_call: boolean;
+}

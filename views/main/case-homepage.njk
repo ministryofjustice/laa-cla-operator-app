@@ -19,6 +19,12 @@
       </div>
         </div>
       </div>
+
+    {% for entry in blocks %}
+      {% if entry.block.properties.metadata and entry.block.properties.metadata.region == "pageHeader" %}
+        {{ entry.html | safe }}
+      {% endif %}
+    {% endfor %}
 {% endblock %}
 
 {% block content %}
@@ -30,8 +36,10 @@
             <form method="post" novalidate>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
-                {% for block in blocks %}
-                        {{ block | safe }}
+                {% for entry in blocks %}
+                    {% if not entry.block.properties.metadata or entry.block.properties.metadata.region != "pageHeader" %}
+                        {{ entry.html | safe }}
+                    {% endif %}
                 {% endfor %}
                 
             </form>

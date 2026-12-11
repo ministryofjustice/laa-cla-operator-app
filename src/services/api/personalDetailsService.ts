@@ -1,4 +1,5 @@
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
+import type { PersonalDetails } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
 /**
@@ -11,10 +12,10 @@ import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 export async function loadPersonalDetails(
   axiosMiddleware: AxiosInstanceWrapper,
   caseId: string,
-): Promise<Record<string, unknown>> {
+): Promise<PersonalDetails> {
   return await handleApiCall(async () => {
     const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    const response = await configuredAxios.get<Record<string, unknown>>(
+    const response = await configuredAxios.get<PersonalDetails>(
       `/call_centre/api/v1/case/${caseId}/personal_details/`,
     );
     return response.data;
