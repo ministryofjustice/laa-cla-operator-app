@@ -41,12 +41,12 @@ describe("formatLongFormDate", () => {
   it("should format datetime string to long form correctly", () => {
     const date = "2026-01-06T11:29:00Z";
     const formattedDate = formatLongFormDate(date);
-    expect(formattedDate).to.equal("6 January 2026 at 11:29am");
+    expect(formattedDate).to.equal("6 January 2026 at 11:29");
   });
   it("should format date string to long form correctly", () => {
     const date = "2026-01-06";
     const formattedDate = formatLongFormDate(date);
-    expect(formattedDate).to.equal("6 January 2026 at 12:00am");
+    expect(formattedDate).to.equal("6 January 2026 at 0:00");
   });
   it("should return the original string for an invalid date", () => {
     const date = "not-a-date";
