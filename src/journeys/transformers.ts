@@ -102,7 +102,6 @@ export const Transformers = {
   CaseLogCodeToLabel: transformers.register(
     "CaseLogCodeToLabel",
     (deps) => (log: CaseLogResponse) => {
-      console.log("Case Log: ", log);
       const mapping: Record<string, string> = {
         CASE_CREATED: "Client case created",
         DIAGNOSIS_CREATED: "Scoping",

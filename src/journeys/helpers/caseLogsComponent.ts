@@ -14,9 +14,9 @@ import {
 import { GovUKHeading } from "@ministryofjustice/hmpps-forge/govuk-components";
 
 export const caseLogsComponent = CollectionBlock({
-    attributes: {
-      "region": "rhs",
-    },
+  attributes: {
+    region: "rhs",
+  },
   collection: [
     GovUKHeading({
       size: "m",

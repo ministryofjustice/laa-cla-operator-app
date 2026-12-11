@@ -17,7 +17,7 @@ const FORMAT_OPTIONS_DATE_LONG_PART: Intl.DateTimeFormatOptions = {
 const FORMAT_OPTIONS_TIME_PART: Intl.DateTimeFormatOptions = {
   hour: "numeric",
   minute: "2-digit",
-  hour12: true,
+  hour12: false,
   timeZone: "Europe/London",
 };
 
@@ -77,12 +77,10 @@ export function formatLongFormDate(dateString: string): string {
     FORMAT_OPTIONS_DATE_LONG_PART,
   ).format(date);
 
-  const timePart = new Intl.DateTimeFormat("en-GB", FORMAT_OPTIONS_TIME_PART)
-    .format(date)
-    .replace(" am", "am")
-    .replace(" pm", "pm")
-    .replace("\u202Fam", "am")
-    .replace("\u202Fpm", "pm");
+  const timePart = new Intl.DateTimeFormat(
+    "en-GB",
+    FORMAT_OPTIONS_TIME_PART,
+  ).format(date);
 
   return `${datePart} at ${timePart}`;
 }

@@ -17,7 +17,7 @@ export const clientCaseStep = step({
   },
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
-  blocks: [caseLogsComponent,caseDetailsBlock],
+  blocks: [caseLogsComponent, caseDetailsBlock],
   onAccess: [
     access({
       when: Data("case.thirdparty_details").match(Condition.IsRequired()),
