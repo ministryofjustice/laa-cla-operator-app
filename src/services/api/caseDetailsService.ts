@@ -1,4 +1,5 @@
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
+import { isAxiosError } from "axios";
 import type {
   CaseDetails,
   GetAllCasesResponse,
@@ -7,6 +8,7 @@ import type {
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  EventCodesResponse,
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -129,4 +131,57 @@ export async function saveAdaptationDetails(
     : await configuredAxios.post<saveAdaptationDetailsResponse>(url, body);
 
   return response.data;
+}
+
+/**
+ * Loads the event codes for a given event key.
+ * @param {AxiosInstanceWrapper} axiosMiddleware - The Axios instance wrapper used to make the API call.
+ * @param {string} eventKey - The event key for which to load event codes.
+ * @returns {Promise<EventCodesResponse[]>} The list of event codes for the given event key.
+ */
+export async function loadEventCodes(
+  axiosMiddleware: AxiosInstanceWrapper,
+  eventKey: string,
+): Promise<EventCodesResponse[]> {
+  const configuredAxios = configureAxiosInstance(axiosMiddleware);
+  const url = `/call_centre/api/v1/event/${eventKey}/`;
+
+  const response = await configuredAxios.get<EventCodesResponse[]>(url);
+  return response.data;
+}
+
+/**
+ * Suspends a case with the given event code and notes.
+ * @param {AxiosInstanceWrapper} axiosMiddleware - The Axios instance wrapper used to make the API call.
+ * @param {string} caseId - The ID of the case to suspend.
+ * @param {string} eventCode - The event code for the suspension.
+ * @param {string} notes - Additional notes for the suspension.
+ */
+export async function suspendCase(
+  axiosMiddleware: AxiosInstanceWrapper,
+  caseId: string,
+  eventCode: string,
+  notes: string,
+): Promise<void> {
+  const configuredAxios = configureAxiosInstance(axiosMiddleware);
+  const url = `/call_centre/api/v1/case/${caseId}/suspend/`;
+  try {
+    await configuredAxios.post(url, { event_code: eventCode, notes });
+  } catch (error) {
+    let message = "Unknown error";
+    if (error instanceof Error && isAxiosError<unknown>(error)) {
+      const data = error.response?.data;
+      if (
+        typeof data === "object" &&
+        data !== null &&
+        "event_code" in data &&
+        Array.isArray(data.event_code)
+      ) {
+        ({
+          event_code: [message],
+        } = data);
+      }
+    }
+    throw new Error(message, { cause: error });
+  }
 }

@@ -10,3 +10,10 @@ export const INTERNAL_USERS: readonly string[] = [
   "Civil Legal Advice - Contract Manager",
   /* c8 ignore next */
 ];
+
+export const EVENT_CODES_GROUPS = {
+  discard: "Discard case",
+  interrupted: "Case interrupted",
+  returning_client: "Returning client",
+  escalation: "Escalation",
+};

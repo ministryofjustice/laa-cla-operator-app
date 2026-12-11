@@ -1,4 +1,6 @@
+import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
+import type { EventCodesResponse } from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -96,6 +98,29 @@ export const Transformers = {
       }
       const phone = parsePhoneNumberFromString(value, "GB");
       return phone?.formatNational() ?? value;
+    },
+  ),
+  SuspendCaseItems: transformers.register(
+    "SuspendCaseItems",
+    () => (eventCodes: EventCodesResponse[]) => {
+      const groups = Object.entries(EVENT_CODES_GROUPS);
+
+      for (const event of eventCodes) {
+        if (!groups.some(([group]) => group === event.group)) {
+          throw new Error(`Unknown suspend case group: ${event.group}`);
+        }
+      }
+
+      return groups.flatMap(([group, label]) => {
+        const options = eventCodes
+          .filter((event) => event.group === group)
+          .map((event) => ({
+            value: event.code,
+            text: event.description,
+          }));
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Checking if options array has more than 0 elements to determine if a divider should be added
+        return options.length > 0 ? [{ divider: label }, ...options] : [];
+      });
     },
   ),
 };
