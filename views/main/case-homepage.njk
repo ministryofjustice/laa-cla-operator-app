@@ -13,7 +13,7 @@
       </div>
       
       <div class="govuk-button-group pageHeaderBanner__actions">
-        <a href="#" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Manage case</a>
+        <a href="#" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Edit case status</a>
         <a href="#" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Arrange callback</a>
         <a href="#" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Signpost to other help</a>
       </div>
@@ -30,9 +30,9 @@
             <form method="post" novalidate>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
-                {% for block in blocks %}
-                    {%if not loop.first %}
-                        {{ block | safe }}
+                {% for entry in blocks %}
+                    {%if not entry.block.properties.attributes.region or entry.block.properties.attributes.region == "lhs" %}
+                        {{ entry.html | safe }}
                     {% endif %}
                 {% endfor %}
                 
@@ -40,8 +40,11 @@
             {% block afterForm %} {% endblock %}
         </div>
         <div class="govuk-grid-column-one-third">
-            {{ blocks[0] | safe }}
-            
+            {% for entry in blocks %}
+                {%if entry.block.properties.attributes.region == "rhs" %}
+                    {{ entry.html | safe }}
+                {% endif %}
+            {% endfor %}
         </div>
     </div>
 {% endblock %}

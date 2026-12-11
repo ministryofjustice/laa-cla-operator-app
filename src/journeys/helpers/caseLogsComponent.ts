@@ -13,7 +13,10 @@ import {
 } from "@ministryofjustice/hmpps-forge/core/components";
 import { GovUKHeading } from "@ministryofjustice/hmpps-forge/govuk-components";
 
-export const caseLogsBlocks = CollectionBlock({
+export const caseLogsComponent = CollectionBlock({
+    attributes: {
+      "region": "rhs",
+    },
   collection: [
     GovUKHeading({
       size: "m",

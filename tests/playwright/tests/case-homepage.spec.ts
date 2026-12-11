@@ -2,7 +2,7 @@ import { test, expect } from "../fixtures/index.js";
 import { formatLongFormDate } from "#src/scripts/helpers/dateFormatter.js";
 import { eventLogs } from "../factories/handlers/data/eventLogs.js";
 
-const TEST_AUTH_NEXT_PATH = "/case/ED-0001-0002/case-homepage";
+const TEST_AUTH_NEXT_PATH = "/case/ED-0001-0002/client-details";
 const expectedEventLogs = eventLogs.slice(0, 10).map((event) => ({
   title: event.description,
   author: `by ${event.created_by}`,
@@ -38,9 +38,39 @@ test.describe("case home page", () => {
       "Scope",
       "Financial eligibility",
       "Diversity",
-      "Refer",
+      "Referral",
       "Case history",
     ]);
+  });
+
+  test("navigates between case sections and marks the active tab", async ({
+    page,
+    pages,
+  }) => {
+    const { caseHomePageDetails } = pages;
+    const sections = [
+      { name: "Client's details", path: "client-details" },
+      { name: "Scope", path: "scope" },
+      { name: "Financial eligibility", path: "financial-eligibility" },
+      { name: "Diversity", path: "diversity" },
+      { name: "Referral", path: "refer" },
+      { name: "Case history", path: "case-history" },
+    ];
+
+    for (const section of sections) {
+      const tab = caseHomePageDetails.caseSectionNavigation.getByRole("link", {
+        name: section.name,
+        exact: true,
+      });
+
+      await tab.click();
+      await expect(page).toHaveURL(
+        new RegExp(`/case/ED-0001-0002/${section.path}$`),
+      );
+      await expect(caseHomePageDetails.activeCaseSection).toHaveText(
+        section.name,
+      );
+    }
   });
 
   test("shows client personal details section", async ({ pages }) => {

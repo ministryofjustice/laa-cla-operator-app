@@ -53,7 +53,7 @@ export const addressLookupStep2 = step({
         effects: [InboundCallEffects.SaveAddressLookup()],
         next: [
           redirect({
-            goto: Format("/case/%1/case-homepage", Data("case.reference")),
+            goto: Format("/case/%1/client-details", Data("case.reference")),
           }),
         ],
       },

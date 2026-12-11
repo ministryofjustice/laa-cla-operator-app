@@ -179,7 +179,7 @@ const createApp = async (): Promise<express.Application> => {
   };
 
   app.use(express.urlencoded({ extended: true }));
-  app.use("/", createExpressRouter(forge, { nunjucksEnv }));
+  app.use("/", createExpressRouter(forge, { nunjucksEnv, includeBlockData: true }));
 
   // Register last to catch errors from routes, controllers, and services.
   setupGlobalErrorHandler(app);

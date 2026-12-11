@@ -4,21 +4,20 @@ import {
   Data,
   Condition,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
-import { caseHomepageBlock } from "./block.js";
-import { caseLogsBlocks } from "./blocks/caseLogsBlock.js";
+import { caseDetailsBlock } from "./block.js";
+import { caseLogsComponent } from "#src/journeys/helpers/caseLogsComponent.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
 export const clientCaseStep = step({
   code: "client-case-details",
-  path: "/case-homepage",
+  path: "/client-details",
   title: "Client Homepage",
   data: {
     placeHolderText: "XXXXX TBD",
   },
-
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
-  blocks: [caseLogsBlocks, caseHomepageBlock],
+  blocks: [caseLogsComponent,caseDetailsBlock],
   onAccess: [
     access({
       when: Data("case.thirdparty_details").match(Condition.IsRequired()),
