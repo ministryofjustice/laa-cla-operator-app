@@ -147,7 +147,6 @@ export async function loadEventCodes(
   const url = `/call_centre/api/v1/event/${eventKey}/`;
 
   const response = await configuredAxios.get<EventCodesResponse[]>(url);
-  console.log(`Event codes for event key ${eventKey}:`, response.data);
   return response.data;
 }
 
@@ -166,10 +165,6 @@ export async function suspendCase(
 ): Promise<void> {
   const configuredAxios = configureAxiosInstance(axiosMiddleware);
   const url = `/call_centre/api/v1/case/${caseId}/suspend/`;
-  console.log(
-    `Suspending1 case ${caseId} with event code ${eventCode} and notes: ${notes}`,
-    { event_code: eventCode, notes },
-  );
   try {
     await configuredAxios.post(url, { event_code: eventCode, notes });
   } catch (error) {
@@ -180,9 +175,11 @@ export async function suspendCase(
         typeof data === "object" &&
         data !== null &&
         "event_code" in data &&
-        typeof data.event_code === "string"
+        Array.isArray(data.event_code)
       ) {
-        ({ event_code: message } = data);
+        ({
+          event_code: [message],
+        } = data);
       }
     }
     throw new Error(message, { cause: error });

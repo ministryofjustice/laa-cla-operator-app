@@ -33,7 +33,9 @@ export const suspendCaseStep = step({
         effects: [InboundCallEffects.SuspendCase()],
         next: [
           redirect({
-            when: Data("suspendCaseSucceeded").match(Condition.Equals(true)),
+            when: Data("suspendCaseErrorMessage").not.match(
+              Condition.IsRequired(),
+            ),
             goto: Format("/case/%1", Data("case.reference")),
           }),
         ],

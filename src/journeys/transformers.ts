@@ -104,7 +104,6 @@ export const Transformers = {
     "SuspendCaseItems",
     () => (eventCodes: EventCodesResponse[]) => {
       const groups = Object.entries(EVENT_CODES_GROUPS);
-      console.log("Event codes", eventCodes);
 
       for (const event of eventCodes) {
         if (!groups.some(([group]) => group === event.group)) {
