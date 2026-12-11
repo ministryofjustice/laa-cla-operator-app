@@ -54,9 +54,10 @@ const clientPersonalDetailsBlock = CollectionBlock({
         ...toRows({
           label: "Safe to call?",
           enterLabel: "Enter safe to call",
-          value: Data("placeHolderText"),
+          value: Data("personalDetails.safe_to_contact"),
           valueKey: "html",
           link: clientDetailsUrl("safeToCall"),
+          transformer: Transformers.SafeToCallText(),
         }),
         ...toRows({
           label: "Withheld numbers accepted?",

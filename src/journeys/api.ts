@@ -6,6 +6,7 @@ import type {
   SearchCasesResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  PersonalDetails,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
 
@@ -25,7 +26,11 @@ export interface CaseApiService {
   loadPersonalDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
-  ) => Promise<Record<string, unknown>>;
+  ) => Promise<PersonalDetails>;
+  loadAdaptationDetails: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<saveAdaptationDetailsParams>;
   getThirdpartyDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,

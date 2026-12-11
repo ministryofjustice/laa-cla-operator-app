@@ -39,6 +39,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const createCase = sinon.stub().resolves({ reference: "FA-1" });
     const saveAdaptationDetails = sinon.stub().resolves({});
     const getThirdpartyDetails = sinon.stub().resolves({});
+    const loadAdaptationDetails = sinon.stub().resolves({});
 
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
@@ -49,6 +50,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         loadCase,
         loadPersonalDetails,
         saveAdaptationDetails,
+        loadAdaptationDetails,
         getThirdpartyDetails,
       },
       postCodeApi: new PostcodeLookupService(),
@@ -79,6 +81,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         loadCase: sinon.stub(),
         loadPersonalDetails: sinon.stub(),
         saveAdaptationDetails: sinon.stub(),
+        loadAdaptationDetails: sinon.stub(),
         getThirdpartyDetails: sinon.stub(),
       },
       postCodeApi: new PostcodeLookupService(),

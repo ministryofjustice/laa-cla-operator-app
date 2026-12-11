@@ -78,6 +78,7 @@ export interface InboundCallEffectShape {
   SearchCasesPagination: () => EffectFunctionExpr;
   CreateCase: () => EffectFunctionExpr;
   AdaptationEffects: () => EffectFunctionExpr;
+  LoadAdaptationDetails: () => EffectFunctionExpr;
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
@@ -202,6 +203,16 @@ export const InboundCallEffectsImplementation: Record<
     } catch {
       context.setData("adaptationDetailsSaved", false);
     }
+  },
+
+  LoadAdaptationDetails: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+    const adaptation = await deps.caseApi.loadAdaptationDetails(
+      authenticatedAxiosState,
+      _case.reference,
+    );
+    context.setData("adaptationDetails", adaptation);
   },
 
   /**
@@ -430,6 +441,10 @@ export const InboundCallEffects: InboundCallEffectShape = {
   AdaptationEffects: InboundCallEffectsRegistry.register(
     "AdaptationEffects",
     InboundCallEffectsImplementation.AdaptationEffects,
+  ),
+  LoadAdaptationDetails: InboundCallEffectsRegistry.register(
+    "LoadAdaptationDetails",
+    InboundCallEffectsImplementation.LoadAdaptationDetails,
   ),
   SetAgentName: InboundCallEffectsRegistry.register(
     "SetAgentName",

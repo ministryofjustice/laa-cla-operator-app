@@ -3,17 +3,21 @@ import {
   getAllCases,
   searchCases,
   loadCase,
-  saveAdaptationDetails,
   getThirdpartyDetails,
 } from "./caseDetailsService.js";
 import {
   savePersonalDetails,
   loadPersonalDetails,
 } from "./personalDetailsService.js";
+import {
+  saveAdaptationDetails,
+  loadAdaptationDetails,
+} from "./adaptationDetailsService.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
 export * from "./personalDetailsService.js";
+export * from "./adaptationDetailsService.js";
 
 export const apiService = {
   getAllCases,
@@ -22,6 +26,7 @@ export const apiService = {
   createCase,
   loadCase,
   saveAdaptationDetails,
+  loadAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
 
