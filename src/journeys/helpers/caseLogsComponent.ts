@@ -36,7 +36,7 @@ export const caseLogsComponent = CollectionBlock({
     HtmlBlock({
       visibleWhen: Data("caseHomepageEventLogs").match(Condition.IsRequired()),
       content: Format(
-        `<a class="govuk-link" href="/case/%1/history">See completed Eevents timeline</a>`,
+        `<a class="govuk-link" href="/case/%1/history">View full timeline</a>`,
         Data("case.id"),
       ),
     }),
