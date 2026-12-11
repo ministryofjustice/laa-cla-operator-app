@@ -1,6 +1,6 @@
 import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
-import { EventCodesResponse } from "#types/api-types.js";
+import type { EventCodesResponse } from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -119,7 +119,7 @@ export const Transformers = {
             value: event.code,
             text: event.description,
           }));
-
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Checking if options array has more than 0 elements to determine if a divider should be added
         return options.length > 0 ? [{ divider: label }, ...options] : [];
       });
     },

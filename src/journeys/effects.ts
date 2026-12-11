@@ -82,6 +82,7 @@ export interface InboundCallEffectShape {
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
   LoadEventCodes: (eventCodesParams: EventCodesParams) => EffectFunctionExpr;
+  SuspendCase: () => EffectFunctionExpr;
 }
 
 interface EventCodesParams {
@@ -413,26 +414,60 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+  /**
+   * Implementation of the effect for loading event codes based on the given parameters.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {EffectFunctionContext} context - The effect function bound to dependencies.
+   */
   LoadEventCodes:
     (deps: Deps) =>
     async (
       context: EffectFunctionContext,
       eventCodesParams?: EventCodesParams,
     ) => {
-      if (eventCodesParams == null) {
+      // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCodesParams is not truthy
+      if (!eventCodesParams) {
         throw new Error("Event key is required");
       }
       let eventCodes = await deps.caseApi.loadEventCodes(
         getAuthenticatedAxios(context),
-        eventCodesParams?.eventKey,
+        eventCodesParams.eventKey,
       );
-      if (eventCodesParams?.excludeEventCodes) {
+      const { excludeEventCodes } = eventCodesParams;
+      if (excludeEventCodes !== undefined) {
         eventCodes = eventCodes.filter(
-          (event) => !eventCodesParams?.excludeEventCodes?.includes(event.code),
+          (event) => !excludeEventCodes.includes(event.code),
         );
       }
       context.setData("eventCodes", eventCodes);
     },
+  /**
+   * Implementation of the effect for suspending a case with the given event code and notes.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {EffectFunctionContext} context - The effect function bound to dependencies.
+   */
+  SuspendCase: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+    const eventCode = context.getPostData<string>("code");
+    const notes = context.getPostData<string>("notes") ?? "";
+    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCode is not truthy
+    if (!eventCode) {
+      throw new Error("Event code is required");
+    }
+    try {
+      await deps.caseApi.suspendCase(
+        authenticatedAxiosState,
+        _case.reference,
+        eventCode,
+        notes,
+      );
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      context.setData("suspendCaseErrorMessage", errorMessage);
+    }
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -497,5 +532,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadEventCodes: InboundCallEffectsRegistry.register(
     "LoadEventCodes",
     InboundCallEffectsImplementation.LoadEventCodes,
+  ),
+  SuspendCase: InboundCallEffectsRegistry.register(
+    "SuspendCase",
+    InboundCallEffectsImplementation.SuspendCase,
   ),
 };

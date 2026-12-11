@@ -13,11 +13,28 @@ import {
   validation,
   Condition,
   Self,
+  Transformer,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { Transformers } from "#src/journeys/transformers.js";
 
 export const suspendCaseBlocks = CollectionBlock({
   collection: [
+    HtmlBlock({
+      classes: "govuk-error-summary",
+      attributes: { role: "alert" },
+      visibleWhen: Data("suspendCaseErrorMessage").match(
+        Condition.IsRequired(),
+      ),
+      content: Format(
+        `
+    <h2 class="govuk-error-summary__title">There is a problem</h2>
+    <div class="govuk-error-summary__body">
+      <p>%1</p>
+    </div>
+  `,
+        Data("suspendCaseErrorMessage").pipe(Transformer.String.EscapeHtml()),
+      ),
+    }),
     GovUKRadioInput({
       classes: "suspend-case-codes",
       code: "code",

@@ -52,4 +52,10 @@ export interface CaseApiService {
     axiosMiddleware: AxiosInstanceWrapper,
     eventKey: string,
   ) => Promise<EventCodesResponse[]>;
+  suspendCase: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    eventCode: string,
+    notes: string,
+  ) => Promise<void>;
 }

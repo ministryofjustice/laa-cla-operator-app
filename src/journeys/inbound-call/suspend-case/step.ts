@@ -2,11 +2,14 @@ import {
   step,
   access,
   submit,
+  redirect,
+  Data,
+  Condition,
+  Format,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { suspendCaseBlocks } from "./block.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
-// Step 3: Add new client if clicked on "Start a new case"
 export const suspendCaseStep = step({
   code: "suspend-case",
   path: "suspend",
@@ -22,11 +25,19 @@ export const suspendCaseStep = step({
       ],
     }),
   ],
-  //   view: { template: "main/form.njk" },
   blocks: [suspendCaseBlocks],
   onSubmission: [
     submit({
       validate: true,
+      onValid: {
+        effects: [InboundCallEffects.SuspendCase()],
+        next: [
+          redirect({
+            when: Data("suspendCaseSucceeded").match(Condition.Equals(true)),
+            goto: Format("/case/%1", Data("case.reference")),
+          }),
+        ],
+      },
     }),
   ],
 });
