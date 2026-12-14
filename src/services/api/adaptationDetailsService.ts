@@ -31,7 +31,7 @@ export async function saveAdaptationDetails(
 }
 
 /**
- *
+ * Loads a client's adaptation details for a case.
  * @param {AxiosInstanceWrapper} axiosMiddleware Axios instance wrapper
  * @param {string} caseId Case ID
  * @returns {Promise<AdaptationDetailsResponse>} Adaptation details
@@ -39,9 +39,9 @@ export async function saveAdaptationDetails(
 export async function loadAdaptationDetails(
   axiosMiddleware: AxiosInstanceWrapper,
   caseId: string,
-) {
+): Promise<AdaptationDetailsResponse> {
   const configuredAxios = configureAxiosInstance(axiosMiddleware);
-  const response = await configuredAxios.get(
+  const response = await configuredAxios.get<AdaptationDetailsResponse>(
     `/call_centre/api/v1/case/${caseId}/adaptation_details/`,
   );
   return response.data;

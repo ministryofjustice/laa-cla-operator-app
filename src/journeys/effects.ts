@@ -205,6 +205,11 @@ export const InboundCallEffectsImplementation: Record<
     }
   },
 
+  /**
+   * Load adaptation details
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
   LoadAdaptationDetails:
     (deps: Deps) => async (context: EffectFunctionContext) => {
       const _case = getCase(context);

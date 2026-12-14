@@ -1,9 +1,6 @@
 import { MOJBadge } from "@ministryofjustice/hmpps-forge/moj-components";
-import {
-  ChainableRef,
-  match,
-  Data,
-} from "@ministryofjustice/hmpps-forge/core/authoring";
+import type { ChainableRef } from "@ministryofjustice/hmpps-forge/core/authoring";
+import { match, Data } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
 
 type BadgeSource = "personalDetails" | "adaptationDetails" | "caseData";
@@ -64,11 +61,18 @@ const badges: BadgeDefinition[] = [
   },
 ];
 
+/**
+ * Builds homepage badges with visibility conditions from case data.
+ * @param {ChainableRef} personalDetails - Reference to the client's personal details.
+ * @param {ChainableRef} adaptationDetails - Reference to the client's adaptation details.
+ * @param {ChainableRef} caseData - Reference to the case details.
+ * @returns {Array<ReturnType<typeof MOJBadge>>} The conditional badge components.
+ */
 const displayBadges = (
   personalDetails: ChainableRef,
   adaptationDetails: ChainableRef,
   caseData: ChainableRef,
-) => {
+): Array<ReturnType<typeof MOJBadge>> => {
   const sources: Record<BadgeSource, ChainableRef> = {
     personalDetails,
     adaptationDetails,
