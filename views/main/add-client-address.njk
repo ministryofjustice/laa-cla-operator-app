@@ -17,8 +17,8 @@
             <form method="post" novalidate>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
-                {% for block in blocks %}
-                    {{ block | safe }}
+                {% for entry in blocks %}
+                    {{ entry.html | safe }}
                 {% endfor %}
             </form>
         </div>
