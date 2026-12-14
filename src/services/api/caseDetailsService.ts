@@ -103,5 +103,3 @@ export async function createCase(
     return response.data;
   }, "Error creating case");
 }
-
-

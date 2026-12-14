@@ -1,7 +1,7 @@
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import type {
   saveAdaptationDetailsParams,
-  saveAdaptationDetailsResponse,
+  AdaptationDetailsResponse,
 } from "#types/api-types.js";
 import { configureAxiosInstance } from "./baseApiService.js";
 
@@ -12,30 +12,37 @@ import { configureAxiosInstance } from "./baseApiService.js";
  * @param {boolean} isUpdate Whether to create (POST) or update (PATCH) the adaptation details.
  * @param {string} caseId The ID of the case the adaptation details belong to.
  * @param {saveAdaptationDetailsParams} body The adaptation details payload to send.
- * @returns {Promise<saveAdaptationDetailsResponse>} The saved adaptation details.
+ * @returns {Promise<AdaptationDetailsResponse>} The saved adaptation details.
  */
 export async function saveAdaptationDetails(
   axiosMiddleware: AxiosInstanceWrapper,
   isUpdate: boolean,
   caseId: string,
   body: saveAdaptationDetailsParams,
-): Promise<saveAdaptationDetailsResponse> {
+): Promise<AdaptationDetailsResponse> {
   const configuredAxios = configureAxiosInstance(axiosMiddleware);
   const url = `/call_centre/api/v1/case/${caseId}/adaptation_details/`;
 
   const response = isUpdate
-    ? await configuredAxios.patch<saveAdaptationDetailsResponse>(url, body)
-    : await configuredAxios.post<saveAdaptationDetailsResponse>(url, body);
+    ? await configuredAxios.patch<AdaptationDetailsResponse>(url, body)
+    : await configuredAxios.post<AdaptationDetailsResponse>(url, body);
 
   return response.data;
 }
 
-
+/**
+ *
+ * @param {AxiosInstanceWrapper} axiosMiddleware Axios instance wrapper
+ * @param {string} caseId Case ID
+ * @returns {Promise<AdaptationDetailsResponse>} Adaptation details
+ */
 export async function loadAdaptationDetails(
   axiosMiddleware: AxiosInstanceWrapper,
   caseId: string,
 ) {
   const configuredAxios = configureAxiosInstance(axiosMiddleware);
-  const response = await configuredAxios.get(`/call_centre/api/v1/case/${caseId}/adaptation_details/`);
+  const response = await configuredAxios.get(
+    `/call_centre/api/v1/case/${caseId}/adaptation_details/`,
+  );
   return response.data;
 }

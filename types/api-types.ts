@@ -86,7 +86,7 @@ export interface saveAdaptationDetailsParams {
   no_adaptations_required?: boolean | null;
 }
 
-export interface saveAdaptationDetailsResponse {
+export interface AdaptationDetailsResponse {
   bsl_webcam: boolean;
   minicom: boolean;
   text_relay: boolean;

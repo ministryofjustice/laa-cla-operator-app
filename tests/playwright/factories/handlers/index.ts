@@ -21,6 +21,27 @@ export const handlers = [
       results: [],
     }),
   ),
+  http.get("*/call_centre/api/v1/case/ED-0001-0010", () =>
+    HttpResponse.json({
+      reference: "ED-0001-0010",
+      personal_details: "PDR-001",
+      adaptation_details: "ADR-001",
+      thirdparty_details: null,
+    }),
+  ),
+  http.get("*/call_centre/api/v1/case/ED-0001-0010/adaptation_details/", () =>
+    HttpResponse.json({
+      reference: "ADR-001",
+      no_adaptations_required: false,
+      language: "WELSH",
+      bsl_webcam: false,
+      minicom: false,
+      text_relay: false,
+      skype_webcam: false,
+      notes: "",
+      callback_preference: false,
+    }),
+  ),
   http.get<{ caseId: string }>(
     "*/call_centre/api/v1/case/:caseId",
     ({ params }) =>
