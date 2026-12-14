@@ -21,6 +21,7 @@ import { devInfo } from "#src/scripts/helpers/devLogger.js";
 import { destroySession } from "#src/helpers/session.js";
 import { SilasService } from "#src/services/api/silasService.js";
 import { EMPTY_LENGTH } from "#src/constants.js";
+import { Alert } from "#types/alerts-types.js";
 
 const DEFAULT_TIMEOUT = 5000;
 
@@ -303,5 +304,30 @@ export const setAuthStatus = (
   res.locals.userEmail = account?.username ?? null;
   res.locals.userName = account?.name ?? null;
 
+  next();
+};
+
+/**
+ * Middleware that sets up alerts in the session and exposes a function to pop them to response locals.
+ * @param {Request} req - Express request object.
+ * @param {Response} res - Express response object.
+ * @param {NextFunction} next - Express next function.
+ */
+export const setupAlerts = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void => {
+  req.session.alerts ??= [];
+  /**
+   * Get alerts from the session and unset them afterwards
+   * @returns {Alert[]} - List of alerts
+   */
+  res.locals.popAlerts = () => {
+    //eslint-disable-next-line @typescript-eslint/prefer-destructuring -- Using destructuring to get alerts from session
+    const {alerts = []} = req.session;
+    delete req.session.alerts;
+    return alerts;
+  };
   next();
 };

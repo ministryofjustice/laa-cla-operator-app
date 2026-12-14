@@ -14,7 +14,7 @@ import {
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { CaseDetails } from "#types/api-types.js";
 import type { InboundCallContext } from "./types.js";
-import type { Session } from "express-session";
+import type { Session, SessionData } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
 import { ZERO } from "#src/constants.js";
 
@@ -466,7 +466,24 @@ export const InboundCallEffectsImplementation: Record<
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       context.setData("suspendCaseErrorMessage", errorMessage);
+      return;
     }
+
+    //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- getting session from context
+    const session = context.getSession() as
+      (Session & Partial<SessionData>) | undefined;
+
+    //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if session alerts is initialized
+    if (!session?.alerts) {
+      throw new Error("Session alerts are not initialized");
+    }
+    session.alerts.push({
+      variant: "success",
+      title: "",
+      showTitleAsHeading: false,
+      dismissible: true,
+      text: "Case status updated",
+    });
   },
 };
 

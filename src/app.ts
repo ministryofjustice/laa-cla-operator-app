@@ -36,6 +36,7 @@ import {
   axiosMiddleware,
   requireAuth,
   setAuthStatus,
+  setupAlerts,
 } from "./middleware/apiMiddleware.js";
 import { PostcodeLookupService } from "./services/postcodeLookup.js";
 
@@ -58,6 +59,7 @@ const createApp = async (): Promise<express.Application> => {
   // Set up cookie security for sessions
   app.set("trust proxy", TRUST_FIRST_PROXY);
   app.use(session(await buildSessionConfig(config)));
+  app.use(setupAlerts);
 
   app.use(requireAuth);
   app.use(axiosMiddleware);
