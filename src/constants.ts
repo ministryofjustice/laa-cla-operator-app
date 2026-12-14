@@ -11,9 +11,11 @@ export const INTERNAL_USERS: readonly string[] = [
   /* c8 ignore next */
 ];
 
+/* c8 ignore start */
 export const EVENT_CODES_GROUPS = {
   discard: "Discard case",
   interrupted: "Case interrupted",
   returning_client: "Returning client",
   escalation: "Escalation",
 };
+/* c8 ignore stop */

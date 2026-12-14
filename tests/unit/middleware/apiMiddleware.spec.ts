@@ -8,6 +8,7 @@ import {
   setAuthStatus,
   axiosMiddleware,
   createApiMiddleware,
+  setupAlerts,
 } from "#src/middleware/apiMiddleware.js";
 import { SilasService } from "#src/services/api/silasService.js";
 import { MS_PER_SECOND } from "#src/constants.js";
@@ -398,5 +399,26 @@ describe("setAuthStatus", () => {
     assert.equal(res.locals.isAuthenticated, true);
     assert.equal(res.locals.userEmail, "user@example.com");
     assert.equal(res.locals.userName, "User");
+  });
+
+  it("should set alerts on session and expose popAlerts function", () => {
+    const req = {
+      session: {
+        alerts: [{ type: "info", message: "Test alert" }],
+      },
+    } as unknown as Request;
+    const res = { locals: {} as Record<string, unknown> } as Response;
+
+    let nextCalled = false;
+
+    setupAlerts(req, res, () => {
+      nextCalled = true;
+    });
+
+    assert.equal(nextCalled, true);
+    const popAlerts = res.locals.popAlerts as () => { type: string; message: string }[];
+    const alerts = popAlerts();
+    assert.deepEqual(alerts, [{ type: "info", message: "Test alert" }]);
+    assert.deepEqual(req.session.alerts, undefined);
   });
 });
