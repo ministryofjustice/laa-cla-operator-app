@@ -9,7 +9,6 @@ import { caseDetailsBlock } from "./block.js";
 import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 import { homepageBadgesBlock } from "#src/journeys/helpers/homepageBadges.js";
 
-
 export const clientCaseStep = step({
   code: "client-case-details",
   path: "/client-details",
@@ -32,6 +31,6 @@ export const clientCaseStep = step({
     access({
       when: Data("case.adaptation_details").match(Condition.IsRequired()),
       effects: [InboundCallEffects.LoadAdaptationDetails()],
-    })
+    }),
   ],
 });

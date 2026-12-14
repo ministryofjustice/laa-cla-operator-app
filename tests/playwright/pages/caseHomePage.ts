@@ -94,4 +94,8 @@ export class CaseHomePageDetails {
   get thirdPartySection(): Locator {
     return this.page.getByRole("heading", { name: "Third Party Details" });
   }
+
+  get supportBadges(): Locator {
+    return this.page.locator(".moj-badge");
+  }
 }

@@ -205,15 +205,16 @@ export const InboundCallEffectsImplementation: Record<
     }
   },
 
-  LoadAdaptationDetails: (deps: Deps) => async (context: EffectFunctionContext) => {
-    const _case = getCase(context);
-    const authenticatedAxiosState = getAuthenticatedAxios(context);
-    const adaptation = await deps.caseApi.loadAdaptationDetails(
-      authenticatedAxiosState,
-      _case.reference,
-    );
-    context.setData("adaptationDetails", adaptation);
-  },
+  LoadAdaptationDetails:
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      const _case = getCase(context);
+      const authenticatedAxiosState = getAuthenticatedAxios(context);
+      const adaptation = await deps.caseApi.loadAdaptationDetails(
+        authenticatedAxiosState,
+        _case.reference,
+      );
+      context.setData("adaptationDetails", adaptation);
+    },
 
   /**
    * Store the signed-in agent name in step data for UI rendering.
