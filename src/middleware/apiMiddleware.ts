@@ -325,7 +325,7 @@ export const setupAlerts = (
    */
   res.locals.popAlerts = () => {
     //eslint-disable-next-line @typescript-eslint/prefer-destructuring -- Using destructuring to get alerts from session
-    const {alerts = []} = req.session;
+    const { alerts = [] } = req.session;
     delete req.session.alerts;
     return alerts;
   };

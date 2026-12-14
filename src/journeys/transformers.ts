@@ -1,6 +1,6 @@
 import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
-import type { EventCodesResponse } from "#types/api-types.js";
+import type { CaseDetails, EventCodesResponse } from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -102,8 +102,9 @@ export const Transformers = {
   ),
   SuspendCaseItems: transformers.register(
     "SuspendCaseItems",
-    () => (eventCodes: EventCodesResponse[]) => {
+    () => (eventCodes: EventCodesResponse[], _case: CaseDetails) => {
       const groups = Object.entries(EVENT_CODES_GROUPS);
+      console.log(_case);
 
       for (const event of eventCodes) {
         if (!groups.some(([group]) => group === event.group)) {
@@ -113,6 +114,15 @@ export const Transformers = {
 
       return groups.flatMap(([group, label]) => {
         const options = eventCodes
+          .filter((event) => {
+            if (
+              _case.provider === null &&
+              ["RDSP", "SAME"].includes(event.code)
+            ) {
+              return false;
+            }
+            return event.group === group;
+          })
           .filter((event) => event.group === group)
           .map((event) => ({
             value: event.code,

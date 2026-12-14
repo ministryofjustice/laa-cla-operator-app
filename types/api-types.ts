@@ -29,6 +29,7 @@ export interface CaseDetails {
   is_urgent: boolean;
   organisation_name: string | null;
   adaptation_details?: string | null;
+  provider?: string | null;
 }
 
 export interface ThirdPartyDetails {

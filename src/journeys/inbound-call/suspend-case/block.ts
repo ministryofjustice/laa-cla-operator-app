@@ -44,7 +44,9 @@ export const suspendCaseBlocks = CollectionBlock({
           classes: "govuk-fieldset__legend--s",
         },
       },
-      items: Data("eventCodes").pipe(Transformers.SuspendCaseItems()),
+      items: Data("eventCodes").pipe(
+        Transformers.SuspendCaseItems(Data("case")),
+      ),
       validWhen: [
         validation({
           condition: Self().match(Condition.IsRequired()),
