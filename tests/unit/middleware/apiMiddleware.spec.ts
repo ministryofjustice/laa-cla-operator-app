@@ -416,7 +416,10 @@ describe("setAuthStatus", () => {
     });
 
     assert.equal(nextCalled, true);
-    const popAlerts = res.locals.popAlerts as () => { type: string; message: string }[];
+    const popAlerts = res.locals.popAlerts as () => {
+      type: string;
+      message: string;
+    }[];
     const alerts = popAlerts();
     assert.deepEqual(alerts, [{ type: "info", message: "Test alert" }]);
     assert.deepEqual(req.session.alerts, undefined);

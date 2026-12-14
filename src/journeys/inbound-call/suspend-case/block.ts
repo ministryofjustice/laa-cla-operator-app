@@ -2,6 +2,7 @@ import {
   GovUKRadioInput,
   GovUKTextareaInput,
   GovUKButton,
+  GovUKButtonGroup,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
 import {
   CollectionBlock,
@@ -61,14 +62,20 @@ export const suspendCaseBlocks = CollectionBlock({
         classes: "govuk-label--s",
       },
     }),
-    GovUKButton({
-      text: "Submit",
-    }),
-    HtmlBlock({
-      content: Format(
-        "<a class='govuk-link' href='/case/%1'>Cancel</a>",
-        Data("case.reference"),
-      ),
+    GovUKButtonGroup({
+      buttons: [
+        GovUKButton({
+          text: "Submit",
+        }),
+        HtmlBlock({
+          tag: "a",
+          attributes: {
+            class: "govuk-link",
+            href: Format("/case/%1", Data("case.reference")),
+          },
+          content: "Cancel",
+        }),
+      ],
     }),
   ],
 });
