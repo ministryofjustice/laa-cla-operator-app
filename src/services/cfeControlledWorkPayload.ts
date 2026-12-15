@@ -141,7 +141,9 @@ function rowsFor(
   collection: CollectionCode,
 ): readonly unknown[] {
   const [step] = COLLECTION_STEPS.find(([, code]) => code === collection) ?? [];
-  if (step === undefined || !has(assessment, step)) return [];
+  if (step === undefined || !has(assessment, step)) {
+    return [];
+  }
   const {
     collections: { [collection]: rows },
   } = assessment;
@@ -329,8 +331,9 @@ function buildDependants(
     ),
   ];
   const incomes = rowsFor(assessment, KEYS.dependantIncomeCollection);
-  if (incomes.length > people.length)
+  if (incomes.length > people.length) {
     invalidAnswer(KEYS.dependantIncomeCollection);
+  }
 
   return people.map((person, index) => {
     const incomeRow =
@@ -377,9 +380,12 @@ function housingCostsPage(
   assessment: ResolvedAssessment,
 ): HousingCostsPage | undefined {
   if (has(assessment, STEPS.mortgageOrLoanPayment)) return "mortgage_or_loan";
-  if (has(assessment, STEPS.sharedOwnershipHousingCosts))
+  if (has(assessment, STEPS.sharedOwnershipHousingCosts)) {
     return "shared_ownership";
-  if (has(assessment, STEPS.housingCosts)) return "housing_costs";
+  }
+  if (has(assessment, STEPS.housingCosts)) {
+    return "housing_costs";
+  }
   return undefined;
 }
 
@@ -400,8 +406,9 @@ function buildClientRegularTransactions(
     !hasOutgoings &&
     !hasBenefits &&
     housingPage === undefined
-  )
+  ) {
     return undefined;
+  }
 
   const { answers } = assessment;
   return [
@@ -439,8 +446,9 @@ function buildProperties(
         smodApplies,
       )
     : undefined;
-  if (mainHome === undefined && additionalProperties === undefined)
+  if (mainHome === undefined && additionalProperties === undefined) {
     return undefined;
+  }
 
   return {
     main_home: mainHome ?? { ...EMPTY_MAIN_HOME },
@@ -572,8 +580,9 @@ function buildIncomeSections(
   assessment: ResolvedAssessment,
 ): Partial<ControlledWorkCfeAssessmentRequest> {
   const request: Partial<ControlledWorkCfeAssessmentRequest> = {};
-  if (has(assessment, STEPS.dependantDetails))
+  if (has(assessment, STEPS.dependantDetails)) {
     request.dependants = buildDependants(assessment);
+  }
   if (has(assessment, STEPS.income)) {
     const { employment, selfEmployment } = buildEmploymentSections(
       rowsFor(assessment, KEYS.incomeCollection),
@@ -600,12 +609,16 @@ function buildOtherSections(
 ): Partial<ControlledWorkCfeAssessmentRequest> {
   const request: Partial<ControlledWorkCfeAssessmentRequest> = {};
   const regularTransactions = buildClientRegularTransactions(assessment);
-  if (regularTransactions !== undefined)
+  if (regularTransactions !== undefined) {
     request.regular_transactions = regularTransactions;
+  }
   const properties = buildProperties(assessment);
-  if (properties !== undefined) request.properties = properties;
-  if (has(assessment, STEPS.partnerDetails))
+  if (properties !== undefined) {
+    request.properties = properties;
+  }
+  if (has(assessment, STEPS.partnerDetails)) {
     request.partner = buildPartner(assessment);
+  }
   return request;
 }
 
@@ -630,10 +643,11 @@ export function buildControlledWorkCfeAssessmentFromSession(
   const collections: ControlledWorkActiveCollections = {};
   for (const [step, collection] of COLLECTION_STEPS) {
     const rows = casePatterns[step]?.[collection];
-    if (Array.isArray(rows))
+    if (Array.isArray(rows)) {
       collections[collection] = rows.map((row: unknown) =>
         typeof row === "object" && row !== null ? { ...row } : row,
       );
+    }
   }
 
   return buildControlledWorkCfeAssessment({

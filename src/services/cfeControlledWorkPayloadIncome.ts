@@ -103,8 +103,9 @@ export function buildEmploymentSections(
     const field = (name: string): string =>
       `${fields.collection}[${index}].${name}`;
     const { [fields.type]: type } = row;
-    if (typeof type !== "string" || !INCOME_TYPES.has(type))
+    if (typeof type !== "string" || !INCOME_TYPES.has(type)) {
       invalidAnswer(field(fields.type));
+    }
 
     const frequency = translateFrequency(
       EMPLOYMENT_FREQUENCIES,
@@ -355,8 +356,9 @@ export function buildHousingBenefit(
   if (
     page === "mortgage_or_loan" ||
     answers.housing_benefit_relevant !== YES_ANSWER
-  )
+  ) {
     return [];
+  }
   return [
     {
       operation: "credit",
