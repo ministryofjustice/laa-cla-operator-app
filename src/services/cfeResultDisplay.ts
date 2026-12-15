@@ -1,6 +1,8 @@
 import type { CfeAssessmentResponse } from "#src/services/cfeClient.js";
 
 const MIN_REMARK_ITEMS = 1;
+const MAX_CURRENCY_FRACTION_DIGITS = 2;
+const MIN_CURRENCY_FRACTION_DIGITS = 0;
 
 interface CfeBreakdownLine {
   label: string;
@@ -30,8 +32,8 @@ export function getSummaryTotals(
   const currency = new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: "GBP",
-    maximumFractionDigits: 2,
-    minimumFractionDigits: 0,
+    maximumFractionDigits: MAX_CURRENCY_FRACTION_DIGITS,
+    minimumFractionDigits: MIN_CURRENCY_FRACTION_DIGITS,
   });
   const totals = [
     {

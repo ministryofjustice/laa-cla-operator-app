@@ -63,7 +63,9 @@ function moneyText(value: unknown): string | undefined {
   if (typeof value === "number") {
     return Number.isFinite(value) ? String(value) : undefined;
   }
-  if (typeof value !== "string") return undefined;
+  if (typeof value !== "string") {
+    return undefined;
+  }
   return value.trim().replace(/^£/u, "");
 }
 
@@ -119,8 +121,9 @@ export function parseMoney(value: unknown, field: string): number {
   if (
     !Number.isSafeInteger(totalPence) ||
     (parts.negative && totalPence !== NO_PENCE)
-  )
+  ) {
     return invalidAnswer(field);
+  }
   return totalPence / PENCE_PER_POUND;
 }
 
