@@ -48,9 +48,9 @@ export interface CaseApiService {
     body: Record<string, unknown>,
   ) => Promise<saveAdaptationDetailsParams>;
 
-  // saveClientNotes: (
-  //   axiosMiddleware: AxiosInstanceWrapper,
-  //   caseId: string,
-  //   body: Record<string, unknown>,
-  // )=> Promise<void>; 
+  saveClientNotes: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    body: Record<string, unknown>,
+  ) => Promise<CaseDetails>;
 }

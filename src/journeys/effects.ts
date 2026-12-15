@@ -81,7 +81,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
-  // saveClientNote:  () => EffectFunctionExpr;
+  saveClientNotes: () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -407,26 +407,28 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+
   /**
-   * 
-   * @param deps 
-   * @returns 
+   * Implementation of the effect for saving form data to the api
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
    */
+  saveClientNotes: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-  // //Place holder variables now
-  // saveClientNote : (deps: Deps) => async (context:EffectFunctionContext ) => {
+    const clientNote: unknown = context.getAnswer("clientNotes");
 
-  //   const _case = getCase(context);
-  //   const authenticatedAxiosState = getAuthenticatedAxios(context);
+    if (typeof clientNote !== "string" || clientNote.trim() === "") {
+      return;
+    }
 
-  //   await deps.caseApi.saveClientNotes (
-  //      authenticatedAxiosState,  
-  //     _case.reference, 
-  //       {
-  //         "notes": "Hello world"
-  //       },
-  //   );
-  // }
+    await deps.caseApi.saveClientNotes(
+      authenticatedAxiosState,
+      _case.reference,
+      { notes: clientNote },
+    );
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -488,9 +490,8 @@ export const InboundCallEffects: InboundCallEffectShape = {
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
   ),
-
-  // saveClientNote: InboundCallEffectsRegistry.register(
-  //   "saveClientNote", 
-  //   InboundCallEffectsImplementation.saveClientNote,
-  // ),
+  saveClientNotes: InboundCallEffectsRegistry.register(
+    "saveClientNote",
+    InboundCallEffectsImplementation.saveClientNotes,
+  ),
 };

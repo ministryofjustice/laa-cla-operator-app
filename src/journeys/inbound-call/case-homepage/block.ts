@@ -1,31 +1,24 @@
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
-import { GovUKButton,GovUKTextareaInput,GovUKLinkButton } from "@ministryofjustice/hmpps-forge/govuk-components";
-import { MOJSubNavigation } from "@ministryofjustice/hmpps-forge/moj-components";
-
 import {
-  Format,
-  Answer,
-
-} from "@ministryofjustice/hmpps-forge/core/authoring";
+  GovUKButton,
+  GovUKTextareaInput,
+} from "@ministryofjustice/hmpps-forge/govuk-components";
+import { MOJSubNavigation } from "@ministryofjustice/hmpps-forge/moj-components";
 
 export const notesBlock = CollectionBlock({
   collection: [
-   GovUKTextareaInput({
-  code: 'comments',
-  hint: 'Notepad',
-  rows: '8',
-  }), 
-  
- GovUKLinkButton({ text: "Save Notes",
-  href: Format('/cases/%1', Answer('caseId'))
-  }
- ),
-  ]
-})
+    GovUKTextareaInput({
+      code: "clientNotes",
+      hint: "Notepad",
+      rows: "8",
+    }),
+
+    GovUKButton({ text: "Save Notes" }),
+  ],
+});
 
 export const clientHomeBlock = CollectionBlock({
   collection: [
-
     MOJSubNavigation({
       label: "Case sections",
       // TODO: once sections are built add links to real pages

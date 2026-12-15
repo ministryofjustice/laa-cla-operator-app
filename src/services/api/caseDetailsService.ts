@@ -6,9 +6,7 @@ import type {
   SearchCasesResponse,
   saveAdaptationDetailsResponse,
   saveAdaptationDetailsParams,
-  saveClientNotesParams,
   ThirdPartyDetails,
-  saveCaseNotesResponse
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 
@@ -134,25 +132,21 @@ export async function saveAdaptationDetails(
 }
 
 /**
- * 
- * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
- * @param {boolean} isUpdate Whether to create (POST) or update (PATCH) the adaptation details.
- * @param {string} caseId The ID of the case the adaptation details belong to.
- * @returns can get or post new notes to the endpoint
+ * Saves client notes against a call centre case by partially updating it.
+ *
+ * @param {AxiosInstanceWrapper} axiosMiddleware - The axios middleware wrapper used to configure the HTTP client.
+ * @param {string} caseId - The unique identifier of the case to update.
+ * @param {Record<string, unknown>} body - The partial case payload (e.g. the client notes) to PATCH.
+ * @returns {Promise<CaseDetails>} The updated case details returned by the API.
  */
-
-export async function saveCaseNotes (
+export async function saveClientNotes(
   axiosMiddleware: AxiosInstanceWrapper,
-  caseId: string, 
-  isUpdate: boolean,
-  body: saveClientNotesParams,
-): Promise<saveCaseNotesResponse> {
-
+  caseId: string,
+  body: Record<string, unknown>,
+): Promise<CaseDetails> {
   const configuredAxios = configureAxiosInstance(axiosMiddleware);
   const url = `/call_centre/api/v1/case/${caseId}/`;
 
-  const response = isUpdate
-    ? await configuredAxios.patch<saveClientNotesParams>(url, body)
-    : await configuredAxios.get<saveClientNotesParams>(url);
+  const response = await configuredAxios.patch<CaseDetails>(url, body);
   return response.data;
 }
