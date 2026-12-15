@@ -123,6 +123,17 @@ export default [
       "@typescript-eslint/no-base-to-string": "off",
     },
   },
+  // Splitting this would mean moving code that builds a tightly coupled request structure.
+  // This is a tradeoff made to appease linting.
+  {
+    files: ["src/services/cfeControlledWorkPayload.ts"],
+    rules: {
+      "max-lines": [
+        "error",
+        { max: 550, skipBlankLines: true, skipComments: true },
+      ],
+    },
+  },
   // Ignore patterns
   {
     ignores: [
