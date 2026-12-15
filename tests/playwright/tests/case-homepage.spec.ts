@@ -109,21 +109,33 @@ test.describe("case home page", () => {
     });
   });
 
-  test("shows support and language badges", async ({ page, pages }) => {
-    await page.goto("/case/ED-0001-0010/client-details");
+  for (const section of [
+    "client-details",
+    "scope",
+    "financial-eligibility",
+    "diversity",
+    "refer",
+    "case-history",
+  ]) {
+    test(`shows support and language badges on ${section}`, async ({
+      page,
+      pages,
+    }) => {
+      await page.goto(`/case/ED-0001-0010/${section}`);
 
-    const badges = pages.caseHomePageDetails.supportBadges;
+      const badges = pages.caseHomePageDetails.supportBadges;
 
-    await expect(badges).toHaveText([
-      "Support needs",
-      "Interpreter needed",
-      "Welsh language",
-    ]);
+      await expect(badges).toHaveText([
+        "Support needs",
+        "Interpreter needed",
+        "Welsh language",
+      ]);
 
-    for (const badge of await badges.all()) {
-      await expect(badge).toBeVisible();
-    }
-  });
+      for (const badge of await badges.all()) {
+        await expect(badge).toBeVisible();
+      }
+    });
+  }
 
   test("shows third party section", async ({ pages }) => {
     const { caseHomePageDetails } = pages;
