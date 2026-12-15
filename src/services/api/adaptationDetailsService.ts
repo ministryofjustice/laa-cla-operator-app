@@ -1,6 +1,6 @@
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import type {
-  saveAdaptationDetailsParams,
+  SaveAdaptationDetailsParams,
   AdaptationDetailsResponse,
 } from "#types/api-types.js";
 import { configureAxiosInstance } from "./baseApiService.js";
@@ -11,14 +11,14 @@ import { configureAxiosInstance } from "./baseApiService.js";
  * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
  * @param {boolean} isUpdate Whether to create (POST) or update (PATCH) the adaptation details.
  * @param {string} caseId The ID of the case the adaptation details belong to.
- * @param {saveAdaptationDetailsParams} body The adaptation details payload to send.
+ * @param {SaveAdaptationDetailsParams} body The adaptation details payload to send.
  * @returns {Promise<AdaptationDetailsResponse>} The saved adaptation details.
  */
 export async function saveAdaptationDetails(
   axiosMiddleware: AxiosInstanceWrapper,
   isUpdate: boolean,
   caseId: string,
-  body: saveAdaptationDetailsParams,
+  body: SaveAdaptationDetailsParams,
 ): Promise<AdaptationDetailsResponse> {
   const configuredAxios = configureAxiosInstance(axiosMiddleware);
   const url = `/call_centre/api/v1/case/${caseId}/adaptation_details/`;
