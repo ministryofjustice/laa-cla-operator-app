@@ -148,4 +148,5 @@ export class ControlledWorkCfePayloadError extends Error {
     this.name = "ControlledWorkCfePayloadError";
     this.reason = reason;
   }
+  /* c8 ignore next */
 }

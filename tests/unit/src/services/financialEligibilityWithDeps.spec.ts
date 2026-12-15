@@ -40,6 +40,53 @@ describe("FinancialEligibilityEffectsWithDepsImpl", () => {
     expect(updateFinancialEligibility.called).to.equal(false);
   });
 
+  it("rejects case loading when authenticated API middleware is unavailable", async () => {
+    const effects = new FinancialEligibilityEffectsWithDepsImpl({
+      loadCase: sinon.stub(),
+      getBenefitTypeSuggestions: sinon.stub().resolves([]),
+    });
+    const context = createTestEffectContext({
+      params: { caseId: "CASE1" },
+      session: {},
+    });
+
+    try {
+      await effects.LoadCaseDetails(deps, context);
+      expect.fail("expected case loading to reject");
+    } catch (error) {
+      expect(error).to.be.instanceOf(Error);
+      expect((error as Error).message).to.equal(
+        "Authenticated API middleware is not available for loading case details",
+      );
+    }
+  });
+
+  it("discards a prepared assessment when the client's date of birth changes", async () => {
+    const session: Record<string, unknown> = {
+      controlledWorkAssessments: {
+        CASE1: { clientDateOfBirth: "1980-01-01" },
+      },
+    };
+    const effects = new FinancialEligibilityEffectsWithDepsImpl({
+      loadCase: sinon.stub().resolves({
+        reference: "CASE1",
+        date_of_birth: "1990-01-01",
+      }),
+      getBenefitTypeSuggestions: sinon.stub().resolves([]),
+    });
+    const context = createTestEffectContext({
+      params: { caseId: "CASE1" },
+      state: { authenticatedAxios: {} },
+      session,
+    });
+
+    await effects.LoadCaseDetails(deps, context);
+
+    const storedSession =
+      context.getSession() as unknown as FinancialEligibilitySession;
+    expect(storedSession.controlledWorkAssessments?.CASE1).to.equal(undefined);
+  });
+
   it("loads CFE benefit suggestions into the Forge page data", async () => {
     const getBenefitTypeSuggestions = sinon
       .stub()
@@ -179,7 +226,10 @@ describe("FinancialEligibilityEffectsWithDepsImpl", () => {
       updateFinancialEligibility: sinon.stub(),
     };
     const effects = new FinancialEligibilityEffectsWithDepsImpl(apiService);
-    const session: Record<string, unknown> = {};
+    const session: Record<string, unknown> = {
+      controlledWorkAssessments: { CASE1: {} },
+      controlledWorkSubmissionErrors: { CASE1: "stale error" },
+    };
     const context = createTestEffectContext({
       params: { caseId: "CASE1" },
       session,
@@ -190,6 +240,9 @@ describe("FinancialEligibilityEffectsWithDepsImpl", () => {
     const storedSession =
       context.getSession() as unknown as FinancialEligibilitySession;
     expect(storedSession.controlledWorkAssessments?.CASE1).to.equal(undefined);
+    expect(storedSession.controlledWorkSubmissionErrors?.CASE1).to.equal(
+      "stale error",
+    );
     expect(context.getData("submissionMissingStep")).to.equal(
       "immigration-or-asylum",
     );
@@ -223,6 +276,10 @@ describe("FinancialEligibilityEffectsWithDepsImpl", () => {
         CASE1: "asylum-support",
         CASE2: "applicant",
       },
+      controlledWorkSubmissionErrors: {
+        CASE1: "stale error",
+        CASE2: "other error",
+      },
     };
     const context = createTestEffectContext({
       params: { caseId: "CASE1" },
@@ -240,6 +297,9 @@ describe("FinancialEligibilityEffectsWithDepsImpl", () => {
     expect(storedSession.eligibilitySubmissionErrors).to.deep.equal({
       CASE2: "applicant",
     });
+    expect(storedSession.controlledWorkSubmissionErrors).to.deep.equal({
+      CASE2: "other error",
+    });
     expect(storedSession.casePatternDrafts?.CASE1).to.equal(undefined);
     expect(storedSession.casePatternDrafts?.CASE2).to.deep.equal({
       assets: { bank_accounts: [] },
@@ -250,5 +310,32 @@ describe("FinancialEligibilityEffectsWithDepsImpl", () => {
     });
     expect(storedSession.controlledWorkChangeLoops?.CASE1).to.equal(undefined);
     expect(storedSession.controlledWorkChangeLoops?.CASE2).to.deep.equal({});
+  });
+
+  it("restores a submission error only for a controlled-work answer", async () => {
+    const effects = new FinancialEligibilityEffectsWithDepsImpl({
+      loadCase: sinon.stub(),
+      getBenefitTypeSuggestions: sinon.stub().resolves([]),
+    });
+    const context = createTestEffectContext({
+      params: { caseId: "CASE1" },
+      session: {
+        financialEligibilityDrafts: {
+          CASE1: { "immigration-or-asylum": "yes" },
+        },
+        eligibilitySubmissionErrors: { CASE1: "asylum-support" },
+        controlledWorkSubmissionErrors: { CASE1: "Safe service error" },
+      },
+      url: "https://example.test/case/CASE1/asylum-support",
+    });
+
+    await effects.RestoreSubmissionError(deps, context);
+
+    expect(context.getData("submissionValidationStep")).to.equal(
+      "asylum-support",
+    );
+    expect(context.getData("cfeSubmissionError")).to.equal(
+      "Safe service error",
+    );
   });
 });

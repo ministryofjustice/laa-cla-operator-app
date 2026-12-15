@@ -78,8 +78,11 @@ function setup(dob = "2020-01-01") {
 describe("controlled-work CFE submission", () => {
   it("submits session answers once, stores the response, and never submits on result access", async () => {
     const { client, context, effects, session } = setup();
+    session.controlledWorkAssessments = {};
+    session.controlledWorkSubmissionErrors = { CASE1: "stale error" };
     await effects.PrepareSubmission(deps, context);
     expect(client.submitAssessment.calledOnce).to.equal(true);
+    expect(session.controlledWorkSubmissionErrors?.CASE1).to.equal(undefined);
     expect(
       client.submitAssessment.firstCall.args[0].applicant.date_of_birth,
     ).to.equal("2020-01-01");
@@ -92,8 +95,10 @@ describe("controlled-work CFE submission", () => {
     const assessmentId = session.controlledWorkAssessments?.CASE1?.assessmentId;
     await effects.CheckPreparedSubmission(deps, context);
     await effects.CheckPreparedSubmission(deps, context);
+    session.controlledWorkSubmissionErrors = { CASE1: "stale error" };
     await effects.PrepareSubmission(deps, context);
     expect(client.submitAssessment.calledOnce).to.equal(true);
+    expect(session.controlledWorkSubmissionErrors?.CASE1).to.equal(undefined);
     expect(session.controlledWorkAssessments?.CASE1?.assessmentId).to.equal(
       assessmentId,
     );
@@ -123,6 +128,54 @@ describe("controlled-work CFE submission", () => {
         undefined,
       );
     }
+  });
+
+  it("uses the default CFE client factory for a valid submission", async () => {
+    const savedOrigin = process.env.CFE_API_BASE_URL;
+    process.env.CFE_API_BASE_URL =
+      "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk";
+    const fetchStub = sinon.stub(globalThis, "fetch").resolves(
+      new Response(JSON.stringify(response), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    try {
+      const { context, session } = setup();
+      const effects = new FinancialEligibilityEffectsWithDepsImpl({
+        loadCase: sinon.stub(),
+        getBenefitTypeSuggestions: sinon.stub().resolves([]),
+      });
+
+      await effects.PrepareSubmission(deps, context);
+
+      expect(fetchStub.calledOnce).to.equal(true);
+      expect(session.controlledWorkAssessments?.CASE1).to.not.equal(undefined);
+    } finally {
+      fetchStub.restore();
+      if (savedOrigin === undefined) delete process.env.CFE_API_BASE_URL;
+      else process.env.CFE_API_BASE_URL = savedOrigin;
+    }
+  });
+
+  it("rejects a prepared result when its saved date of birth is not current", async () => {
+    const effects = new FinancialEligibilityEffectsWithDepsImpl({
+      loadCase: sinon.stub(),
+      getBenefitTypeSuggestions: sinon.stub().resolves([]),
+    });
+    const context = createTestEffectContext({
+      params: { caseId: "CASE1" },
+      data: { clientDateOfBirth: 12 },
+      session: {
+        controlledWorkAssessments: {
+          CASE1: { clientDateOfBirth: undefined },
+        },
+      },
+    });
+
+    await effects.CheckPreparedSubmission(deps, context);
+
+    expect(context.getData("preparedSubmissionExists")).to.equal(false);
   });
 
   it("does not submit an invalid payload", async () => {
@@ -253,6 +306,28 @@ describe("CFE result display", () => {
     ]);
     expect(getRemarks(response)).to.deep.equal([
       { label: "capital.warning", detail: '["Check evidence"]' },
+    ]);
+  });
+
+  it("omits empty remarks and displays returned strings and sufficiently sized arrays", () => {
+    const remarksResponse: CfeAssessmentResponse = {
+      ...response,
+      assessment: {
+        remarks: {
+          nested: {
+            explanation: "Check the evidence",
+            empty: "",
+            short: [],
+            items: ["single"],
+          },
+        },
+      },
+    };
+
+    expect(getRemarks({ ...response, assessment: {} })).to.deep.equal([]);
+    expect(getRemarks(remarksResponse)).to.deep.equal([
+      { label: "nested.explanation", detail: "Check the evidence" },
+      { label: "nested.items", detail: '["single"]' },
     ]);
   });
 

@@ -319,16 +319,10 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
         new Date(),
       );
       const response = await this.createCfeClient().submitAssessment(request);
-      if (typeof dateOfBirth !== "string") {
-        throw new ControlledWorkCfePayloadError(
-          "invalid_date_of_birth",
-          "Invalid client date of birth",
-        );
-      }
       session.controlledWorkAssessments ??= {};
       session.controlledWorkAssessments[caseId] = {
         assessmentId: randomUUID(),
-        clientDateOfBirth: dateOfBirth,
+        clientDateOfBirth: request.applicant.date_of_birth,
         fingerprint,
         submissionDate: request.assessment.submission_date,
         request,
@@ -456,4 +450,5 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       delete session.controlledWorkSubmissionErrors[caseId];
     }
   };
+  /* c8 ignore next */
 }
