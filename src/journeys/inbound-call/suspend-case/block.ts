@@ -42,7 +42,7 @@ export const suspendCaseBlocks = CollectionBlock({
       fieldset: {
         legend: {
           text: "Select a status",
-          classes: "govuk-fieldset__legend--s",
+          classes: "govuk-fieldset__legend--m",
         },
       },
       items: Data("eventCodes").pipe(
@@ -59,7 +59,7 @@ export const suspendCaseBlocks = CollectionBlock({
       code: "notes",
       label: {
         text: "Additional information (optional)",
-        classes: "govuk-label--s",
+        classes: "govuk-label--m",
       },
     }),
     GovUKButtonGroup({
