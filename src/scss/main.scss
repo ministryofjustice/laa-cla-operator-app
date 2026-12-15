@@ -129,6 +129,12 @@ $ucd-gutter: 50px;
   margin-bottom: 0;
 }
 
+.case-homepage-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: govuk-spacing(4);
+}
+
 @media (max-width: 40.0525em) {
   .pageHeaderBanner__inner {
     flex-direction: column;

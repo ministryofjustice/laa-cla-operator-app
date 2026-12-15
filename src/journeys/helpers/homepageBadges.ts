@@ -95,6 +95,7 @@ const displayBadges = (
 };
 
 export const homepageBadgesBlock = CollectionBlock({
+  classes: "case-homepage-badges",
   collection: displayBadges(
     Data("personalDetails"),
     Data("adaptationDetails"),
