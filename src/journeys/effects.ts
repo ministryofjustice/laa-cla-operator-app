@@ -81,7 +81,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
-  saveClientNotes:  () => EffectFunctionExpr;
+  // saveClientNote:  () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -413,18 +413,20 @@ export const InboundCallEffectsImplementation: Record<
    * @returns 
    */
 
-  saveClientNotes : (deps: Deps) => async (context:EffectFunctionContext ) => {
+  // //Place holder variables now
+  // saveClientNote : (deps: Deps) => async (context:EffectFunctionContext ) => {
 
-    const _case = getCase(context);
-    const authenticatedAxiosState = getAuthenticatedAxios(context);
+  //   const _case = getCase(context);
+  //   const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-    await deps.caseApi.saveCaseNotes (
-        _case.reference, 
-        {
-          notes: notes?.notes 
-        },
-    );
-  }
+  //   await deps.caseApi.saveClientNotes (
+  //      authenticatedAxiosState,  
+  //     _case.reference, 
+  //       {
+  //         "notes": "Hello world"
+  //       },
+  //   );
+  // }
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -487,8 +489,8 @@ export const InboundCallEffects: InboundCallEffectShape = {
     InboundCallEffectsImplementation.SaveAddressLookup,
   ),
 
-  saveClientNotes: InboundCallEffectsRegistry.register(
-    "saveClientNotes", 
-    InboundCallEffectsImplementation.saveClientNotes,
-  ),
+  // saveClientNote: InboundCallEffectsRegistry.register(
+  //   "saveClientNote", 
+  //   InboundCallEffectsImplementation.saveClientNote,
+  // ),
 };

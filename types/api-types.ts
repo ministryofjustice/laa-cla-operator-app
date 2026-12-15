@@ -105,5 +105,5 @@ export interface saveClientNotesParams {
 
 
 export interface saveCaseNotesResponse {
-  
+  notes: string
 }

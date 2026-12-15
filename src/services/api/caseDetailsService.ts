@@ -132,24 +132,27 @@ export async function saveAdaptationDetails(
 
   return response.data;
 }
+
 /**
  * 
  * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
  * @param {boolean} isUpdate Whether to create (POST) or update (PATCH) the adaptation details.
  * @param {string} caseId The ID of the case the adaptation details belong to.
- * @returns 
+ * @returns can get or post new notes to the endpoint
  */
 
 export async function saveCaseNotes (
   axiosMiddleware: AxiosInstanceWrapper,
   caseId: string, 
+  isUpdate: boolean,
   body: saveClientNotesParams,
-
 ): Promise<saveCaseNotesResponse> {
 
   const configuredAxios = configureAxiosInstance(axiosMiddleware);
   const url = `/call_centre/api/v1/case/${caseId}/`;
 
-  const response = await configuredAxios.patch<saveAdaptationDetailsResponse>(url, body)
+  const response = isUpdate
+    ? await configuredAxios.patch<saveClientNotesParams>(url, body)
+    : await configuredAxios.get<saveClientNotesParams>(url);
   return response.data;
 }
