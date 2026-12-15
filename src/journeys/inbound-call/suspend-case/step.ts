@@ -36,7 +36,7 @@ export const suspendCaseStep = step({
             when: Data("suspendCaseErrorMessage").not.match(
               Condition.IsRequired(),
             ),
-            goto: Format("/case/%1", Data("case.reference")),
+            goto: '/',
           }),
         ],
       },
