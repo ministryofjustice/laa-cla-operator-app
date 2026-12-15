@@ -133,6 +133,20 @@ describe("controlled-work CFE dependant mapping", () => {
     ).to.throw("Cannot map child dependants without a count");
   });
 
+  it("does not map dependants until both category questions are answered", () => {
+    expect(() =>
+      buildControlledWorkDependants(
+        answersWithDependants({
+          "child-dependants": "no",
+        }),
+        ADULT_CONTEXT,
+        REFERENCE_DATE,
+      ),
+    ).to.throw(
+      "Cannot map dependants before both dependant questions are answered",
+    );
+  });
+
   it("clamps leap-day dates when applying the CCQ synthetic ages", () => {
     expect(
       buildControlledWorkDependants(

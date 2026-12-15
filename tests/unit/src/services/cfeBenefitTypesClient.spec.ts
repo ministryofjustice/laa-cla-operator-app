@@ -94,6 +94,65 @@ describe("CFE benefit type client", () => {
     );
   });
 
+  it("rejects invalid timeouts before making a request", async () => {
+    for (const timeoutMs of [0, 30_001, 1.5]) {
+      await assert.rejects(
+        getBenefitTypeSuggestions({
+          baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
+          timeoutMs,
+          fetchImpl: async () => response([]),
+        }),
+        (error: unknown) =>
+          error instanceof CfeClientError && error.code === "configuration",
+      );
+    }
+  });
+
+  it("classifies benefit reference request failures", async () => {
+    for (const [failure, code] of [
+      [new TypeError("network unavailable"), "network"],
+      [new DOMException("timed out", "TimeoutError"), "timeout"],
+      [new DOMException("aborted", "AbortError"), "timeout"],
+    ] as const) {
+      await assert.rejects(
+        getBenefitTypeSuggestions({
+          baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
+          fetchImpl: async () => {
+            throw failure;
+          },
+        }),
+        (error: unknown) =>
+          error instanceof CfeClientError && error.code === code,
+      );
+    }
+  });
+
+  it("rejects non-success statuses and invalid JSON", async () => {
+    await assert.rejects(
+      getBenefitTypeSuggestions({
+        baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
+        fetchImpl: async () => response({}, 503),
+      }),
+      (error: unknown) =>
+        error instanceof CfeClientError &&
+        error.code === "http" &&
+        error.status === 503,
+    );
+
+    await assert.rejects(
+      getBenefitTypeSuggestions({
+        baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
+        fetchImpl: async () =>
+          new Response("{", {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+      }),
+      (error: unknown) =>
+        error instanceof CfeClientError && error.code === "invalid-response",
+    );
+  });
+
   it("rejects an invalid CFE origin", async () => {
     await assert.rejects(
       getBenefitTypeSuggestions({

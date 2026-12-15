@@ -20,6 +20,9 @@ import {
 import {
   addMoney,
   parseMoney,
+  parsePercentage,
+  translateFrequency,
+  EMPLOYMENT_FREQUENCIES,
 } from "#src/services/cfeControlledWorkPayloadValues.js";
 
 const NOW = new Date("2026-11-13T12:00:00.000Z");
@@ -1310,6 +1313,21 @@ describe("controlled-work CFE payload construction", () => {
       expectRejected(() => build({}, {}), "incomplete_answers");
     });
 
+    it("rejects dependant counts that do not satisfy the journey requirements", () => {
+      expectRejected(
+        () =>
+          build(
+            {
+              ...MINIMAL_MEANS,
+              "child-dependants": "yes",
+              "child-dependants-count": "0",
+            },
+            MINIMAL_COLLECTIONS,
+          ),
+        "incomplete_answers",
+      );
+    });
+
     it("rejects a missing or invalid client date of birth", () => {
       for (const clientDateOfBirth of [
         undefined,
@@ -1615,6 +1633,22 @@ describe("controlled-work CFE payload construction", () => {
     it("adds amounts without floating-point drift", () => {
       expect(addMoney(0.1, 0.2)).to.equal(0.3);
       expect(addMoney(1234.56, 0.44)).to.equal(1235);
+    });
+
+    it("parses ownership percentages and rejects values outside the allowed range", () => {
+      expect(parsePercentage("100", "percentage")).to.equal(100);
+      expect(() => parsePercentage("0", "percentage")).to.throw(
+        ControlledWorkCfePayloadError,
+      );
+      expect(() => parsePercentage("101", "percentage")).to.throw(
+        ControlledWorkCfePayloadError,
+      );
+    });
+
+    it("rejects unknown employment frequency options", () => {
+      expect(() =>
+        translateFrequency(EMPLOYMENT_FREQUENCIES, "fortnightly", "frequency"),
+      ).to.throw(ControlledWorkCfePayloadError);
     });
   });
 });

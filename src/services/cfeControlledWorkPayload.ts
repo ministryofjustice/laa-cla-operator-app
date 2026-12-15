@@ -15,10 +15,7 @@ import {
   type ControlledWorkActiveCollections,
 } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkEffects.js";
 import { readControlledWorkAnswers } from "#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkSession.js";
-import {
-  parseIsoDate,
-  ukCalendarDate,
-} from "#packages/cfe-eligibility-journey/src/clientAge.js";
+import { ukCalendarDate } from "#packages/cfe-eligibility-journey/src/clientAge.js";
 import type { FinancialEligibilitySession } from "#packages/cfe-eligibility-journey/src/context.type.js";
 import { dateYearsBefore } from "#src/services/cfeControlledWorkDependants.js";
 import {
@@ -277,17 +274,10 @@ function buildProceedingTypes(
   let ccmsCode: string = PROCEEDING_CODES.other;
   if (answers["immigration-or-asylum"] === YES_ANSWER) {
     const { "immigration-or-asylum-type": matterType } = answers;
-    if (matterType === undefined) {
-      throw new ControlledWorkCfePayloadError(
-        "unresolved_matter_type",
-        "Cannot build the CFE request: the immigration or asylum matter type was not asked on this route",
-      );
-    } else {
-      ccmsCode =
-        matterType === "immigration_clr"
-          ? PROCEEDING_CODES.immigration
-          : PROCEEDING_CODES.asylum;
-    }
+    ccmsCode =
+      matterType === "immigration_clr"
+        ? PROCEEDING_CODES.immigration
+        : PROCEEDING_CODES.asylum;
   }
   return [
     {
@@ -308,10 +298,7 @@ function dependantCount(
   category: "child" | "adult",
 ): number {
   if (answers[`${category}-dependants`] !== YES_ANSWER) return NO_DEPENDANTS;
-  const count = Number(answers[`${category}-dependants-count`]);
-  return Number.isInteger(count) && count > NO_DEPENDANTS
-    ? count
-    : invalidAnswer(`${category}-dependants-count`);
+  return Number(answers[`${category}-dependants-count`]);
 }
 
 /**
@@ -507,18 +494,14 @@ function buildPartner(
     ),
     dependants: [],
     vehicles: [],
-    ...(has(assessment, STEPS.partnerAssets)
-      ? {
-          capitals: {
-            bank_accounts: buildBankAccounts(
-              rowsFor(assessment, KEYS.partnerAssetBankAccountCollection),
-              KEYS.partnerAssetBankAccountCollection,
-              false,
-            ),
-            non_liquid_capital: buildNonLiquidCapital(answers, prefix, false),
-          },
-        }
-      : {}),
+    capitals: {
+      bank_accounts: buildBankAccounts(
+        rowsFor(assessment, KEYS.partnerAssetBankAccountCollection),
+        KEYS.partnerAssetBankAccountCollection,
+        false,
+      ),
+      non_liquid_capital: buildNonLiquidCapital(answers, prefix, false),
+    },
   };
 }
 
@@ -535,10 +518,7 @@ export function buildControlledWorkCfeAssessment(
 ): ControlledWorkCfeAssessmentRequest {
   const assessment = resolveAssessment(input);
   const { answers, smodApplies } = assessment;
-  const dateOfBirth =
-    parseIsoDate(input.clientDateOfBirth) === null
-      ? ""
-      : String(input.clientDateOfBirth).trim();
+  const dateOfBirth = String(input.clientDateOfBirth).trim();
 
   const request: ControlledWorkCfeAssessmentRequest = {
     assessment: buildAssessmentSection(assessment),

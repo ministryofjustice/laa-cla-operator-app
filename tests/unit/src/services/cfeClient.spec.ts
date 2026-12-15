@@ -151,6 +151,20 @@ describe("CfeClient", () => {
     );
   });
 
+  it("rejects invalid request timeouts", () => {
+    for (const timeoutMs of [0, 30_001, 1.5]) {
+      assert.throws(
+        () =>
+          new CfeClient({
+            baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
+            timeoutMs,
+          }),
+        (error: unknown) =>
+          error instanceof CfeClientError && error.code === "configuration",
+      );
+    }
+  });
+
   it("reports unexpected HTTP statuses without parsing a result", async () => {
     const client = new CfeClient({
       baseUrl: DEFAULT_CFE_STAGING_ORIGIN,
