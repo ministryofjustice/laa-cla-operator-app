@@ -1,13 +1,14 @@
 import { test, expect } from "../fixtures/index.js";
 import { AddClientDetailsPage } from "../pages/AddClientDetailsPage.js";
 import {
+  enterEligibility,
   login,
   singleAnswer,
   startFromDetails,
 } from "../utils/controlledWorkJourney.js";
 
 const detailsPath = (caseId: string): string =>
-  `/case/${caseId}/client-details`;
+  `/case/${caseId}/add-client-details`;
 const casePath = (caseId: string): string => `/case/${caseId}/client-details`;
 const journeyPath = (caseId: string): string =>
   `/cases/${caseId}/cfe-eligibility/change`;
@@ -22,8 +23,13 @@ test.describe("Case details eligibility entry", () => {
       name: "Financial eligibility",
       exact: true,
     });
-    await expect(link).toHaveAttribute("href", journeyPath(caseId));
+    await expect(link).toHaveAttribute("href", "./financial-eligibility");
     await link.click();
+    const entry = page.getByRole("button", {
+      name: "Enter financial eligibility",
+    });
+    await expect(entry).toHaveAttribute("href", journeyPath(caseId));
+    await entry.click();
     await expect(page).toHaveURL(
       `${journeyPath(caseId)}/immigration-or-asylum`,
     );
@@ -223,7 +229,7 @@ test.describe("Case details eligibility entry", () => {
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Return to client details" }),
-    ).toHaveAttribute("href", detailsPath(caseId));
+    ).toHaveAttribute("href", casePath(caseId));
 
     await page.goto(journeyPath(caseId));
     await expect(page).toHaveURL(
@@ -239,9 +245,7 @@ test.describe("Case details eligibility entry", () => {
     await details.fillValidForm();
     await details.submit();
     await expect(page).toHaveURL(casePath("EL-ADDRESS"));
-    await page
-      .getByRole("link", { name: "Financial eligibility", exact: true })
-      .click();
+    await enterEligibility(page);
     await expect(page).toHaveURL(
       `${journeyPath("EL-ADDRESS")}/immigration-or-asylum`,
     );
