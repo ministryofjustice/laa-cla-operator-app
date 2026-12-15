@@ -1,5 +1,6 @@
 import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { referCaseBlock } from "./block.js";
+import { homepageBadgesBlock } from "#src/journeys/helpers/homepageBadges.js";
 
 export const referCaseStep = step({
   code: "refer",
@@ -11,5 +12,5 @@ export const referCaseStep = step({
   view: {
     template: "main/case-homepage.njk",
   },
-  blocks: [referCaseBlock],
+  blocks: [homepageBadgesBlock, referCaseBlock],
 });

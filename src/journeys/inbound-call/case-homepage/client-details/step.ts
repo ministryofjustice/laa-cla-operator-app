@@ -8,7 +8,7 @@ import { InboundCallEffects } from "#src/journeys/effects.js";
 import { caseDetailsBlock } from "./block.js";
 import { homepageBadgesBlock } from "#src/journeys/helpers/homepageBadges.js";
 
-export const clientCaseStep = step({
+export const clientDetailsStep = step({
   code: "client-case-details",
   path: "/client-details",
   title: "Client Homepage",
@@ -18,18 +18,4 @@ export const clientCaseStep = step({
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
   blocks: [homepageBadgesBlock, caseDetailsBlock],
-  onAccess: [
-    access({
-      when: Data("case.thirdparty_details").match(Condition.IsRequired()),
-      effects: [InboundCallEffects.LoadThirdPartyDetails()],
-    }),
-    access({
-      when: Data("case.personal_details").match(Condition.IsRequired()),
-      effects: [InboundCallEffects.LoadPersonalDetails()],
-    }),
-    access({
-      when: Data("case.adaptation_details").match(Condition.IsRequired()),
-      effects: [InboundCallEffects.LoadAdaptationDetails()],
-    }),
-  ],
 });

@@ -1,4 +1,9 @@
-import { journey, access } from "@ministryofjustice/hmpps-forge/core/authoring";
+import {
+  journey,
+  access,
+  Data,
+  Condition,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
 import { scopeStep } from "./case-homepage/scope/step.js";
 import { dashboardStep } from "./dashboard/step.js";
 import { searchClientStep } from "./search-client/step.js";
@@ -12,7 +17,7 @@ import {
 } from "./address-lookup/step.js";
 import { referCaseStep } from "./case-homepage/refer/step.js";
 
-import { clientCaseStep } from "./case-homepage/client-details/step.js";
+import { clientDetailsStep } from "./case-homepage/client-details/step.js";
 import { financialEligibilityStep } from "./case-homepage/financial-eligibility/step.js";
 import { diversityStep } from "./case-homepage/diversity/step.js";
 import { caseHistoryStep } from "./case-homepage/case-history/step.js";
@@ -46,9 +51,21 @@ export const caseJourney = journey({
     access({
       effects: [InboundCallEffects.LoadCase()],
     }),
+    access({
+      when: Data("case.thirdparty_details").match(Condition.IsRequired()),
+      effects: [InboundCallEffects.LoadThirdPartyDetails()],
+    }),
+    access({
+      when: Data("case.personal_details").match(Condition.IsRequired()),
+      effects: [InboundCallEffects.LoadPersonalDetails()],
+    }),
+    access({
+      when: Data("case.adaptation_details").match(Condition.IsRequired()),
+      effects: [InboundCallEffects.LoadAdaptationDetails()],
+    }),
   ],
   steps: [
-    clientCaseStep,
+    clientDetailsStep,
     addClientDetailsStep,
     addAddressStep,
     addressLookupStep1,
