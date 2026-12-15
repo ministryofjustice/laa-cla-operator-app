@@ -5,13 +5,22 @@ export async function login(page: Page, path: string): Promise<void> {
   await page.goto(`/test-auth/login?next=${encodeURIComponent(path)}`);
 }
 
+export async function enterEligibility(page: Page): Promise<void> {
+  await page
+    .getByRole("link", { name: "Financial eligibility", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Enter financial eligibility" })
+    .click();
+}
+
 export async function startFromDetails(
   page: Page,
   caseId: string,
   birthYear = 1990,
   useMockErrorDob = false,
 ): Promise<void> {
-  await login(page, `/case/${caseId}/client-details`);
+  await login(page, `/case/${caseId}/add-client-details`);
   const details = new AddClientDetailsPage(page);
   await details.fillValidForm();
   await details.dateOfBirthYearInput.fill(String(birthYear));
@@ -21,9 +30,7 @@ export async function startFromDetails(
   }
   await details.submit();
   await page.waitForURL(`/case/${caseId}/client-details`);
-  await page
-    .getByRole("link", { name: "Financial eligibility", exact: true })
-    .click();
+  await enterEligibility(page);
 }
 
 export async function singleAnswer(

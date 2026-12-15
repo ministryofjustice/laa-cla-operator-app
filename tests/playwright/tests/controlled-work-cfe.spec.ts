@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures/index.js";
 import {
+  enterEligibility,
   login,
   singleAnswer,
   startFromDetails,
@@ -18,12 +19,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
     checkAccessibility,
   }) => {
     await login(page, "/case/CFE-MOCK-INELIGIBLE/client-details");
-    await page
-      .getByRole("link", { name: "Financial eligibility", exact: true })
-      .click();
-    await page
-      .getByRole("button", { name: "Enter financial eligibility" })
-      .click();
+    await enterEligibility(page);
     await singleAnswer(page, "No");
     await singleAnswer(page, "Yes");
     await page.getByRole("button", { name: "Prepare submission" }).click();
@@ -214,9 +210,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
           .getByRole("link", { name: "Return to case details" })
           .click();
         await expect(page).toHaveURL(`/case/${caseId}/client-details`);
-        await page
-          .getByRole("link", { name: "Financial eligibility", exact: true })
-          .click();
+        await enterEligibility(page);
         await expect(page).toHaveURL(
           new RegExp("/immigration-or-asylum$", "u"),
         );
