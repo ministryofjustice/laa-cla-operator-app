@@ -63,6 +63,7 @@ test.describe("Client's details page", () => {
     const { addClientDetailsPage } = pages;
     await addClientDetailsPage.navigate();
 
+    await addClientDetailsPage.fullNameInput.fill("");
     await addClientDetailsPage.submit();
 
     await expect(addClientDetailsPage.errorSummary).toBeVisible();
