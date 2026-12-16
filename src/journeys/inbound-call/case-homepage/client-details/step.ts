@@ -12,6 +12,6 @@ export const clientDetailsStep = step({
     placeHolderText: "XXXXX TBD",
   },
   reachability: { entryWhen: true },
-  view: { template: "main/case-homepage.njk" },
-  blocks: [homepageBadgesBlock, caseDetailsBlock],
+  view: { template: "main/forms/case-form.njk" },
+  blocks: [homepageBannerBlock, homepageBadgesBlock, caseDetailsBlock],
 });

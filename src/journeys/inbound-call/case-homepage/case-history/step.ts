@@ -14,6 +14,5 @@ export const caseHistoryStep = step({
   view: {
     template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBannerBlock, caseHistoryBlock],
-  blocks: [homepageBadgesBlock, caseHistoryBlock],
+  blocks: [homepageBannerBlock,homepageBadgesBlock, caseHistoryBlock],
 });

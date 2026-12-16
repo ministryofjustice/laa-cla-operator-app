@@ -14,6 +14,5 @@ export const financialEligibilityStep = step({
   view: {
     template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBannerBlock, financialEligibilityBlock],
-  blocks: [homepageBadgesBlock, financialEligibilityBlock],
+  blocks: [homepageBannerBlock,homepageBadgesBlock, financialEligibilityBlock],
 });

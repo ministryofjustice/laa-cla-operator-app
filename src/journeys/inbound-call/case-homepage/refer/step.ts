@@ -14,6 +14,5 @@ export const referCaseStep = step({
   view: {
     template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBannerBlock, referCaseBlock],
-  blocks: [homepageBadgesBlock, referCaseBlock],
+  blocks: [homepageBannerBlock,homepageBadgesBlock, referCaseBlock],
 });

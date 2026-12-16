@@ -14,6 +14,5 @@ export const diversityStep = step({
   view: {
     template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBannerBlock, diversityBlock],
-  blocks: [homepageBadgesBlock, diversityBlock],
+  blocks: [homepageBannerBlock,homepageBadgesBlock, diversityBlock],
 });

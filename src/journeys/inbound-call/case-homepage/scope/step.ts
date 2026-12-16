@@ -14,6 +14,5 @@ export const scopeStep = step({
   view: {
     template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBannerBlock, scopePageBlock],
-  blocks: [homepageBadgesBlock, scopePageBlock],
+  blocks: [homepageBannerBlock, homepageBadgesBlock, scopePageBlock],
 });
