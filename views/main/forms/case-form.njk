@@ -17,7 +17,8 @@
     {% block backLink %}{% endblock %}
 
     <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds case-homepage">   
+        <div class="govuk-grid-column-two-thirds case-homepage">  
+            <h1 class="govuk-heading-xl">{{ step.title }}</h1> 
             <form method="post" novalidate>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
