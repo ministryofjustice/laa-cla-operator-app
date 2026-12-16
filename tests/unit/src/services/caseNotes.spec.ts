@@ -83,7 +83,7 @@ describe("baseApiService", () => {
       };
       const patch = sinon.stub().resolves({ data: updatedCase });
       const axiosWrapper = makeAxiosWrapper(patch);
-      const body = { client_notes: "Called back" };
+      const body = { notes: "Called back" };
 
       const result = await saveClientNotes(axiosWrapper, "ED-0001-0002", body);
 
@@ -101,7 +101,7 @@ describe("baseApiService", () => {
       const patch = sinon.stub().resolves({ data: {} });
       const axiosWrapper = makeAxiosWrapper(patch);
 
-      await saveClientNotes(axiosWrapper, "FA-42", { client_notes: "x" });
+      await saveClientNotes(axiosWrapper, "FA-42", { notes: "x" });
 
       assert.equal(patch.firstCall.args[0], "/call_centre/api/v1/case/FA-42/");
     });
@@ -109,7 +109,7 @@ describe("baseApiService", () => {
     it("passes a partial body through unchanged", async () => {
       const patch = sinon.stub().resolves({ data: {} });
       const axiosWrapper = makeAxiosWrapper(patch);
-      const body = { client_notes: "note", extra: { nested: true } };
+      const body = { notes: "note", extra: { nested: true } };
 
       await saveClientNotes(axiosWrapper, "FA-1", body);
 
@@ -122,7 +122,7 @@ describe("baseApiService", () => {
       const axiosWrapper = makeAxiosWrapper(patch);
 
       await assert.rejects(
-        () => saveClientNotes(axiosWrapper, "FA-1", { client_notes: "x" }),
+        () => saveClientNotes(axiosWrapper, "FA-1", { notes: "x" }),
         (error: unknown) => {
           assert.strictEqual(error, failure);
           return true;

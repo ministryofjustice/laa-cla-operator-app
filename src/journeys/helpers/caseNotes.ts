@@ -31,6 +31,6 @@ export const submitCaseNotes = submit({
   when: Post("action").match(Condition.Equals("case-notes")),
   validate: true,
   onValid: {
-    effects: [InboundCallEffects.saveClientNotes()],
+    effects: [InboundCallEffects.SaveClientNotes()],
   },
 });

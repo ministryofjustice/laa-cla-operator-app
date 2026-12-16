@@ -98,7 +98,6 @@ export interface saveAdaptationDetailsResponse {
   no_adaptations_required: boolean | null;
 }
 
-export interface saveClientNotesParams {
-  caseId: string;
-  body: string | null;
+export interface SaveClientNotesParams {
+  notes: string | null;
 }

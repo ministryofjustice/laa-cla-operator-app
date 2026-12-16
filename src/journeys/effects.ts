@@ -81,7 +81,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
-  saveClientNotes: () => EffectFunctionExpr;
+  SaveClientNotes: () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -413,7 +413,7 @@ export const InboundCallEffectsImplementation: Record<
    * @param {Deps} deps - The dependencies required for the effect.
    * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
    */
-  saveClientNotes: (deps: Deps) => async (context: EffectFunctionContext) => {
+  SaveClientNotes: (deps: Deps) => async (context: EffectFunctionContext) => {
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
 
@@ -489,8 +489,8 @@ export const InboundCallEffects: InboundCallEffectShape = {
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
   ),
-  saveClientNotes: InboundCallEffectsRegistry.register(
-    "saveClientNotes",
-    InboundCallEffectsImplementation.saveClientNotes,
+  SaveClientNotes: InboundCallEffectsRegistry.register(
+    "SaveClientNotes",
+    InboundCallEffectsImplementation.SaveClientNotes,
   ),
 };
