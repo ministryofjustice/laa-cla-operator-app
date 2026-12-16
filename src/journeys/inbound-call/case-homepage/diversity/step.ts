@@ -1,4 +1,8 @@
-import { step, submit,Post, Condition
+import {
+  step,
+  submit,
+  Post,
+  Condition,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { diversityBlock } from "./block.js";
 import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
@@ -15,7 +19,7 @@ export const diversityStep = step({
     template: "main/forms/case-form.njk",
   },
   blocks: [homepageBannerBlock, diversityBlock],
-      onSubmission: [
+  onSubmission: [
     submit({
       when: Post("action").match(Condition.Equals("case-notes")),
       validate: true,

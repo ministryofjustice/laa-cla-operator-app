@@ -51,7 +51,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         loadPersonalDetails,
         saveAdaptationDetails,
         getThirdpartyDetails,
-        saveClientNotes
+        saveClientNotes,
       },
       postCodeApi: new PostcodeLookupService(),
     });

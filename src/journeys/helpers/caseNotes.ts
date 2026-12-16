@@ -5,7 +5,7 @@ import {
 } from "@ministryofjustice/hmpps-forge/govuk-components";
 
 export const notesBlock = CollectionBlock({
-    metadata: { region: "pageHeader" },
+  metadata: { region: "pageHeader" },
   collection: [
     GovUKTextareaInput({
       code: "clientNotes",
@@ -13,10 +13,10 @@ export const notesBlock = CollectionBlock({
       rows: "8",
     }),
 
-    GovUKButton({ 
-        text: "Save Notes",
-        name: "action",
-        value: "case-notes"
+    GovUKButton({
+      text: "Save Notes",
+      name: "action",
+      value: "case-notes",
     }),
   ],
 });
