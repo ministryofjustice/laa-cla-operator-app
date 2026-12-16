@@ -5,15 +5,11 @@ import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components"
 
 type BadgeSource = "personalDetails" | "adaptationDetails" | "caseData";
 
-type BadgeCondition = string | boolean | null;
-
-type BadgeOperator = "equals" | "notEquals";
-
 interface BadgeDefinition {
   source: BadgeSource;
   field: string;
-  operator: BadgeOperator;
-  condition: BadgeCondition;
+  operator: "equals" | "notEquals";
+  condition: string | boolean | null;
   text: string;
   classes: string;
 }

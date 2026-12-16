@@ -46,19 +46,7 @@ export const caseJourney = journey({
   path: "/case/:caseId",
   onAccess: [
     access({
-      effects: [InboundCallEffects.LoadCase()],
-    }),
-    access({
-      when: Data("case.thirdparty_details").match(Condition.IsRequired()),
-      effects: [InboundCallEffects.LoadThirdPartyDetails()],
-    }),
-    access({
-      when: Data("case.personal_details").match(Condition.IsRequired()),
-      effects: [InboundCallEffects.LoadPersonalDetails()],
-    }),
-    access({
-      when: Data("case.adaptation_details").match(Condition.IsRequired()),
-      effects: [InboundCallEffects.LoadAdaptationDetails()],
+      effects: [InboundCallEffects.LoadCaseContext()],
     }),
   ],
   steps: [

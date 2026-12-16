@@ -14,6 +14,7 @@ export interface CaseDetails {
   eligibility_state: string | null;
   personal_details: string;
   requires_action_by: string | null;
+  thirdparty_details: string;
   postcode: string;
   mobile_phone: string;
   rejected: boolean;

@@ -82,6 +82,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  LoadCaseContext: () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -423,6 +424,33 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+
+  /**
+   * Load case and related details
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {Promise<void>} Promise resolving when done.
+   */
+  LoadCaseContext: (deps: Deps) => async (context: InboundCallContext) => {
+    // Load the primary case first
+    await InboundCallEffectsImplementation.LoadCase(deps)(context);
+
+    const _case = getCase(context);
+
+    // Load associated details concurrently
+    await Promise.all([
+      _case.thirdparty_details != null
+        ? InboundCallEffectsImplementation.LoadThirdPartyDetails(deps)(context)
+        : Promise.resolve(),
+
+      _case.personal_details != null
+        ? InboundCallEffectsImplementation.LoadPersonalDetails(deps)(context)
+        : Promise.resolve(),
+
+      _case.adaptation_details != null
+        ? InboundCallEffectsImplementation.LoadAdaptationDetails(deps)(context)
+        : Promise.resolve(),
+    ]);
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -487,5 +515,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+  LoadCaseContext: InboundCallEffectsRegistry.register(
+    "LoadCaseContext",
+    InboundCallEffectsImplementation.LoadCaseContext,
   ),
 };
