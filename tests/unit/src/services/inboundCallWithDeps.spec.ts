@@ -45,6 +45,8 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
 
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
+        loadDiagnosis: sinon.stub(),
+        createDiagnosis: sinon.stub(),
         getAllCases,
         savePersonalDetails,
         searchCases,
@@ -78,6 +80,8 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
   it("throws when authenticatedAxios is missing or invalid", async () => {
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
+        loadDiagnosis: sinon.stub(),
+        createDiagnosis: sinon.stub(),
         getAllCases: sinon.stub(),
         savePersonalDetails: sinon.stub(),
         searchCases: sinon.stub(),

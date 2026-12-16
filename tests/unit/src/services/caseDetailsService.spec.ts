@@ -11,11 +11,30 @@ import {
   getThirdpartyDetails,
   loadCaseEventLogs,
   saveClientNotes,
+  createDiagnosis,
+  loadDiagnosis,
 } from "#src/services/api/index.js";
 import { strict as assert, ok } from "assert";
 import { expect } from "chai";
 import sinon from "sinon";
-import type { AdaptationDetailsResponse } from "#types/api-types.js";
+import type { AdaptationDetailsResponse, Diagnosis } from "#types/api-types.js";
+
+const diagnosisResponse: Diagnosis = {
+  reference: "diagnosis-1",
+  current_node_id: "",
+  nodes: null,
+  choices: [
+    {
+      id: "n2",
+      label: "<p>Debt and housing - loss of home</p>",
+      help_text: "<p>This category covers Debt and home loss.</p>",
+    },
+    { id: "n73", label: "<p>Other housing matters</p>", help_text: null },
+  ],
+  state: "UNKNOWN",
+  category: null,
+  version_in_conflict: false,
+};
 
 const mockResponse: AdaptationDetailsResponse = {
   bsl_webcam: true,
@@ -68,6 +87,57 @@ describe("caseDetailsService", () => {
 
   afterEach(() => {
     sinon.restore();
+  });
+
+  describe("diagnosis API", () => {
+    it("loads graph choice IDs, labels and guidance without changing their order", async () => {
+      getStub.resolves({ data: diagnosisResponse });
+
+      expect(
+        await loadDiagnosis(axiosMiddlewareStub, "ED-0001-0002"),
+      ).to.deep.equal(diagnosisResponse);
+      sinon.assert.calledOnceWithExactly(
+        getStub,
+        "/call_centre/api/v1/case/ED-0001-0002/diagnosis/",
+      );
+    });
+
+    it("creates an initial diagnosis with an empty body and an encoded case reference", async () => {
+      postStub.resolves({ data: diagnosisResponse });
+      expect(
+        await createDiagnosis(axiosMiddlewareStub, "case /1"),
+      ).to.deep.equal(diagnosisResponse);
+      sinon.assert.calledOnceWithExactly(
+        postStub,
+        "/call_centre/api/v1/case/case%20%2F1/diagnosis/",
+        {},
+      );
+    });
+
+    it("preserves a completed diagnosis with no choices", async () => {
+      const completed: Diagnosis = {
+        ...diagnosisResponse,
+        nodes: [{ label: "<p>Diagnosis created by Specialist.</p>" }],
+        current_node_id: "INSCOPE",
+        state: "INSCOPE",
+        category: "debt",
+        choices: [],
+      };
+      getStub.resolves({ data: completed });
+      expect(
+        await loadDiagnosis(axiosMiddlewareStub, "ED-0001-0002"),
+      ).to.deep.equal(completed);
+    });
+
+    for (const operation of [loadDiagnosis, createDiagnosis]) {
+      it(`propagates backend failures from ${operation.name}`, async () => {
+        getStub.rejects(new Error("Backend unavailable"));
+        postStub.rejects(new Error("Backend unavailable"));
+        await assert.rejects(() =>
+          operation(axiosMiddlewareStub, "ED-0001-0002"),
+        );
+      });
+    }
   });
 
   describe("updateAdaptationDetails", () => {
