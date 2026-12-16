@@ -1,5 +1,5 @@
 import { journey, access } from "@ministryofjustice/hmpps-forge/core/authoring";
-import { scopeStep } from "./case-homepage/scope/step.js";
+import { scopePlaceholderStep, scopeStep } from "./case-homepage/scope/step.js";
 import { dashboardStep } from "./dashboard/step.js";
 import { searchClientStep } from "./search-client/step.js";
 import { addClientDetailsStep } from "./add-client-details/step.js";
@@ -59,6 +59,7 @@ export const caseJourney = journey({
     adaptationDetails,
     scopeStep,
     suspendCaseStep,
+    scopePlaceholderStep,
     financialEligibilityStep,
     diversityStep,
     referCaseStep,

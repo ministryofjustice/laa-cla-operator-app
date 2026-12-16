@@ -15,6 +15,8 @@ import {
   getStringAnswer,
   getStringArrayAnswer,
 } from "#src/journeys/helpers/effectHelpers.js";
+import type { Diagnosis } from "#types/api-types.js";
+import sanitizeHtml from "sanitize-html";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
@@ -23,7 +25,50 @@ import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
 import type { EventCodesParams } from "#types/effect-types.js";
 
+/**
+ * Prepare graph content for display without changing saved traversal state.
+ * @param {EffectFunctionContext} context - Forge context.
+ * @param {Diagnosis | null} diagnosis - The case's saved diagnosis, if started.
+ * @returns {void}
+ */
+function setScopeDiagnosis(
+  context: EffectFunctionContext,
+  diagnosis: Diagnosis | null,
+): void {
+  let view = "not-started";
+  if (diagnosis !== null) {
+    if (diagnosis.version_in_conflict) {
+      view = "version-conflict";
+    } else if (diagnosis.state !== "UNKNOWN") {
+      view = "completed";
+    } else if (
+      diagnosis.current_node_id !== "" ||
+      (diagnosis.nodes !== null && diagnosis.nodes.length > ZERO)
+    ) {
+      view = "in-progress";
+    } else {
+      view = "categories";
+    }
+  }
+
+  const choices =
+    diagnosis?.choices.map((choice) => ({
+      id: choice.id,
+      labelHtml: sanitizeHtml(choice.label, {
+        allowedTags: [],
+        allowedAttributes: {},
+      }),
+      helpHtml: sanitizeHtml(choice.help_text ?? ""),
+    })) ?? [];
+
+  context.setData("scopeDiagnosis", diagnosis);
+  context.setData("scopeChoices", choices);
+  context.setData("scopeView", view);
+}
+
 export interface InboundCallEffectShape {
+  LoadScopeDiagnosis: () => EffectFunctionExpr;
+  CreateScopeDiagnosis: () => EffectFunctionExpr;
   GetAllCases: () => EffectFunctionExpr;
   LoadCase: () => EffectFunctionExpr;
   LoadPersonalDetails: () => EffectFunctionExpr;
@@ -55,6 +100,39 @@ export const InboundCallEffectsImplementation: Record<
   keyof InboundCallEffectShape,
   InboundCallEffectsImplementation
 > = {
+  /**
+   * Load a saved diagnosis, or show CLA's explicit creation action.
+   * @param {Deps} deps - Journey dependencies.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Category loading effect.
+   */
+  LoadScopeDiagnosis:
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      const _case = getCase(context);
+      const diagnosis =
+        typeof _case.diagnosis === "string" && _case.diagnosis !== ""
+          ? await deps.caseApi.loadDiagnosis(
+              getAuthenticatedAxios(context),
+              _case.reference,
+            )
+          : null;
+      setScopeDiagnosis(context, diagnosis);
+    },
+  /**
+   * Create a diagnosis only when the case does not already have one.
+   * @param {Deps} deps - Journey dependencies.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Diagnosis creation effect.
+   */
+  CreateScopeDiagnosis:
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      const _case = getCase(context);
+      const axios = getAuthenticatedAxios(context);
+      const diagnosis =
+        typeof _case.diagnosis === "string" && _case.diagnosis !== ""
+          ? await deps.caseApi.loadDiagnosis(axios, _case.reference)
+          : await deps.caseApi.createDiagnosis(axios, _case.reference);
+      context.setData("case", { ..._case, diagnosis: diagnosis.reference });
+      setScopeDiagnosis(context, diagnosis);
+    },
   /**
    * Implementation of the effect for retrieving all cases.
    * @param {Deps} deps - The dependencies required for the effect.
@@ -467,6 +545,14 @@ export const InboundCallEffectsImplementation: Record<
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
 
 export const InboundCallEffects: InboundCallEffectShape = {
+  LoadScopeDiagnosis: InboundCallEffectsRegistry.register(
+    "LoadScopeDiagnosis",
+    InboundCallEffectsImplementation.LoadScopeDiagnosis,
+  ),
+  CreateScopeDiagnosis: InboundCallEffectsRegistry.register(
+    "CreateScopeDiagnosis",
+    InboundCallEffectsImplementation.CreateScopeDiagnosis,
+  ),
   GetAllCases: InboundCallEffectsRegistry.register(
     "GetAllCases",
     InboundCallEffectsImplementation.GetAllCases,

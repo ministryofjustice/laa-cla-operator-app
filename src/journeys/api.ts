@@ -10,6 +10,7 @@ import type {
   SaveClientNotesParams,
   AdaptationDetailsResponse,
   PersonalDetails,
+  Diagnosis,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
 
@@ -19,6 +20,14 @@ export interface Deps {
 }
 
 export interface CaseApiService {
+  loadDiagnosis: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<Diagnosis>;
+  createDiagnosis: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<Diagnosis>;
   getAllCases: (
     axiosMiddleware: AxiosInstanceWrapper,
   ) => Promise<GetAllCasesResponse>;
