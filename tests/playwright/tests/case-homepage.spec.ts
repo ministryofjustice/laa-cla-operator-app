@@ -1,6 +1,7 @@
 import { test, expect } from "../fixtures/index.js";
 import { formatLongFormDate } from "#src/scripts/helpers/dateFormatter.js";
 import { eventLogs } from "../factories/handlers/data/eventLogs.js";
+import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS } from "#src/constants.js";
 
 const TEST_AUTH_NEXT_PATH = "/case/ED-0001-0002/client-details";
 const expectedEventLogs = eventLogs.slice(0, 10).map((event) => ({
@@ -126,6 +127,6 @@ test.describe("case home page", () => {
     const { caseHomePageDetails } = pages;
     await caseHomePageDetails.goto();
     const logs = await caseHomePageDetails.getEventLogs();
-    expect(logs).toEqual(expectedEventLogs);
+    expect(logs).toEqual(expectedEventLogs.slice(0,CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS));
   });
 });
