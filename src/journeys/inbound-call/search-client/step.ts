@@ -47,7 +47,7 @@ export const searchClientStep = step({
     }),
   ],
   reachability: { entryWhen: true },
-  view: { template: "main/search-client.njk" },
+  view: { template: "main/forms/search-client.njk" },
   blocks: [
     searchClientIntroBlock,
     searchClientFormBlock,
