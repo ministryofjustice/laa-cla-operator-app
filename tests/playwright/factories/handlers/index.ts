@@ -22,6 +22,13 @@ export const handlers = [
       results: [],
     }),
   ),
+  http.get("*/call_centre/api/v1/case/ED-0001-0010", () =>
+    HttpResponse.json({
+      reference: "ED-0001-0010",
+      full_name: "<em>Jane & Doe</em>",
+      personal_details: "PDR-001",
+    }),
+  ),
   http.get<{ caseId: string }>(
     "*/call_centre/api/v1/case/:caseId",
     ({ params }) =>

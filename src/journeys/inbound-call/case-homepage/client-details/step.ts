@@ -7,6 +7,7 @@ import {
 import { caseDetailsBlock } from "./block.js";
 import { caseLogsComponent } from "#src/journeys/helpers/caseLogsComponent.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
 export const clientCaseStep = step({
   code: "client-case-details",
@@ -16,8 +17,8 @@ export const clientCaseStep = step({
     placeHolderText: "XXXXX TBD",
   },
   reachability: { entryWhen: true },
-  view: { template: "main/case-homepage.njk" },
-  blocks: [caseLogsComponent, caseDetailsBlock],
+  view: { template: "main/forms/case-form.njk" },
+  blocks: [homepageBannerBlock, caseLogsComponent, caseDetailsBlock],
   onAccess: [
     access({
       when: Data("case.thirdparty_details").match(Condition.IsRequired()),

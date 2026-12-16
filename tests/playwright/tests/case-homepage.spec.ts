@@ -30,6 +30,33 @@ test.describe("case home page", () => {
     await expect(caseHomePageDetails.signpostButton).toBeVisible();
   });
 
+  for (const section of [
+    "client-details",
+    "scope",
+    "financial-eligibility",
+    "diversity",
+    "refer",
+    "case-history",
+  ]) {
+    test(`shows the case banner on ${section}`, async ({ page, pages }) => {
+      await page.goto(`/case/ED-0001-0010/${section}`);
+
+      const { caseHomePageDetails } = pages;
+      await expect(caseHomePageDetails.pageHeaderBanner).toHaveCount(1);
+      await expect(caseHomePageDetails.caseName).toHaveText(
+        "<em>Jane & Doe</em>",
+      );
+      await expect(caseHomePageDetails.caseName.locator("em")).toHaveCount(0);
+      await expect(caseHomePageDetails.caseReference).toHaveText(
+        "ED-0001-0010",
+      );
+      await expect(caseHomePageDetails.manageCaseButton).toBeVisible();
+      await expect(caseHomePageDetails.arrangeCallbackButton).toBeVisible();
+      await expect(caseHomePageDetails.signpostButton).toBeVisible();
+      await expect(page.locator("form .pageHeaderBanner")).toHaveCount(0);
+    });
+  }
+
   test("shows all case section tabs", async ({ pages }) => {
     const { caseHomePageDetails } = pages;
 

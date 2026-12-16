@@ -1,5 +1,6 @@
 import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { diversityBlock } from "./block.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
 export const diversityStep = step({
   code: "diversity",
@@ -9,7 +10,7 @@ export const diversityStep = step({
     entryWhen: true,
   },
   view: {
-    template: "main/case-homepage.njk",
+    template: "main/forms/case-form.njk",
   },
-  blocks: [diversityBlock],
+  blocks: [homepageBannerBlock, diversityBlock],
 });

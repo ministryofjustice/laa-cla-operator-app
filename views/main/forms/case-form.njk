@@ -1,0 +1,34 @@
+{% extends "base.njk" %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+
+{% set backLinkUrl = "/receive-call/search-client" %}
+
+
+{% block pageHeader %}
+    {% for entry in blocks %}
+      {% if entry.block.properties.metadata and entry.block.properties.metadata.region == "pageHeader" %}
+        {{ entry.html | safe }}
+      {% endif %}
+    {% endfor %}
+{% endblock %}
+
+{% block content %}
+    {% block backLink %}{% endblock %}
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds case-homepage">   
+            <form method="post" novalidate>
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+                {% for entry in blocks %}
+                    {% if not entry.block.properties.metadata or entry.block.properties.metadata.region != "pageHeader" %}
+                        {{ entry.html | safe }}
+                    {% endif %}
+                {% endfor %}
+                
+            </form>
+            {% block afterForm %} {% endblock %}
+        </div>
+    </div>
+{% endblock %}

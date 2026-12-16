@@ -183,7 +183,6 @@ const createApp = async (): Promise<express.Application> => {
     "/",
     createExpressRouter(forge, { nunjucksEnv, includeBlockData: true }),
   );
-
   // Register last to catch errors from routes, controllers, and services.
   setupGlobalErrorHandler(app);
 
