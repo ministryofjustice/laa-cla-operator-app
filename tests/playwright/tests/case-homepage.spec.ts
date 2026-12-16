@@ -127,6 +127,8 @@ test.describe("case home page", () => {
     const { caseHomePageDetails } = pages;
     await caseHomePageDetails.goto();
     const logs = await caseHomePageDetails.getEventLogs();
-    expect(logs).toEqual(expectedEventLogs.slice(0,CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS));
+    expect(logs).toEqual(
+      expectedEventLogs.slice(0, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS),
+    );
   });
 });
