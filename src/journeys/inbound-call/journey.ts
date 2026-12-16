@@ -1,9 +1,4 @@
-import {
-  journey,
-  access,
-  Data,
-  Condition,
-} from "@ministryofjustice/hmpps-forge/core/authoring";
+import { journey, access } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { scopeStep } from "./case-homepage/scope/step.js";
 import { dashboardStep } from "./dashboard/step.js";
 import { searchClientStep } from "./search-client/step.js";

@@ -11,6 +11,7 @@ import {
   getSearchParamFromAnswers,
   setPaginatedSearchData,
   SEARCH_PAGE_SIZE,
+  hasDetails,
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { CaseDetails } from "#types/api-types.js";
 import type { InboundCallContext } from "./types.js";
@@ -431,22 +432,20 @@ export const InboundCallEffectsImplementation: Record<
    * @returns {Promise<void>} Promise resolving when done.
    */
   LoadCaseContext: (deps: Deps) => async (context: InboundCallContext) => {
-    // Load the primary case first
     await InboundCallEffectsImplementation.LoadCase(deps)(context);
 
     const _case = getCase(context);
 
-    // Load associated details concurrently
     await Promise.all([
-      _case.thirdparty_details != null
+      hasDetails(_case.thirdparty_details)
         ? InboundCallEffectsImplementation.LoadThirdPartyDetails(deps)(context)
         : Promise.resolve(),
 
-      _case.personal_details != null
+      hasDetails(_case.personal_details)
         ? InboundCallEffectsImplementation.LoadPersonalDetails(deps)(context)
         : Promise.resolve(),
 
-      _case.adaptation_details != null
+      hasDetails(_case.adaptation_details)
         ? InboundCallEffectsImplementation.LoadAdaptationDetails(deps)(context)
         : Promise.resolve(),
     ]);

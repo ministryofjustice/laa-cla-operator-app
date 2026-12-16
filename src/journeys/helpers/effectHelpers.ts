@@ -108,3 +108,12 @@ export function setPaginatedSearchData(
   context.setData("searchTotalPages", totalPages);
   context.setData("searchPages", Array(totalPages).fill(ZERO));
 }
+
+/**
+ * Checks if a value has details.
+ * @param {unknown} value - The value to check.
+ * @returns {boolean} True if value has details.
+ */
+export function hasDetails(value: unknown): boolean {
+  return typeof value === "string" && value !== "";
+}
