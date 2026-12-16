@@ -13,7 +13,8 @@ export const notesBlock = CollectionBlock({
       rows: "8",
     }),
 
-    GovUKButton({ text: "Save Notes",
+    GovUKButton({ 
+        text: "Save Notes",
         name: "action",
         value: "case-notes"
     }),

@@ -2,7 +2,9 @@ import {
   step,
   access,
   Data,
+  Post,
   Condition,
+  submit
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 import { caseDetailsBlock } from "./block.js";
@@ -27,6 +29,15 @@ export const clientCaseStep = step({
     access({
       when: Data("case.personal_details").match(Condition.IsRequired()),
       effects: [InboundCallEffects.LoadPersonalDetails()],
+    }),
+  ],
+  onSubmission: [
+    submit({
+      when: Post("action").match(Condition.Equals("case-notes")),
+      validate: true,
+      onValid: {
+        effects: [InboundCallEffects.saveClientNotes()],
+      },
     }),
   ],
 });
