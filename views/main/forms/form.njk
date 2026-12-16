@@ -1,6 +1,8 @@
 {% extends "base.njk" %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
+{% set backLinkUrl = data.backLinkUrl %}
+
 {% block content %}
     {% block backLink %}{% endblock %}
 
@@ -45,8 +47,8 @@
             <form method="post" novalidate>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
-                {% for block in blocks %}
-                    {{ block.html | safe }}
+                {% for entry in blocks %}
+                    {{ entry.html | safe }}
                 {% endfor %}
             </form>
             {% block afterForm %} {% endblock %}
