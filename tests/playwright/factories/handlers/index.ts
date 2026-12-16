@@ -24,6 +24,7 @@ export const handlers = [
   http.get("*/call_centre/api/v1/case/ED-0001-0010", () =>
     HttpResponse.json({
       reference: "ED-0001-0010",
+      full_name: "<em>Jane & Doe</em>",
       personal_details: "PDR-001",
       adaptation_details: "ADR-001",
       thirdparty_details: null,

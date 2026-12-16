@@ -27,9 +27,6 @@ export const dashboardJourney = journey({
   code: "dashboard",
   title: "Dashboard",
   path: "/dashboard",
-  view: {
-    template: "partials/form-step",
-  },
   steps: [dashboardStep],
 });
 
