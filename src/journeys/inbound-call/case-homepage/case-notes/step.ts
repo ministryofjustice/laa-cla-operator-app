@@ -1,5 +1,6 @@
+
 import { step, submit } from "@ministryofjustice/hmpps-forge/core/authoring";
-import { notesBlock, clientHomeBlock } from "../case-homepage/block.js";
+import { notesBlock } from "./block.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
 export const clientCaseStep = step({
@@ -9,7 +10,7 @@ export const clientCaseStep = step({
 
   reachability: { entryWhen: true },
   view: { template: "main/case-homepage.njk" },
-  blocks: [notesBlock, clientHomeBlock],
+  blocks: [notesBlock],
   onSubmission: [
     submit({
       validate: true,

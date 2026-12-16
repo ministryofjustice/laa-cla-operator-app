@@ -422,7 +422,6 @@ export const InboundCallEffectsImplementation: Record<
     if (typeof clientNote !== "string" || clientNote.trim() === "") {
       return;
     }
-
     await deps.caseApi.saveClientNotes(
       authenticatedAxiosState,
       _case.reference,
@@ -491,7 +490,7 @@ export const InboundCallEffects: InboundCallEffectShape = {
     InboundCallEffectsImplementation.SaveAddressLookup,
   ),
   saveClientNotes: InboundCallEffectsRegistry.register(
-    "saveClientNote",
+    "saveClientNotes",
     InboundCallEffectsImplementation.saveClientNotes,
   ),
 };

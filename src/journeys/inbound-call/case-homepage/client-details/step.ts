@@ -8,6 +8,7 @@ import { InboundCallEffects } from "#src/journeys/effects.js";
 import { caseDetailsBlock } from "./block.js";
 import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
+
 export const clientCaseStep = step({
   code: "client-case-details",
   path: "/client-details",
@@ -29,3 +30,4 @@ export const clientCaseStep = step({
     }),
   ],
 });
+

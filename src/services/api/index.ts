@@ -23,6 +23,9 @@ export const apiService = {
   createCase,
   loadCase,
   saveAdaptationDetails,
+  loadPersonalDetails,
+  getThirdpartyDetails,
+  saveClientNotes
 
   /* c8 ignore next */
 };
