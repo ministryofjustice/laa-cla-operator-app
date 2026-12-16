@@ -1,6 +1,7 @@
 import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { financialEligibilityBlock } from "./block.js";
 import { homepageBadgesBlock } from "#src/journeys/helpers/homepageBadges.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
 export const financialEligibilityStep = step({
   code: "financial-eligibility",
@@ -10,7 +11,7 @@ export const financialEligibilityStep = step({
     entryWhen: true,
   },
   view: {
-    template: "main/case-homepage.njk",
+    template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBadgesBlock, financialEligibilityBlock],
+  blocks: [homepageBannerBlock, financialEligibilityBlock],
 });

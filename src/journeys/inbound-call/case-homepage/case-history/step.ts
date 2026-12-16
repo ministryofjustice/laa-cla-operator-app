@@ -1,6 +1,7 @@
 import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { caseHistoryBlock } from "./block.js";
 import { homepageBadgesBlock } from "#src/journeys/helpers/homepageBadges.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
 export const caseHistoryStep = step({
   code: "case-history",
@@ -10,7 +11,7 @@ export const caseHistoryStep = step({
     entryWhen: true,
   },
   view: {
-    template: "main/case-homepage.njk",
+    template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBadgesBlock, caseHistoryBlock],
+  blocks: [homepageBannerBlock, caseHistoryBlock],
 });

@@ -1,6 +1,7 @@
 import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { caseDetailsBlock } from "./block.js";
 import { homepageBadgesBlock } from "#src/journeys/helpers/homepageBadges.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
 export const clientDetailsStep = step({
   code: "client-case-details",
