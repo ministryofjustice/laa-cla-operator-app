@@ -8,6 +8,7 @@ import {
   saveAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
+  saveClientNotes,
 } from "#src/services/api/index.js";
 import { strict as assert } from "assert";
 import { expect } from "chai";
@@ -481,5 +482,82 @@ describe("caseDetailsService", () => {
     // Assert
     expect(result).to.deep.equal(mockResponse.data);
     expect(result.reference).to.equal(mockResponse.data.reference);
+  });
+
+  describe("saveClientNotes", () => {
+    function makeAxiosWrapper(patch: sinon.SinonStub): AxiosInstanceWrapper {
+      return {
+        axiosInstance: {
+          defaults: {
+            headers: { common: {} },
+          },
+          patch,
+        },
+        get: sinon.stub(),
+        delete: sinon.stub(),
+        head: sinon.stub(),
+        options: sinon.stub(),
+        post: sinon.stub(),
+        put: sinon.stub(),
+        patch,
+        request: sinon.stub(),
+        use: sinon.stub(),
+      } as unknown as AxiosInstanceWrapper;
+    }
+
+    it("PATCHes the case endpoint with the body and returns response data", async () => {
+      const updatedCase = {
+        reference: "ED-0001-0002",
+        client_notes: "Called back",
+      };
+      const patch = sinon.stub().resolves({ data: updatedCase });
+      const axiosWrapper = makeAxiosWrapper(patch);
+      const body = { client_notes: "Called back" };
+
+      const result = await saveClientNotes(axiosWrapper, "ED-0001-0002", body);
+
+      assert.equal(patch.calledOnce, true);
+      assert.equal(
+        patch.calledOnceWithExactly(
+          "/call_centre/api/v1/case/ED-0001-0002/",
+          body,
+        ),
+        true,
+      );
+      assert.deepEqual(result, updatedCase);
+    });
+
+    it("builds the URL from the supplied caseId", async () => {
+      const patch = sinon.stub().resolves({ data: {} });
+      const axiosWrapper = makeAxiosWrapper(patch);
+
+      await saveClientNotes(axiosWrapper, "FA-42", { client_notes: "x" });
+
+      assert.equal(patch.firstCall.args[0], "/call_centre/api/v1/case/FA-42/");
+    });
+
+    it("passes a partial body through unchanged", async () => {
+      const patch = sinon.stub().resolves({ data: {} });
+      const axiosWrapper = makeAxiosWrapper(patch);
+      const body = { client_notes: "note", extra: { nested: true } };
+
+      await saveClientNotes(axiosWrapper, "FA-1", body);
+
+      assert.strictEqual(patch.firstCall.args[1], body);
+    });
+
+    it("propagates errors from the PATCH request", async () => {
+      const failure = new Error("Request failed with status code 500");
+      const patch = sinon.stub().rejects(failure);
+      const axiosWrapper = makeAxiosWrapper(patch);
+
+      await assert.rejects(
+        () => saveClientNotes(axiosWrapper, "FA-1", { client_notes: "x" }),
+        (error: unknown) => {
+          assert.strictEqual(error, failure);
+          return true;
+        },
+      );
+    });
   });
 });
