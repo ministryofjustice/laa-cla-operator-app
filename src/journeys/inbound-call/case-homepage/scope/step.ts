@@ -1,5 +1,6 @@
 import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { scopePageBlock } from "./block.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
 export const scopeStep = step({
   code: "case-scope",
@@ -9,7 +10,7 @@ export const scopeStep = step({
     entryWhen: true,
   },
   view: {
-    template: "main/case-homepage.njk",
+    template: "main/forms/case-form.njk",
   },
-  blocks: [scopePageBlock],
+  blocks: [homepageBannerBlock, scopePageBlock],
 });

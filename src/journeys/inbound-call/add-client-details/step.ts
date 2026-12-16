@@ -14,8 +14,9 @@ export const addClientDetailsStep = step({
   code: "client-details",
   path: "add-client-details",
   title: "Client's details",
+  data: { backLinkUrl: "/receive-call/search-client" },
   reachability: { entryWhen: true },
-  view: { template: "main/add-client-details.njk" },
+  view: { template: "main/forms/form.njk" },
   blocks: [clientDetailsBlock],
   onAccess: [
     access({
