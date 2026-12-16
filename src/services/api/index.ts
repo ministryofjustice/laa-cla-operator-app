@@ -25,7 +25,7 @@ export const apiService = {
   saveAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
-  saveClientNotes
+  saveClientNotes,
 
   /* c8 ignore next */
 };
