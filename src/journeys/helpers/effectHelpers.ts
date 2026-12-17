@@ -117,3 +117,33 @@ export function setPaginatedSearchData(
 export function hasDetails(value: unknown): boolean {
   return typeof value === "string" && value !== "";
 }
+
+/**
+ * Safely read an answer as a string array
+ * @param {EffectFunctionContext} context - The forge context
+ * @param {string} key - The answer key
+ * @returns {string[]} The answer, or an empty array if it isn't a string array
+ */
+export function getStringArrayAnswer(
+  context: EffectFunctionContext,
+  key: string,
+): string[] {
+  const value: unknown = context.getAnswer(key);
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+/**
+ * Safely read an answer as a string
+ * @param {EffectFunctionContext} context - The forge context
+ * @param {string} key - The answer key
+ * @returns {string} The answer, or an empty string if it isn't a string
+ */
+export function getStringAnswer(
+  context: EffectFunctionContext,
+  key: string,
+): string {
+  const value: unknown = context.getAnswer(key);
+  return typeof value === "string" ? value : "";
+}

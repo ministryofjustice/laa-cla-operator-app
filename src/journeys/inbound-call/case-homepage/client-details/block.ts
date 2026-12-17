@@ -3,7 +3,7 @@ import {
   GovUKSummaryList,
   GovUKLinkButton,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
-import { toRows } from "#src/journeys/helpers/summaryListRowBuilder.js";
+import { toRows } from "#src/journeys/helpers/components/summaryListRowBuilder.js";
 import {
   Data,
   Format,
@@ -13,7 +13,7 @@ import {
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 
 import { Transformers } from "#src/journeys/transformers.js";
-import { caseSubNavigation } from "../../../helpers/navigationComponent.js";
+import { caseSubNavigation } from "../../../helpers/components/navigationComponent.js";
 
 /**
  * Get Client Details URL for a specific section

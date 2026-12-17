@@ -5,8 +5,8 @@ import {
   Condition,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { caseDetailsBlock } from "./block.js";
-import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
-import { homepageBadgesBlock } from "#src/journeys/helpers/caseBadges.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/components/homepageBanner.js";
+import { homepageBadgesBlock } from "#src/journeys/helpers/components/caseBadges.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
 export const clientDetailsStep = step({
