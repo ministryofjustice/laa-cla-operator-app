@@ -16,7 +16,7 @@ import type { CaseDetails } from "#types/api-types.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
-import { ZERO } from "#src/constants.js";
+import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 
 /**
  * Get the current case
@@ -83,6 +83,8 @@ export interface InboundCallEffectShape {
   SaveAddressLookup: () => EffectFunctionExpr;
   LoadEventCodes: (eventCodesParams: EventCodesParams) => EffectFunctionExpr;
   SuspendCase: () => EffectFunctionExpr;
+  LoadCaseEventLogs: () => EffectFunctionExpr;
+  SaveClientNotes: () => EffectFunctionExpr;
 }
 
 interface EventCodesParams {
@@ -414,6 +416,7 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+
   /**
    * Implementation of the effect for loading event codes based on the given parameters.
    * @param {Deps} deps - The dependencies required for the effect.
@@ -485,6 +488,46 @@ export const InboundCallEffectsImplementation: Record<
       text: "Case status updated",
     });
   },
+
+  /**
+   * Load case event logs into the current context.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  LoadCaseEventLogs: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+    const eventLogs = await deps.caseApi.loadCaseEventLogs(
+      authenticatedAxiosState,
+      _case.reference,
+    );
+    context.setData("eventLogs", eventLogs);
+    context.setData(
+      "caseHomepageEventLogs",
+      eventLogs.slice(ZERO, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS),
+    );
+  },
+
+  /**
+   * Implementation of the effect for saving form data to the api
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  SaveClientNotes: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+
+    const clientNote: unknown = context.getAnswer("clientNotes");
+
+    if (typeof clientNote !== "string" || clientNote.trim() === "") {
+      return;
+    }
+    await deps.caseApi.saveClientNotes(
+      authenticatedAxiosState,
+      _case.reference,
+      { notes: clientNote },
+    );
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -553,5 +596,13 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SuspendCase: InboundCallEffectsRegistry.register(
     "SuspendCase",
     InboundCallEffectsImplementation.SuspendCase,
+  ),
+  LoadCaseEventLogs: InboundCallEffectsRegistry.register(
+    "LoadCaseEventLogs",
+    InboundCallEffectsImplementation.LoadCaseEventLogs,
+  ),
+  SaveClientNotes: InboundCallEffectsRegistry.register(
+    "SaveClientNotes",
+    InboundCallEffectsImplementation.SaveClientNotes,
   ),
 };

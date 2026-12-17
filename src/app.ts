@@ -29,6 +29,7 @@ import {
   MOJAlert,
   MOJCardGroup,
   MOJSubNavigation,
+  MOJTimeline,
 } from "@ministryofjustice/hmpps-forge/moj-components";
 import { createExpressRouter } from "@ministryofjustice/hmpps-forge/express-nunjucks";
 import journeyPackages from "./journeys/index.js";
@@ -131,7 +132,7 @@ const createApp = async (): Promise<express.Application> => {
   const forge = new Forge({})
     .registerGlobalComponents(govukComponents)
     // MoJ components don't have an "all" option, so we need to register them individually
-    .registerGlobalComponents([MOJCardGroup, MOJSubNavigation, MOJAlert]);
+    .registerGlobalComponents([MOJCardGroup, MOJSubNavigation, MOJTimeline, MOJAlert]);
 
   // Everytime a new journey is added to the project,
   // it'll be automatically registered with Forge here.

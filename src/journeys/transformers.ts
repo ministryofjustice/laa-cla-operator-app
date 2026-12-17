@@ -1,6 +1,10 @@
 import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
-import type { CaseDetails, EventCodesResponse } from "#types/api-types.js";
+import type {
+  CaseDetails,
+  EventCodesResponse,
+  CaseLogResponse,
+} from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -104,7 +108,6 @@ export const Transformers = {
     "SuspendCaseItems",
     () => (eventCodes: EventCodesResponse[], _case: CaseDetails) => {
       const groups = Object.entries(EVENT_CODES_GROUPS);
-      console.log(_case);
 
       for (const event of eventCodes) {
         if (!groups.some(([group]) => group === event.group)) {
@@ -131,6 +134,18 @@ export const Transformers = {
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Checking if options array has more than 0 elements to determine if a divider should be added
         return options.length > 0 ? [{ divider: label }, ...options] : [];
       });
+    },
+  ),
+  CaseLogCodeToLabel: transformers.register(
+    "CaseLogCodeToLabel",
+    (deps) => (log: CaseLogResponse) => {
+      const mapping: Record<string, string> = {
+        CASE_CREATED: "Client case created",
+        DIAGNOSIS_CREATED: "Scoping",
+        MT_CREATED: "Financial eligibility",
+      };
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow fallback to log.description if mapping is not found
+      return mapping[log.code] || log.description;
     },
   ),
 };
