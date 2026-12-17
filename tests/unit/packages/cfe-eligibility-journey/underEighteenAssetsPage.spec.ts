@@ -41,10 +41,8 @@ describe('Under-18 assets page', () => {
     expect(content).to.include('For example, money in bank accounts, investments, valuable items, property or land.')
     expect(content).to.include('If they have any assets like this, they must have a full means test.')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"text":"Guidance"')
-    expect(content).to.include('Controlled work (PDF, 599KB)')
-    expect(content).to.include('Assets (PDF, 599KB)')
-    expect(content).to.include('#page=49')
+    expect(content).not.to.include('"text":"Guidance"')
+    expect(content).not.to.include('#page=49')
   })
 
   it('requires an explicit valid Yes/No answer and uses the exact CCQ error message', () => {

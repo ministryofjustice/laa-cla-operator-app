@@ -74,25 +74,20 @@ describe('Controlled-work additional property details page', () => {
       'Any asset owned or partially owned by your client that is the subject of a claim by their opponent in a case is the subject matter of dispute.',
       'These assets will be disregarded from the calculation, up to a total of £100,000.',
       'Add another property, holiday home or land',
-      'Properties owned that are not the \'main house\' (PDF, 599KB)',
-      'Trapped capital (PDF, 599KB)',
-      'Subject matter of dispute (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include('"inputType":"text"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"inputmode":"numeric"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(content).to.include('"suffix":{"text":"%"}')
     expect(layout).to.include('"text":"Save and continue"')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).not.to.include('"text":"Guidance"')
     expect(additionalPropertyDetailsFields.inlineMortgageQuestion.visibleWhen).to.not.equal(undefined)
     expect(additionalPropertyDetailsFields.predeterminedMortgage.visibleWhen).to.not.equal(undefined)
     expect(additionalPropertyDetailsFields.conditionalMortgage.dependentWhen).to.not.equal(undefined)

@@ -49,10 +49,9 @@ describe('Controlled-work employment income page', () => {
     const content = JSON.stringify(incomePageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
     expect(content).to.include('"level":2')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('matches CCQ page copy, type and frequency options, row controls, and guidance', () => {
@@ -85,8 +84,6 @@ describe('Controlled-work employment income page', () => {
       'We’ll use this to calculate their monthly income. If they do not get income regularly, tell us how much they got in the last 3 months.',
     )
     expect(content).to.include('Add another employment income')
-    expect(content).to.include('Employment income (PDF, 599KB)')
-    expect(content).to.include('#page=13')
     expect(content).to.include('Clients who are police officers')
     expect(content).to.include('Clients in prison')
     expect(content).to.include('Clients living outside the UK')

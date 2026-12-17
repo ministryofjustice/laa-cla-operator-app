@@ -43,12 +43,11 @@ describe('Controlled-work benefits page', () => {
     expect(JSON.stringify(controlledWorkIncompleteStep.onAccess)).to.include(STEPS.benefits)
     expect(content).to.include('"level":2')
     expect(content).to.include(`"text":"${QUESTION}"`)
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
-    expect(content).to.include('Disregarded benefits (PDF, 599KB)')
-    expect(sharedLayout).to.include('"text":"Guidance"')
+    expect(content).to.include('"width":"full"')
+    expect(content).not.to.include('Disregarded benefits (PDF, 599KB)')
+    expect(sharedLayout).not.to.include('"text":"Guidance"')
   })
 
   it('renders the approved question, Yes/No options, supporting content and required error', () => {

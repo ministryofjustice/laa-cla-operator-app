@@ -67,23 +67,19 @@ describe('Asylum support page', () => {
     expect(content).to.include(
       'consider answering no to this question instead of waiting. They are likely to pass the means test and be eligible for legal aid if you complete a full means check.',
     )
-    expect(content).to.include('evidence (PDF, 599KB)')
   })
 
-  it('uses the shared two-column layout and both controlled-work guidance links', () => {
+  it('uses the shared full-width layout without a guidance column', () => {
     const content = JSON.stringify(asylumSupportPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
 
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"text":"Guidance"')
-    expect(content).to.include('"content":"Asylum Support (PDF, 599KB)"')
-    expect(content).to.include('"content":"Controlled work (PDF, 599KB)"')
-    expect(content).to.include(`${GUIDANCE_URL}#page=7`)
+    expect(content).not.to.include('"text":"Guidance"')
+    expect(content).not.to.include(`${GUIDANCE_URL}#page=7`)
     expect(content).to.include(`${GUIDANCE_URL}#page=54`)
     expect(sharedLayout).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"text":"Guidance"')
+    expect(sharedLayout).not.to.include('"text":"Guidance"')
   })
 
   it('follows the Yes exemption and No means-check routes, removing answers made irrelevant by a change', () => {

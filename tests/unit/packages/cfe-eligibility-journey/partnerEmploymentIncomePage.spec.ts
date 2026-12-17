@@ -63,10 +63,9 @@ describe('Controlled-work partner employment income page', () => {
     const content = JSON.stringify(partnerEmploymentIncomePageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
     expect(content).to.include('"level":2')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('uses partner-worded content, repeated fields, frequency choices and employment guidance', () => {
@@ -76,8 +75,7 @@ describe('Controlled-work partner employment income page', () => {
     expect(content).to.include("You can find this on the partner's payslips.")
     expect(content).to.include('Add another employment income')
     expect(content).to.include('Employment income %1')
-    expect(content).to.include('Employment income (PDF, 599KB)')
-    expect(content).to.include('#page=13')
+    expect(content).not.to.include('#page=13')
     expect(content).to.include('Partners who are police officers')
     expect(content).to.include('If the partner is a police officer, the salary entered should include:')
     expect(content).to.include('any rent or force housing allowance the partner gets')

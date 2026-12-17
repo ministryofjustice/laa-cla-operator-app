@@ -50,12 +50,10 @@ describe('Controlled-work property page', () => {
 
     const content = JSON.stringify(propertyPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).to.include('"width":"full"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('matches the CCQ single and partner questions, supporting details, and ownership options', () => {
@@ -103,15 +101,11 @@ describe('Controlled-work property page', () => {
     expect(isValidControlledWorkAnswer('property-owned', 'none')).to.equal(true)
   })
 
-  it('shows the property guidance links in the shared right-hand Guidance column', () => {
+  it('does not render the removed guidance column', () => {
     const content = JSON.stringify(propertyPageContent)
 
-    expect(content).to.include('"content":"Properties (PDF, 599KB)"')
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=36"]`)
-    expect(content).to.include('"content":"Equity disregard for domestic abuse (PDF, 599KB)"')
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=42"]`)
-    expect(content).to.include('"content":"Trapped capital (PDF, 599KB)"')
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=26"]`)
+    expect(content).not.to.include('"text":"Guidance"')
+    expect(content).not.to.include(GUIDANCE_URL)
   })
 
   it('applies after applicant and outgoings on means-tested and passported routes without completing the journey', () => {
