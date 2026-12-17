@@ -10,6 +10,10 @@ import {
   setupLocaleMiddleware,
   setupGlobalErrorHandler,
 } from "#middleware/index.js";
+import {
+  createForgePackage,
+  Params,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
 import session from "express-session";
 import {
   nunjucksSetup,
@@ -40,6 +44,11 @@ import {
   setAuthStatus,
   setupAlerts,
 } from "./middleware/apiMiddleware.js";
+import {
+  caseBadgesBlock,
+  caseSubNavigation,
+  homepageBannerBlock,
+} from "#src/journeys/helpers/components/index.js";
 import createEligibilityPackage, {
   type Deps as EligibilityDeps,
 } from "@ministryofjustice/cfe-eligibility-journey";
@@ -168,16 +177,40 @@ const createApp = async (): Promise<express.Application> => {
     });
   }
 
-  // The financial eligibility journey is a standalone package (to be shared with
-  // laa-manage-your-civil-cases), so it has its own dependencies.
+  // Keep the shared eligibility package app-agnostic by adding the operator case layout here.
+  const {
+    journey: { steps: eligibilitySteps },
+  } = createEligibilityPackage;
+  if (eligibilitySteps === undefined) {
+    throw new Error("The financial eligibility journey has no steps");
+  }
   forge
     .registerGlobalFunctions<TransformerRegistryDeps>(transformers, {
       formatCurrency,
     })
     .registerGlobalFunctions(moneyConditions)
-    .registerPackage<EligibilityDeps>(createEligibilityPackage, {
-      effectsWithDeps: new FinancialEligibilityEffectsWithDepsImpl(apiService),
-    });
+    .registerPackage<EligibilityDeps>(
+      createForgePackage<EligibilityDeps>({
+        ...createEligibilityPackage,
+        journey: {
+          ...createEligibilityPackage.journey,
+          steps: eligibilitySteps.map((step) => ({
+            ...step,
+            blocks: [
+              homepageBannerBlock,
+              caseBadgesBlock,
+              caseSubNavigation("financial-eligibility", Params("caseId")),
+              ...(step.blocks ?? []),
+            ],
+          })),
+        },
+      }),
+      {
+        effectsWithDeps: new FinancialEligibilityEffectsWithDepsImpl(
+          apiService,
+        ),
+      },
+    );
   const {
     journey: { code: eligibilityCode, path: eligibilityPath },
   } = createEligibilityPackage;
