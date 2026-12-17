@@ -26,6 +26,7 @@ import type { Deps } from "./journeys/api.js";
 import { apiService } from "./services/api/index.js";
 import { govukComponents } from "@ministryofjustice/hmpps-forge/govuk-components";
 import {
+  MOJAlert,
   MOJCardGroup,
   MOJSubNavigation,
   MOJTimeline,
@@ -37,6 +38,7 @@ import {
   axiosMiddleware,
   requireAuth,
   setAuthStatus,
+  setupAlerts,
 } from "./middleware/apiMiddleware.js";
 import { PostcodeLookupService } from "./services/postcodeLookup.js";
 
@@ -59,6 +61,7 @@ const createApp = async (): Promise<express.Application> => {
   // Set up cookie security for sessions
   app.set("trust proxy", TRUST_FIRST_PROXY);
   app.use(session(await buildSessionConfig(config)));
+  app.use(setupAlerts);
 
   app.use(requireAuth);
   app.use(axiosMiddleware);
@@ -129,7 +132,12 @@ const createApp = async (): Promise<express.Application> => {
   const forge = new Forge({})
     .registerGlobalComponents(govukComponents)
     // MoJ components don't have an "all" option, so we need to register them individually
-    .registerGlobalComponents([MOJCardGroup, MOJSubNavigation, MOJTimeline]);
+    .registerGlobalComponents([
+      MOJCardGroup,
+      MOJSubNavigation,
+      MOJTimeline,
+      MOJAlert,
+    ]);
 
   // Everytime a new journey is added to the project,
   // it'll be automatically registered with Forge here.

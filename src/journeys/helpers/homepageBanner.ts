@@ -4,6 +4,7 @@ import {
   Data,
   match,
   Transformer,
+  Format,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 
 export const homepageBannerBlock = HtmlBlock({
@@ -45,11 +46,14 @@ export const homepageBannerBlock = HtmlBlock({
         HtmlBlock({
           tag: "div",
           classes: "govuk-button-group pageHeaderBanner__actions",
-          content: `
-            <a href="#" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Edit case status</a>
+          content: Format(
+            `
+            <a href="/case/%1/suspend" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Edit case status</a>
             <a href="#" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Arrange callback</a>
             <a href="#" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">Signpost to other help</a>
           `,
+            Data("case.reference"),
+          ),
         }),
       ],
     }),

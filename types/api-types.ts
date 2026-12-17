@@ -29,6 +29,7 @@ export interface CaseDetails {
   is_urgent: boolean;
   organisation_name: string | null;
   adaptation_details?: string | null;
+  provider?: string | null;
 }
 
 export interface ThirdPartyDetails {
@@ -98,13 +99,22 @@ export interface saveAdaptationDetailsResponse {
   no_adaptations_required: boolean | null;
 }
 
+export interface EventCodesResponse {
+  code: string;
+  description: string;
+  group: string;
+}
+
 export interface CaseLogResponse {
   code: string;
   created: string;
   created_by: string;
   description: string;
+  anr_description?: string;
   notes: string;
   type: string;
+  event_type?: string;
+  group?: string;
 }
 
 export interface SaveClientNotesParams {

@@ -5,6 +5,8 @@ import {
   loadCase,
   saveAdaptationDetails,
   getThirdpartyDetails,
+  loadEventCodes,
+  suspendCase,
   loadCaseEventLogs,
   saveClientNotes,
 } from "./caseDetailsService.js";
@@ -26,6 +28,8 @@ export const apiService = {
   saveAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
+  loadEventCodes,
+  suspendCase,
   loadCaseEventLogs,
   saveClientNotes,
 

@@ -11,7 +11,7 @@ import {
   addressLookupStep2,
 } from "./address-lookup/step.js";
 import { referCaseStep } from "./case-homepage/refer/step.js";
-
+import { suspendCaseStep } from "./suspend-case/step.js";
 import { clientCaseStep } from "./case-homepage/client-details/step.js";
 import { financialEligibilityStep } from "./case-homepage/financial-eligibility/step.js";
 import { diversityStep } from "./case-homepage/diversity/step.js";
@@ -42,6 +42,9 @@ export const caseJourney = journey({
   code: "case",
   title: "Case",
   path: "/case/:caseId",
+  view: {
+    template: "main/forms/form.njk",
+  },
   onAccess: [
     access({
       effects: [InboundCallEffects.LoadCase()],
@@ -55,6 +58,7 @@ export const caseJourney = journey({
     addressLookupStep2,
     adaptationDetails,
     scopeStep,
+    suspendCaseStep,
     financialEligibilityStep,
     diversityStep,
     referCaseStep,

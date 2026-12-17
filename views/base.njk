@@ -3,6 +3,7 @@
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
 {% from "moj/components/header/macro.njk" import mojHeader %}
+{%- from "moj/components/alert/macro.njk" import mojAlert -%}
 
 {% set govukRebrand = true %}
 
@@ -48,11 +49,21 @@
 {% endif %}
 
 {% block pageHeader %}{% endblock %}
-
 {% endblock %}
 
-{% block content %}
-  <h1 class="govuk-heading-xl">{{ t('pages.home.defaultHeading') }}</h1>
+{% block main %}
+<main class="govuk-main-wrapper {%- if mainClasses %} {{ mainClasses }}{% endif %}" id="main-content" {%- if mainLang %} lang="{{ mainLang }}"{% endif %} {{- govukAttributes(mainAttributes) }}>
+  {% for alert in popAlerts() %}
+    {{ mojAlert({
+      variant: alert.variant,
+      title: alert.title,
+      showTitleAsHeading: alert.showTitleAsHeading,
+      dismissible: alert.dismissible,
+      text: alert.text
+    }) }}
+  {% endfor %}
+  {% block content %}<h1 class="govuk-heading-xl">{{ t('pages.home.defaultHeading') }}</h1>{% endblock %}
+</main>
 {% endblock %}
 
 {% block footer %}

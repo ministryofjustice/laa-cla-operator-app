@@ -1,5 +1,11 @@
+import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
-import type { CaseLogResponse } from "#types/api-types.js";
+import { formatLongFormDate } from "#src/scripts/helpers/dateFormatter.js";
+import type {
+  CaseDetails,
+  EventCodesResponse,
+  CaseLogResponse,
+} from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -99,6 +105,38 @@ export const Transformers = {
       return phone?.formatNational() ?? value;
     },
   ),
+  SuspendCaseItems: transformers.register(
+    "SuspendCaseItems",
+    () => (eventCodes: EventCodesResponse[], _case: CaseDetails) => {
+      const groups = Object.entries(EVENT_CODES_GROUPS);
+
+      for (const event of eventCodes) {
+        if (!groups.some(([group]) => group === event.group)) {
+          throw new Error(`Unknown suspend case group: ${event.group}`);
+        }
+      }
+
+      return groups.flatMap(([group, label]) => {
+        const options = eventCodes
+          .filter((event) => {
+            if (
+              _case.provider === null &&
+              ["RDSP", "SAME"].includes(event.code)
+            ) {
+              return false;
+            }
+            return event.group === group;
+          })
+          .filter((event) => event.group === group)
+          .map((event) => ({
+            value: event.code,
+            text: event.description,
+          }));
+        // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Checking if options array has more than 0 elements to determine if a divider should be added
+        return options.length > 0 ? [{ divider: label }, ...options] : [];
+      });
+    },
+  ),
   CaseLogCodeToLabel: transformers.register(
     "CaseLogCodeToLabel",
     (deps) => (log: CaseLogResponse) => {
@@ -109,6 +147,31 @@ export const Transformers = {
       };
       //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow fallback to log.description if mapping is not found
       return mapping[log.code] || log.description;
+    },
+  ),
+  CaseSuspensionReason: transformers.register(
+    "CaseSuspensionReason",
+    (deps) => (currentCaseEventLog: CaseLogResponse) => {
+      const reason = [
+        `<p class="govuk-body">Reason selected: ${currentCaseEventLog.anr_description}</p>`,
+      ];
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if notes exist before adding them
+      if (currentCaseEventLog.notes) {
+        reason.push(
+          `<p class="govuk-body">Notes: ${currentCaseEventLog.notes}</p>`,
+        );
+      }
+      reason.push(
+        `<p class="govuk-body case-suspension-date">${formatLongFormDate(currentCaseEventLog.created)}</p>`,
+      );
+      return reason.join("");
+    },
+  ),
+  CaseSuspensionStatus: transformers.register(
+    "CaseSuspensionStatus",
+    (deps) => (currentCaseEventLog: CaseLogResponse) => {
+      const eventGroup = currentCaseEventLog.group ?? "";
+      return eventGroup.replaceAll("_", " ");
     },
   ),
 };
