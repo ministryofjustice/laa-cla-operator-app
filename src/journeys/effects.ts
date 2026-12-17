@@ -17,6 +17,7 @@ import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
+import { EventCodesParams } from "#types/effect-types.js";
 
 /**
  * Get the current case
@@ -85,11 +86,6 @@ export interface InboundCallEffectShape {
   SuspendCase: () => EffectFunctionExpr;
   LoadCaseEventLogs: () => EffectFunctionExpr;
   SaveClientNotes: () => EffectFunctionExpr;
-}
-
-interface EventCodesParams {
-  eventKey: string;
-  excludeEventCodes?: string[];
 }
 
 type InboundCallEffectsImplementation = (

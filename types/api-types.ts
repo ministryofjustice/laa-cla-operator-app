@@ -101,7 +101,7 @@ export interface saveAdaptationDetailsResponse {
 
 export interface EventCodesResponse {
   code: string;
-  description: string;
+  anr_description: string;
   group: string;
 }
 
@@ -110,6 +110,7 @@ export interface CaseLogResponse {
   created: string;
   created_by: string;
   description: string;
+  anr_description?: string;
   notes: string;
   type: string;
 }

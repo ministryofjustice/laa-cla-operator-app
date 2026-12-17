@@ -5,11 +5,13 @@ import {
   loadCase,
   saveAdaptationDetails,
   getThirdpartyDetails,
-  loadEventCodes,
   suspendCase,
   loadCaseEventLogs,
   saveClientNotes,
 } from "./caseDetailsService.js";
+import {
+  loadEventCodes,
+} from "./eventCodesService.js";
 import {
   savePersonalDetails,
   loadPersonalDetails,
@@ -18,6 +20,7 @@ import {
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
 export * from "./personalDetailsService.js";
+export * from "./eventCodesService.js";
 
 export const apiService = {
   getAllCases,

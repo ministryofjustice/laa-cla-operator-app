@@ -129,7 +129,7 @@ export const Transformers = {
           .filter((event) => event.group === group)
           .map((event) => ({
             value: event.code,
-            text: event.description,
+            text: event.anr_description,
           }));
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Checking if options array has more than 0 elements to determine if a divider should be added
         return options.length > 0 ? [{ divider: label }, ...options] : [];
@@ -145,7 +145,7 @@ export const Transformers = {
         MT_CREATED: "Financial eligibility",
       };
       //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow fallback to log.description if mapping is not found
-      return mapping[log.code] || log.description;
+      return mapping[log.code] || log.anr_description;
     },
   ),
 };

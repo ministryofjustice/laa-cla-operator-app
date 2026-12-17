@@ -136,23 +136,6 @@ export async function saveAdaptationDetails(
 }
 
 /**
- * Loads the event codes for a given event key.
- * @param {AxiosInstanceWrapper} axiosMiddleware - The Axios instance wrapper used to make the API call.
- * @param {string} eventKey - The event key for which to load event codes.
- * @returns {Promise<EventCodesResponse[]>} The list of event codes for the given event key.
- */
-export async function loadEventCodes(
-  axiosMiddleware: AxiosInstanceWrapper,
-  eventKey: string,
-): Promise<EventCodesResponse[]> {
-  const configuredAxios = configureAxiosInstance(axiosMiddleware);
-  const url = `/call_centre/api/v1/event/${eventKey}/`;
-
-  const response = await configuredAxios.get<EventCodesResponse[]>(url);
-  return response.data;
-}
-
-/**
  * Suspends a case with the given event code and notes.
  * @param {AxiosInstanceWrapper} axiosMiddleware - The Axios instance wrapper used to make the API call.
  * @param {string} caseId - The ID of the case to suspend.
