@@ -131,6 +131,8 @@ export const Transformers = {
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Checking if options array has more than 0 elements to determine if a divider should be added
         return options.length > 0 ? [{ divider: label }, ...options] : [];
       });
+    },
+  ),
   CaseLogCodeToLabel: transformers.register(
     "CaseLogCodeToLabel",
     (deps) => (log: CaseLogResponse) => {
