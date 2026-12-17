@@ -97,3 +97,7 @@ export interface saveAdaptationDetailsResponse {
   callback_preference: boolean;
   no_adaptations_required: boolean | null;
 }
+
+export interface SaveClientNotesParams {
+  notes: string | null;
+}

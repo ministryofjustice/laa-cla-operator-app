@@ -2,6 +2,7 @@ import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { referCaseBlock } from "./block.js";
 import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
 
+import { submitCaseNotes } from "#src/journeys/helpers/caseNotes.js";
 export const referCaseStep = step({
   code: "refer",
   path: "/refer",
@@ -13,4 +14,5 @@ export const referCaseStep = step({
     template: "main/forms/case-form.njk",
   },
   blocks: [homepageBannerBlock, referCaseBlock],
+  onSubmission: [submitCaseNotes],
 });

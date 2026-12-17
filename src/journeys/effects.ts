@@ -81,6 +81,7 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  SaveClientNotes: () => EffectFunctionExpr;
 }
 
 type InboundCallEffectsImplementation = (
@@ -406,6 +407,27 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+
+  /**
+   * Implementation of the effect for saving form data to the api
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  SaveClientNotes: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+
+    const clientNote: unknown = context.getAnswer("clientNotes");
+
+    if (typeof clientNote !== "string" || clientNote.trim() === "") {
+      return;
+    }
+    await deps.caseApi.saveClientNotes(
+      authenticatedAxiosState,
+      _case.reference,
+      { notes: clientNote },
+    );
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -466,5 +488,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+  SaveClientNotes: InboundCallEffectsRegistry.register(
+    "SaveClientNotes",
+    InboundCallEffectsImplementation.SaveClientNotes,
   ),
 };

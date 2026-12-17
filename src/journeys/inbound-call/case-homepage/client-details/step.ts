@@ -7,6 +7,7 @@ import {
 import { InboundCallEffects } from "#src/journeys/effects.js";
 import { caseDetailsBlock } from "./block.js";
 import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
+import { submitCaseNotes } from "#src/journeys/helpers/caseNotes.js";
 
 export const clientCaseStep = step({
   code: "client-case-details",
@@ -28,4 +29,5 @@ export const clientCaseStep = step({
       effects: [InboundCallEffects.LoadPersonalDetails()],
     }),
   ],
+  onSubmission: [submitCaseNotes],
 });

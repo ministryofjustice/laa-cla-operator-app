@@ -6,6 +6,7 @@ import type {
   SearchCasesResponse,
   saveAdaptationDetailsParams,
   ThirdPartyDetails,
+  SaveClientNotesParams,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
 
@@ -47,4 +48,10 @@ export interface CaseApiService {
     caseId: string,
     body: Record<string, unknown>,
   ) => Promise<saveAdaptationDetailsParams>;
+
+  saveClientNotes: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    body: SaveClientNotesParams,
+  ) => Promise<CaseDetails>;
 }
