@@ -18,6 +18,7 @@ import {
   GovUKButton,
   GovUKDetails,
   GovUKHeading,
+  GovUKLinkButton,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
 
 const isNotStarted = Data("scopeView").match(Condition.Equals("not-started"));
@@ -112,6 +113,10 @@ export const scopePageBlock = CollectionBlock({
           text: "No scoping categories are currently available from CLA backend.",
         }),
       ],
+    }),
+    GovUKLinkButton({
+      text: "Continue to financial eligibility",
+      href: "./financial-eligibility",
     }),
   ],
 });

@@ -35,6 +35,41 @@ test.describe("category of law", () => {
     }
   });
 
+  test("navigates between scope and case history in the shared case layout", async ({
+    page,
+  }) => {
+    await page.goto("/case/ED-0001-0010/case-history");
+    await page.getByRole("link", { name: "Scope", exact: true }).click();
+    await expect(page).toHaveURL("/case/ED-0001-0010/scope");
+    await expect(page.locator(".pageHeaderBanner")).toHaveCount(1);
+    await expect(page.locator(".case-homepage-badges")).toContainText(
+      "Welsh language",
+    );
+    await expect(
+      page.getByRole("heading", { name: "Category of law", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Case history", exact: true }).click();
+    await expect(page).toHaveURL("/case/ED-0001-0010/case-history");
+    await page.getByRole("link", { name: "Scope", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Continue to financial eligibility" })
+      .click();
+    await expect(page).toHaveURL("/case/ED-0001-0010/financial-eligibility");
+  });
+
+  test("saving case notes does not create a diagnosis", async ({ page }) => {
+    await page.goto("/case/ED-0001-1109/scope");
+    await page.getByRole("textbox").fill("Scoping notes");
+    const responsePromise = page.waitForResponse(
+      (response) => response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "Save Notes" }).click();
+    expect((await responsePromise).ok()).toBe(true);
+    await expect(
+      page.getByRole("button", { name: "Create scope diagnosis" }),
+    ).toBeVisible();
+  });
+
   test("explicitly creates a diagnosis and reloads it without creating another", async ({
     page,
   }, testInfo) => {
@@ -50,7 +85,7 @@ test.describe("category of law", () => {
 
     const csrfToken = await page.locator('input[name="_csrf"]').inputValue();
     const repeatedSubmission = await page.request.post(newScopePath, {
-      form: { _csrf: csrfToken },
+      form: { _csrf: csrfToken, action: "create-scope-diagnosis" },
     });
     expect(repeatedSubmission.ok()).toBe(true);
 
@@ -120,6 +155,7 @@ test.describe("category of law", () => {
     for (const category of categories) {
       await page.getByRole("link", { name: category, exact: true }).click();
       await expect(page).toHaveURL(`${savedScopePath}/assessment`);
+      await expect(page.locator(".pageHeaderBanner")).toHaveCount(1);
       await expect(
         page.getByText(
           "This is a placeholder. Category scoping journeys are not available in this proof of concept.",
