@@ -1,4 +1,5 @@
 import { test, expect } from "../fixtures/index.js";
+import type { Page } from "@playwright/test";
 import { AddClientDetailsPage } from "../pages/AddClientDetailsPage.js";
 import {
   enterEligibility,
@@ -12,6 +13,45 @@ const detailsPath = (caseId: string): string =>
 const casePath = (caseId: string): string => `/case/${caseId}/client-details`;
 const journeyPath = (caseId: string): string =>
   `/cases/${caseId}/cfe-eligibility/change`;
+
+const caseSectionLinks = [
+  { text: "Client's details", path: "client-details" },
+  { text: "Scope", path: "scope" },
+  { text: "Financial eligibility", path: "financial-eligibility" },
+  { text: "Diversity", path: "diversity" },
+  { text: "Referral", path: "refer" },
+  { text: "Case history", path: "case-history" },
+];
+
+const expectEligibilityCaseLayout = async (
+  page: Page,
+  caseId: string,
+): Promise<void> => {
+  const banner = page.locator(".pageHeaderBanner");
+  await expect(banner).toHaveCount(1);
+  await expect(banner.locator(".pageHeaderBanner__name")).toHaveText(
+    "Jane Doe",
+  );
+  await expect(banner.locator(".pageHeaderBanner__ref")).toHaveText(caseId);
+  await expect(page.locator("form")).toHaveCount(1);
+  await expect(page.locator('form input[name="_csrf"]')).toHaveCount(1);
+  await expect(page.locator("form .pageHeaderBanner")).toHaveCount(0);
+
+  const navigation = page.getByRole("navigation", { name: "Case sections" });
+  await expect(navigation).toHaveCount(1);
+  await expect(navigation.locator('a[aria-current="page"]')).toHaveText(
+    "Financial eligibility",
+  );
+
+  for (const section of caseSectionLinks) {
+    await expect(
+      navigation.getByRole("link", {
+        name: section.text,
+        exact: true,
+      }),
+    ).toHaveAttribute("href", `/case/${caseId}/${section.path}`);
+  }
+};
 
 test.describe("Case details eligibility entry", () => {
   test("opens eligibility for the selected case without saving client details", async ({
@@ -96,6 +136,54 @@ test.describe("Case details eligibility entry", () => {
     await expect(page).toHaveURL(
       `${journeyPath(caseId)}/invalid-date-of-birth`,
     );
+  });
+
+  test("uses the case layout throughout eligibility, including validation, review, result and discard", async ({
+    page,
+  }) => {
+    const caseId = "EL-CASE-LAYOUT";
+    const path = journeyPath(caseId);
+    await startFromDetails(page, caseId, new Date().getFullYear() - 10);
+    await expect(page).toHaveURL(`${path}/under-18-clr`);
+    await expectEligibilityCaseLayout(page, caseId);
+
+    await page.getByRole("button", { name: "Save and continue" }).click();
+    const errorSummary = page.locator(".govuk-error-summary");
+    await expect(errorSummary).toContainText(
+      "Select yes if the work is controlled legal representation (CLR)",
+    );
+    await expect(errorSummary.getByRole("link")).toHaveAttribute(
+      "href",
+      "#controlled-legal-representation",
+    );
+    await expectEligibilityCaseLayout(page, caseId);
+
+    await singleAnswer(page, "No");
+    await page.goto(`${path}/under-18-clr`);
+    await expect(
+      page.getByRole("radio", { name: "No", exact: true }),
+    ).toBeChecked();
+    await page.goto(`${path}/aggregated-means`);
+    await singleAnswer(page, "No");
+    await singleAnswer(page, "No");
+    await singleAnswer(page, "No");
+    await expect(page).toHaveURL(`${path}/check-answers`);
+    await expectEligibilityCaseLayout(page, caseId);
+
+    await page.getByRole("link", { name: "Discard changes" }).click();
+    await expect(page).toHaveURL(`${path}/discard`);
+    await expectEligibilityCaseLayout(page, caseId);
+    await page
+      .getByRole("link", { name: "Return to means assessment" })
+      .click();
+    await expect(page).toHaveURL(`${path}/check-answers`);
+
+    await page.getByRole("button", { name: "Prepare submission" }).click();
+    await expect(page).toHaveURL(`${path}/submission-ready`);
+    await expectEligibilityCaseLayout(page, caseId);
+
+    await page.getByRole("link", { name: "Scope", exact: true }).click();
+    await expect(page).toHaveURL(`/case/${caseId}/scope`);
   });
 
   test("saves client details and returns to the case homepage", async ({

@@ -1,6 +1,10 @@
 import { MOJBadge } from "@ministryofjustice/hmpps-forge/moj-components";
 import type { ChainableRef } from "@ministryofjustice/hmpps-forge/core/authoring";
-import { match, Data } from "@ministryofjustice/hmpps-forge/core/authoring";
+import {
+  Condition,
+  Data,
+  match,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
 
 type BadgeSource = "personalDetails" | "adaptationDetails" | "caseData";
@@ -78,9 +82,14 @@ const displayBadges = (
   return badges.map((b) => {
     const reference = sources[b.source].path(b.field);
 
-    const condition = match(reference)
-      .case(b.condition, b.operator === "equals")
-      .otherwise(b.operator === "notEquals");
+    const condition = match(sources[b.source])
+      .branch(
+        Condition.IsRequired(),
+        match(reference)
+          .case(b.condition, b.operator === "equals")
+          .otherwise(b.operator === "notEquals"),
+      )
+      .otherwise(false);
 
     return MOJBadge({
       text: b.text,

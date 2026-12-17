@@ -20,7 +20,9 @@ import {
 } from "#packages/cfe-eligibility-journey/src/draftState.js";
 import type { FinancialEligibilitySession } from "#packages/cfe-eligibility-journey/src/context.type.js";
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
+import type { loadAdaptationDetails } from "#src/services/api/adaptationDetailsService.js";
 import type { loadCase } from "#src/services/api/caseDetailsService.js";
+import type { loadPersonalDetails } from "#src/services/api/personalDetailsService.js";
 import type { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesClient.js";
 import { CfeClient, CfeClientError } from "#src/services/cfeClient.js";
 import { buildControlledWorkCfeAssessmentFromSession } from "#src/services/cfeControlledWorkPayload.js";
@@ -33,6 +35,8 @@ import {
 
 interface HostApiService {
   loadCase: typeof loadCase;
+  loadPersonalDetails?: typeof loadPersonalDetails;
+  loadAdaptationDetails?: typeof loadAdaptationDetails;
   getBenefitTypeSuggestions: typeof getBenefitTypeSuggestions;
 }
 
@@ -194,10 +198,32 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
       );
     }
 
-    const caseDetails = await this.apiService.loadCase(
-      axiosMiddleware as AxiosInstanceWrapper,
-      caseId,
-    );
+    const axios = axiosMiddleware as AxiosInstanceWrapper;
+    const caseDetails = await this.apiService.loadCase(axios, caseId);
+    const personalDetailsPromise = (async () => {
+      if (!caseDetails.personal_details) return undefined;
+      const loadDetails = this.apiService.loadPersonalDetails;
+      if (!loadDetails) {
+        throw new Error(
+          "Personal details API is unavailable for loading case presentation data",
+        );
+      }
+      return await loadDetails.call(this.apiService, axios, caseId);
+    })();
+    const adaptationDetailsPromise = (async () => {
+      if (!caseDetails.adaptation_details) return undefined;
+      const loadDetails = this.apiService.loadAdaptationDetails;
+      if (!loadDetails) {
+        throw new Error(
+          "Adaptation details API is unavailable for loading case presentation data",
+        );
+      }
+      return await loadDetails.call(this.apiService, axios, caseId);
+    })();
+    const [personalDetails, adaptationDetails] = await Promise.all([
+      personalDetailsPromise,
+      adaptationDetailsPromise,
+    ]);
     const session = getSession(context);
     const savedAssessment = session.controlledWorkAssessments?.[caseId];
     if (
@@ -206,8 +232,18 @@ export class FinancialEligibilityEffectsWithDepsImpl implements FinancialEligibi
     ) {
       delete session.controlledWorkAssessments?.[caseId];
     }
-    context.setData("case", caseDetails);
+    context.setData("case", {
+      ...caseDetails,
+      // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty names should fall back to the case record's available value.
+      full_name: personalDetails?.full_name || caseDetails.full_name,
+    });
     context.setData("caseDetails", { status: "success", data: caseDetails });
+    if (personalDetails !== undefined) {
+      context.setData("personalDetails", personalDetails);
+    }
+    if (adaptationDetails !== undefined) {
+      context.setData("adaptationDetails", adaptationDetails);
+    }
     context.setData(
       CLIENT_DATE_OF_BIRTH_DATA_KEY,
       caseDetails.date_of_birth ?? null,

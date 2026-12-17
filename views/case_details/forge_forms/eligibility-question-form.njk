@@ -1,7 +1,7 @@
-{% extends "base.njk" %}
+{% extends "main/forms/case-form.njk" %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
-{% block content %}
+{% block formErrorSummary %}
   {% set errorList = [] %}
   {% set seenBlockCodes = [] %}
 
@@ -26,11 +26,12 @@
       </div>
     </div>
   {% endif %}
+{% endblock %}
 
-  <form method="post" novalidate>
-    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-    {% for entry in blocks %}
+{% block formBlocks %}
+  {% for entry in blocks %}
+    {% if not entry.block.properties.metadata or entry.block.properties.metadata.region == "lhs" %}
       {{ entry.html | safe }}
-    {% endfor %}
-  </form>
+    {% endif %}
+  {% endfor %}
 {% endblock %}

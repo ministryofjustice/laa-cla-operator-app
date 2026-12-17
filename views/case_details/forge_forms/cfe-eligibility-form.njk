@@ -1,8 +1,8 @@
-{% extends "base.njk" %}
+{% extends "main/forms/case-form.njk" %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {# Template path is set by the shared financial eligibility journey package (laa-manage-your-civil-cases) #}
-{% block content %}
+{% block formErrorSummary %}
   {% set errorList = [] %}
   {% set seenBlockCodes = [] %} {# only show the first error message for each field #}
 
@@ -27,15 +27,12 @@
       </div>
     </div>
   {% endif %}
+{% endblock %}
 
-  <div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">
-      <form method="post" novalidate>
-        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-        {% for entry in blocks %}
-          {{ entry.html | safe }}
-        {% endfor %}
-      </form>
-    </div>
-  </div>
+{% block formBlocks %}
+  {% for entry in blocks %}
+    {% if not entry.block.properties.metadata or entry.block.properties.metadata.region == "lhs" %}
+      {{ entry.html | safe }}
+    {% endif %}
+  {% endfor %}
 {% endblock %}
