@@ -271,55 +271,19 @@ describe('Controlled-work change answers', () => {
       expect(user.savedAnswers).to.not.have.any.keys(...Object.keys(HOUSING_COST_ANSWERS))
     })
 
-    it('removes matter details when the matter answer changes to No', async () => {
+    it('removes stale matter details when restoring the journey', async () => {
       const user = new Browser().seed({
         ...SINGLE_CLIENT,
         'immigration-or-asylum': 'yes',
         'immigration-or-asylum-type': 'asylum',
         'asylum-support': 'no',
       })
-      await user.open(STEPS.immigrationOrAsylum, { change: true })
-
-      const outcome = await user.submit(STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'no' })
+      const outcome = await user.open(STEPS.immigrationOrAsylum, { change: true })
 
       expect(outcome.step).to.equal(COMPLETE)
       expect(user.savedAnswers).to.deep.equal(SINGLE_CLIENT)
     })
 
-    it('deletes the financial answers when the matter route becomes exempt', async () => {
-      const user = new Browser().seed({
-        ...SINGLE_CLIENT,
-        'immigration-or-asylum': 'yes',
-        'immigration-or-asylum-type': 'asylum',
-        'asylum-support': 'no',
-      })
-      await user.open(STEPS.asylumSupport, { change: true })
-
-      const outcome = await user.submit(STEPS.asylumSupport, { 'asylum-support': 'yes' })
-
-      expect(outcome.step).to.equal(COMPLETE)
-      expect(user.savedAnswers).to.deep.equal({
-        'immigration-or-asylum': 'yes',
-        'immigration-or-asylum-type': 'asylum',
-        'asylum-support': 'yes',
-      })
-    })
-
-    it('keeps financial answers while matter questions are open, then restores them if the route stays means-tested', async () => {
-      const user = new Browser().seed(SINGLE_CLIENT)
-      await user.open(STEPS.immigrationOrAsylum, { change: true })
-
-      const afterMatter = await user.submit(STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
-      expect(afterMatter.step).to.equal(STEPS.immigrationOrAsylumType)
-      expect(user.savedAnswers).to.include({ partner: 'no', ...HOUSING_COST_ANSWERS, ...NO_ASSETS })
-
-      const afterType = await user.submit(STEPS.immigrationOrAsylumType, { 'immigration-or-asylum-type': 'asylum' })
-      expect(afterType.step).to.equal(STEPS.asylumSupport)
-
-      const afterSupport = await user.submit(STEPS.asylumSupport, { 'asylum-support': 'no' })
-      expect(afterSupport.step).to.equal(COMPLETE)
-      expect(user.answers).to.include({ partner: 'no', ...HOUSING_COST_ANSWERS })
-    })
   })
 
   describe('a change affecting multiple sections', () => {

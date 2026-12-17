@@ -101,6 +101,9 @@ exact request and response for parity testing. Treat this information as
 sensitive. Training currently uses `NODE_ENV=production`, so it is hidden there.
 The presentation and location will be reviewed after Phase 2C testing.
 
+Only non-immigration or asylum matters enter this journey. The matter answer is
+derived as `no` in the session draft and is not saved to case data.
+
 #### Install dependencies and run application for production
 
 ```shell
