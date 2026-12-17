@@ -366,7 +366,7 @@ describe('Controlled-work change-answer routing rules', () => {
       expect(inapplicable.data.get(CONTROLLED_WORK_DATA_KEYS.changeNextStep)).to.equal('')
     })
 
-    it('keeps retained answers across requests while a question is pending, and drops them once settled', () => {
+    it('ignores a submitted matter answer during a change loop', () => {
       const session = newSession()
       writeControlledWorkAnswers(session, CASE_ID, SINGLE_CLIENT)
       startControlledWorkChange(session, CASE_ID)
@@ -378,23 +378,10 @@ describe('Controlled-work change-answer routing rules', () => {
       registry.RestoreControlledWorkAnswers.evaluate(fakeContext(session).context)
       expect(readControlledWorkAnswers(session, CASE_ID)).to.include({ partner: 'no', housing_payments: '500' })
 
-      registry.SaveControlledWorkAnswers.evaluate(
-        fakeContext(session, { 'immigration-or-asylum-type': 'asylum' }).context,
-        STEPS.immigrationOrAsylumType,
-      )
-      registry.SaveControlledWorkAnswers.evaluate(
-        fakeContext(session, { 'asylum-support': 'yes' }).context,
-        STEPS.asylumSupport,
-      )
-
-      expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({
-        'immigration-or-asylum': 'yes',
-        'immigration-or-asylum-type': 'asylum',
-        'asylum-support': 'yes',
-      })
+      expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal(SINGLE_CLIENT)
     })
 
-    it('keeps repeating rows of steps that may still apply, and removes the rows of steps that no longer can', () => {
+    it('keeps applicable repeating rows when a submitted matter answer is ignored', () => {
       const session = newSession()
       writeControlledWorkAnswers(session, CASE_ID, SINGLE_CLIENT)
       session.casePatternDrafts = {
@@ -411,16 +398,7 @@ describe('Controlled-work change-answer routing rules', () => {
       )
       expect(session.casePatternDrafts?.[CASE_ID]?.[STEPS.assets]).to.deep.equal({ bank_accounts: [{ amount: '10' }] })
 
-      registry.SaveControlledWorkAnswers.evaluate(
-        fakeContext(session, { 'immigration-or-asylum-type': 'asylum' }).context,
-        STEPS.immigrationOrAsylumType,
-      )
-      registry.SaveControlledWorkAnswers.evaluate(
-        fakeContext(session, { 'asylum-support': 'yes' }).context,
-        STEPS.asylumSupport,
-      )
-
-      expect(session.casePatternDrafts?.[CASE_ID]?.[STEPS.assets]).to.equal(undefined)
+      expect(session.casePatternDrafts?.[CASE_ID]?.[STEPS.assets]).to.deep.equal({ bank_accounts: [{ amount: '10' }] })
       expect(session.casePatternDrafts?.[CASE_ID]?.[STEPS.partnerAssets]).to.equal(undefined)
     })
 

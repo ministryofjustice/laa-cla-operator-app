@@ -144,6 +144,7 @@ export const CONTROLLED_WORK_CHECK_ANSWER_LABELS: Partial<Record<ControlledWorkA
 }
 
 export const CONTROLLED_WORK_CHECK_INTERNAL_ANSWER_CODES = new Set<ControlledWorkAnswerCode>([
+  'immigration-or-asylum',
   'income-completed',
   'benefit-details-completed',
   'other-income-completed',

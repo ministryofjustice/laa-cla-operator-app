@@ -30,161 +30,22 @@ test.describe("Case details eligibility entry", () => {
     });
     await expect(entry).toHaveAttribute("href", journeyPath(caseId));
     await entry.click();
-    await expect(page).toHaveURL(
-      `${journeyPath(caseId)}/immigration-or-asylum`,
-    );
+    await expect(page).toHaveURL(`${journeyPath(caseId)}/applicant`);
   });
 
-  test("opens the matter question with the question left and guidance right", async ({
+  test("skips the matter question for an under-18 client, including on an old link", async ({
     page,
     checkAccessibility,
   }) => {
-    await startFromDetails(page, "EL-MATTER-PAGE");
-    await expect(page).toHaveURL(
-      `${journeyPath("EL-MATTER-PAGE")}/immigration-or-asylum`,
-    );
-
-    const question = page
-      .locator("h2")
-      .filter({ hasText: "Is this an immigration or asylum matter?" });
-    const guidance = page.locator("h2").filter({ hasText: "Guidance" });
-    const leftColumn = page.locator(".govuk-grid-column-two-thirds");
-    const rightColumn = page.locator(".govuk-grid-column-one-third");
-
-    await expect(question).toBeVisible();
-    await expect(guidance).toBeVisible();
-    await expect(
-      leftColumn.getByRole("radio", { name: "Yes", exact: true }),
-    ).toBeVisible();
-    await expect(
-      rightColumn.getByRole("link", { name: "Controlled work (PDF, 599KB)" }),
-    ).toHaveAttribute(
-      "href",
-      "https://assets.publishing.service.gov.uk/media/684ff44229fb1002010c4e6c/LC_s_guidance_on_determining_financial_eligibility__controlled_and_mediation_.pdf",
-    );
-
-    const submitButton = leftColumn.getByRole("button", {
-      name: "Save and continue",
-    });
-    await expect(submitButton).toBeVisible();
-    const questionBottom = await page
-      .locator("#immigration-or-asylum")
-      .evaluate((element) => element.getBoundingClientRect().bottom);
-    const buttonTop = await submitButton.evaluate(
-      (element) => element.getBoundingClientRect().top,
-    );
-    expect(buttonTop).toBeGreaterThan(questionBottom);
-    await checkAccessibility();
-  });
-
-  test("requires a matter answer, saves it, and continues to under-18 CLR when applicable", async ({
-    page,
-  }) => {
     const caseId = "EL-MATTER-BRANCH";
     await startFromDetails(page, caseId, new Date().getFullYear() - 10);
-
-    await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).toHaveURL(
-      `${journeyPath(caseId)}/immigration-or-asylum`,
-    );
-    await expect(page.locator(".govuk-error-summary")).toContainText(
-      "Select yes if this is an immigration or asylum matter",
-    );
-
-    await page.getByRole("radio", { name: "Yes", exact: true }).check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
     await expect(page).toHaveURL(`${journeyPath(caseId)}/under-18-clr`);
-
+    await expect(
+      page.getByText("Is this an immigration or asylum matter?"),
+    ).toHaveCount(0);
     await page.goto(`${journeyPath(caseId)}/immigration-or-asylum`);
-    await expect(
-      page.getByRole("radio", { name: "Yes", exact: true }),
-    ).toBeChecked();
-    await page.getByRole("radio", { name: "No", exact: true }).check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
     await expect(page).toHaveURL(`${journeyPath(caseId)}/under-18-clr`);
-  });
-
-  test("validates and saves an immigration matter type, then prepopulates it on revisit", async ({
-    page,
-  }) => {
-    const caseId = "EL-MATTER-TYPE";
-    await startFromDetails(page, caseId);
-    await page.getByRole("radio", { name: "Yes", exact: true }).check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).toHaveURL(
-      `${journeyPath(caseId)}/immigration-or-asylum-type`,
-    );
-
-    await expect(
-      page.getByRole("heading", {
-        level: 2,
-        name: "What type of immigration or asylum matter is this?",
-      }),
-    ).toBeVisible();
-    await expect(page.locator(".govuk-hint")).toContainText(
-      "Guidance for these matters is in paragraphs 24 to 30, 32(1) and 32A(1) of Part 1 of Schedule 1 to the Legal Aid, Sentencing and Punishment of Offenders Act 2012 (LASPO).",
-    );
-    await expect(
-      page.getByRole("link", {
-        name: "Legal Aid, Sentencing and Punishment of Offenders Act 2012",
-      }),
-    ).toHaveAttribute(
-      "href",
-      "https://www.legislation.gov.uk/ukpga/2012/10/schedule/1",
-    );
-    await expect(
-      page.getByRole("link", {
-        name: "Legacy case Appeals and Reviews in the Upper Tribunal (PDF, 599KB)",
-      }),
-    ).toHaveAttribute(
-      "href",
-      "https://assets.publishing.service.gov.uk/media/684ff44229fb1002010c4e6c/LC_s_guidance_on_determining_financial_eligibility__controlled_and_mediation_.pdf#page=3",
-    );
-
-    await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page.locator(".govuk-error-summary")).toContainText(
-      "Select what type of immigration or asylum matter this is",
-    );
-    await page
-      .getByRole("radio", {
-        name: "Immigration - legal help or help at court",
-        exact: true,
-      })
-      .check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).toHaveURL(`${journeyPath(caseId)}/asylum-support`);
-
-    await page.goto(`${journeyPath(caseId)}/immigration-or-asylum-type`);
-    await expect(
-      page.getByRole("radio", {
-        name: "Immigration - legal help or help at court",
-        exact: true,
-      }),
-    ).toBeChecked();
-  });
-
-  test("shows the matter type after an under-18 client enters the means route", async ({
-    page,
-  }) => {
-    const caseId = "EL-CHILD-MATTER-TYPE";
-    await startFromDetails(page, caseId, new Date().getFullYear() - 10);
-
-    await page.getByRole("radio", { name: "Yes", exact: true }).check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).toHaveURL(`${journeyPath(caseId)}/under-18-clr`);
-
-    await page.getByRole("radio", { name: "No", exact: true }).check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).toHaveURL(`${journeyPath(caseId)}/aggregated-means`);
-
-    await page.getByRole("radio", { name: "Yes", exact: true }).check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).toHaveURL(`${journeyPath(caseId)}/how-to-aggregate`);
-
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
-    await expect(page).toHaveURL(
-      `${journeyPath(caseId)}/immigration-or-asylum-type`,
-    );
+    await checkAccessibility();
   });
 
   test("removes the eligibility button and still validates client details", async ({
@@ -246,9 +107,7 @@ test.describe("Case details eligibility entry", () => {
     await details.submit();
     await expect(page).toHaveURL(casePath("EL-ADDRESS"));
     await enterEligibility(page);
-    await expect(page).toHaveURL(
-      `${journeyPath("EL-ADDRESS")}/immigration-or-asylum`,
-    );
+    await expect(page).toHaveURL(`${journeyPath("EL-ADDRESS")}/applicant`);
   });
 
   test("does not enter eligibility if saving client details fails", async ({
@@ -269,9 +128,6 @@ test.describe("Case details eligibility entry", () => {
     const path = journeyPath(caseId);
     await startFromDetails(page, caseId, new Date().getFullYear() - 10);
 
-    await expect(page).toHaveURL(`${path}/immigration-or-asylum`);
-    await page.getByRole("radio", { name: "No", exact: true }).check();
-    await page.getByRole("button", { name: "Save and continue" }).click();
     await expect(page).toHaveURL(`${path}/under-18-clr`);
     await page.getByRole("radio", { name: "No", exact: true }).check();
     await page.getByRole("button", { name: "Save and continue" }).click();
@@ -343,15 +199,16 @@ test.describe("Case details eligibility entry", () => {
   }) => {
     const path = journeyPath("EL-INCOMPLETE");
     await login(page, `${path}/check-answers`);
-    await expect(page).toHaveURL(`${path}/immigration-or-asylum`);
+    await expect(page).toHaveURL(`${path}/applicant`);
     await expect(
       page.getByText(
         "Complete or correct this answer before preparing the submission.",
       ),
     ).toBeVisible();
-    await page.getByRole("radio", { name: "No", exact: true }).check();
+    await page.locator('input[name="partner"][value="no"]').check();
+    await page.locator('input[name="passporting"][value="yes"]').check();
     await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page).not.toHaveURL(`${path}/immigration-or-asylum`);
+    await expect(page).not.toHaveURL(`${path}/applicant`);
     await expect(
       page.getByText(
         "Complete or correct this answer before preparing the submission.",
@@ -364,7 +221,7 @@ test.describe("Case details eligibility entry", () => {
   }) => {
     const path = journeyPath("EL-PREPARE-DIRECT");
     await login(page, `${path}/submission-ready`);
-    await expect(page).toHaveURL(`${path}/immigration-or-asylum`);
+    await expect(page).toHaveURL(`${path}/applicant`);
     await expect(
       page.getByText(
         "Complete or correct this answer before preparing the submission.",
@@ -378,7 +235,6 @@ test.describe("Case details eligibility entry", () => {
     const caseId = "EL-DISCARD";
     const path = journeyPath(caseId);
     await startFromDetails(page, caseId, new Date().getFullYear() - 10);
-    await singleAnswer(page, "No");
     await singleAnswer(page, "Yes");
     await expect(page).toHaveURL(`${path}/check-answers`);
 
@@ -393,7 +249,7 @@ test.describe("Case details eligibility entry", () => {
     await page.getByRole("button", { name: "Discard changes" }).click();
     await expect(page).toHaveURL(casePath(caseId));
     await page.goto(path);
-    await expect(page).toHaveURL(`${path}/immigration-or-asylum`);
+    await expect(page).toHaveURL(`${path}/under-18-clr`);
     await expect(
       page.getByRole("radio", { name: "No", exact: true }),
     ).not.toBeChecked();
