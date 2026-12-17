@@ -160,3 +160,11 @@ $ucd-gutter: 50px;
     white-space: nowrap;
   }
 }
+
+.moj-timeline__item {
+  padding-bottom: 15px;
+}
+
+.events-timeline-view-more {
+  @include govuk-font($size: 19);
+}
