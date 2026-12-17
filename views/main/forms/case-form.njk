@@ -23,13 +23,20 @@
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 
                 {% for entry in blocks %}
-                    {% if not entry.block.properties.metadata or entry.block.properties.metadata.region != "pageHeader" %}
+                    {% if not entry.block.properties.metadata or entry.block.properties.metadata.region == "lhs" %}
                         {{ entry.html | safe }}
                     {% endif %}
                 {% endfor %}
                 
             </form>
             {% block afterForm %} {% endblock %}
+        </div>
+        <div class="govuk-grid-column-one-third">
+            {% for entry in blocks %}
+                {% if entry.block.properties.metadata.region == "rhs" %}
+                    {{ entry.html | safe }}
+                {% endif %}
+            {% endfor %}
         </div>
     </div>
 {% endblock %}
