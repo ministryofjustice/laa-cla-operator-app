@@ -35,6 +35,8 @@ autoscaling:
 
 # Environment variables can be added here
 envVars:
+  CFE_API_BASE_URL:
+    value: "https://cfe-civil-staging.cloud-platform.service.justice.gov.uk"
   BACKEND_BASE_URL:
     # Using service name instead of external domain name
     value: "http://cla-backend-app.laa-cla-backend-staging.svc.cluster.local"

@@ -16,16 +16,28 @@ const TEST_PORT = process.env.PORT ?? "3001";
 const SUCCESS_EXIT_CODE = 0;
 const ERROR_EXIT_CODE = 1;
 
-// Enable request interception with simple warning for unhandled requests
+// Never allow an unhandled request to either CFE deployment to reach the network.
 mswServer.listen({
   /**
    * Handler for unhandled requests to provide warning feedback
    * @param {Request} req - The unhandled request
-   * @param {object} print - Logging utilities with warning method
+   * @param {object} print - Logging utilities
    * @param {Function} print.warning - Warning logging function
+   * @param {Function} print.error - Error logging function
    * @returns {void}
    */
-  onUnhandledRequest: (req: Request, print: { warning: () => void }): void => {
+  onUnhandledRequest: (
+    req: Request,
+    print: { warning: () => void; error: () => void },
+  ): void => {
+    const { hostname } = new URL(req.url);
+    if (
+      hostname === "cfe-civil-staging.cloud-platform.service.justice.gov.uk" ||
+      hostname === "cfe-civil.cloud-platform.service.justice.gov.uk"
+    ) {
+      print.error();
+      return;
+    }
     print.warning();
   },
 });

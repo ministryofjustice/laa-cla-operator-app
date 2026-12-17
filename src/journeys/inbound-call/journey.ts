@@ -13,7 +13,6 @@ import {
 import { referCaseStep } from "./case-homepage/refer/step.js";
 
 import { clientCaseStep } from "./case-homepage/client-details/step.js";
-import { financialEligibilityStep } from "./case-homepage/financial-eligibility/step.js";
 import { diversityStep } from "./case-homepage/diversity/step.js";
 import { caseHistoryStep } from "./case-homepage/case-history/step.js";
 
@@ -55,7 +54,6 @@ export const caseJourney = journey({
     addressLookupStep2,
     adaptationDetails,
     scopeStep,
-    financialEligibilityStep,
     diversityStep,
     referCaseStep,
     caseHistoryStep,

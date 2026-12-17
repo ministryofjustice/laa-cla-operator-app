@@ -21,6 +21,8 @@ import type { Address } from "#src/services/postcodeLookup.js";
 import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
+import type { FinancialEligibilitySession } from "#packages/cfe-eligibility-journey/src/context.type.js";
+import { invalidatePreparedEligibilitySnapshot } from "#packages/cfe-eligibility-journey/src/draftState.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -168,14 +170,22 @@ export const InboundCallEffectsImplementation: Record<
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-    const apiPersonalDetails = {
+    const personalDetails = {
       full_name: context.getPostData("fullName"),
-      dob: context.getPostData("dateOfBirth"),
+      date_of_birth: context.getAnswer("dateOfBirth"),
       mobile_phone: context.getPostData("phoneNumber"),
       safe_to_contact: context.getPostData("safeToCall"),
       email: context.getPostData("email"),
     };
-    context.setData("personalDetails", apiPersonalDetails);
+    const apiPersonalDetails = {
+      full_name: personalDetails.full_name,
+      dob: context.getPostData("dateOfBirth"),
+      mobile_phone: personalDetails.mobile_phone,
+      safe_to_contact: personalDetails.safe_to_contact,
+      email: personalDetails.email,
+    };
+
+    context.setData("personalDetails", personalDetails);
 
     await deps.caseApi.savePersonalDetails(
       authenticatedAxiosState,
@@ -183,6 +193,13 @@ export const InboundCallEffectsImplementation: Record<
       apiPersonalDetails,
       _case.personal_details,
     );
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Forge returns the Express session used by this journey.
+    const session = context.getSession() as
+      FinancialEligibilitySession | undefined;
+    if (session !== undefined) {
+      invalidatePreparedEligibilitySnapshot(session, _case.reference);
+    }
   },
 
   /**
