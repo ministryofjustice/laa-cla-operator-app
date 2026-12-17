@@ -1,5 +1,6 @@
 import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
+import { formatLongFormDate } from "#src/scripts/helpers/dateFormatter.js";
 import type {
   CaseDetails,
   EventCodesResponse,
@@ -146,6 +147,31 @@ export const Transformers = {
       };
       //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow fallback to log.description if mapping is not found
       return mapping[log.code] || log.description;
+    },
+  ),
+  CaseSuspensionReason: transformers.register(
+    "CaseSuspensionReason",
+    (deps) => (currentCaseEventLog: CaseLogResponse) => {
+      const reason = [
+        `<p class="govuk-body">Reason selected: ${currentCaseEventLog.anr_description}</p>`,
+      ];
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if notes exist before adding them
+      if (currentCaseEventLog.notes) {
+        reason.push(
+          `<p class="govuk-body">Notes: ${currentCaseEventLog.notes}</p>`,
+        );
+      }
+      reason.push(
+        `<p class="govuk-body case-suspension-date">${formatLongFormDate(currentCaseEventLog.created)}</p>`,
+      );
+      return reason.join("");
+    },
+  ),
+  CaseSuspensionStatus: transformers.register(
+    "CaseSuspensionStatus",
+    (deps) => (currentCaseEventLog: CaseLogResponse) => {
+      const eventGroup = currentCaseEventLog.group ?? "";
+      return eventGroup.replaceAll("_", " ");
     },
   ),
 };

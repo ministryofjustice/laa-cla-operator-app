@@ -20,7 +20,12 @@ export const clientCaseStep = step({
   },
   reachability: { entryWhen: true },
   view: { template: "main/forms/case-form.njk" },
-  blocks: [homepageBannerBlock, caseSuspensionAlert,caseLogsComponent, caseDetailsBlock],
+  blocks: [
+    homepageBannerBlock,
+    caseSuspensionAlert,
+    caseLogsComponent,
+    caseDetailsBlock,
+  ],
   onAccess: [
     access({
       when: Data("case.thirdparty_details").match(Condition.IsRequired()),

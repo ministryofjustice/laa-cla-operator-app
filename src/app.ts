@@ -132,7 +132,12 @@ const createApp = async (): Promise<express.Application> => {
   const forge = new Forge({})
     .registerGlobalComponents(govukComponents)
     // MoJ components don't have an "all" option, so we need to register them individually
-    .registerGlobalComponents([MOJCardGroup, MOJSubNavigation, MOJTimeline, MOJAlert]);
+    .registerGlobalComponents([
+      MOJCardGroup,
+      MOJSubNavigation,
+      MOJTimeline,
+      MOJAlert,
+    ]);
 
   // Everytime a new journey is added to the project,
   // it'll be automatically registered with Forge here.

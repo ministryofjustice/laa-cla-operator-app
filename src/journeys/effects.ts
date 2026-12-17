@@ -501,6 +501,7 @@ export const InboundCallEffectsImplementation: Record<
       authenticatedAxiosState,
       _case.reference,
     );
+    context.setData("currentCaseEventLog", eventLogs[ZERO]);
     context.setData("eventLogs", eventLogs);
     context.setData(
       "caseHomepageEventLogs",
