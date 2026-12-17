@@ -37,15 +37,13 @@ describe('Controlled-work property landlord page', () => {
 
     expect(propertyLandlordStep.title).to.equal(QUESTION)
     expect(propertyLandlordStep.view?.template).to.equal('case_details/forge_forms/eligibility-question-form')
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include(`"text":"${QUESTION}"`)
     expect(content).to.include('"level":2')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"text":"Guidance"')
-    expect(content).to.include('"content":"Properties (PDF, 599KB)"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(sharedLayout).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"text":"Guidance"')
+    expect(sharedLayout).not.to.include('"text":"Guidance"')
     expect(propertyLandlordField.fieldset?.legend?.classes).to.equal('govuk-visually-hidden')
     expect(propertyLandlordField.items).to.deep.equal([
       { value: 'yes', text: 'Yes' },

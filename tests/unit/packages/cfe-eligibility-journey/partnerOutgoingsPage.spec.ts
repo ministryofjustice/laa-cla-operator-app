@@ -93,15 +93,12 @@ describe('Controlled-work partner outgoings page', () => {
       'Every 2 weeks',
       'Every 4 weeks',
       'Every month',
-      'Determining disposable income (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
-    expect(content).to.include('#page=22')
     expect(content).to.include('partner_maintenance_payments_relevant')
     expect(content).to.include('partner_maintenance_payments_conditional_value')
     expect(content).to.include('partner_maintenance_payments_frequency')

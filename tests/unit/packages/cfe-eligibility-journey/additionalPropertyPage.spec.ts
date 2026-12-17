@@ -52,12 +52,10 @@ describe('Controlled-work additional property page', () => {
     expect(additionalPropertyStep.view?.template).to.equal('case_details/forge_forms/eligibility-question-form')
     expect(propertySubmission).to.include(STEPS.additionalProperty)
     expect(propertyEntrySubmission).to.include(STEPS.additionalProperty)
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include(`"text":"${QUESTION}"`)
     expect(content).to.include('"level":2')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"text":"Guidance"')
     expect(content).to.include(
       'This can be the sole property owned if not the home the client lives in, even if the property is abroad or not providing an income.',
     )
@@ -65,10 +63,9 @@ describe('Controlled-work additional property page', () => {
       'If your client and their partner share other property, a holiday home or land, include this here.',
     )
     expect(content).to.include('"visibleWhen"')
-    expect(content).to.include('immigration-or-asylum')
     expect(content).to.include('"partner"')
     expect(sharedLayout).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"text":"Guidance"')
+    expect(sharedLayout).not.to.include('"text":"Guidance"')
     expect(additionalPropertyField.fieldset?.legend?.classes).to.equal('govuk-visually-hidden')
     expect(additionalPropertyField.items).to.deep.equal([
       { value: 'with_mortgage', text: 'Yes, with a mortgage or loan' },
@@ -79,17 +76,11 @@ describe('Controlled-work additional property page', () => {
     expect(field).to.include('"message":"Select if your client owns any other property"')
   })
 
-  it('shows the additional-property guidance and matter-specific subject-matter guidance', () => {
+  it('does not render the removed guidance column', () => {
     const content = JSON.stringify(additionalPropertyPageContent)
 
-    expect(content).to.include(
-      '"content":"Properties owned that are not the \'main house\' (PDF, 599KB)"',
-    )
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=36"]`)
-    expect(content).to.include('"content":"Trapped capital (PDF, 599KB)"')
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=26"]`)
-    expect(content).to.include('"content":"Subject matter of dispute (PDF, 599KB)"')
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=37"]`)
+    expect(content).not.to.include('"text":"Guidance"')
+    expect(content).not.to.include(GUIDANCE_URL)
   })
 
   it('requires one of the four ownership options and reports the exact CCQ validation error', () => {

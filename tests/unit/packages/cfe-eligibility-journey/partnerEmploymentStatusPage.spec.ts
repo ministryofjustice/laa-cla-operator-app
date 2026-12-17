@@ -54,12 +54,10 @@ describe('Partner employment status page', () => {
 
     const layout = JSON.stringify(partnerEmploymentStatusPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
-    expect(layout).to.include('"width":"two-thirds"')
-    expect(layout).to.include('"width":"one-third"')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).to.include('"width":"full"')
+    expect(layout).not.to.include('"text":"Guidance"')
     expect(layout).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('renders the exact CCQ heading, choices, hints and required validation', () => {

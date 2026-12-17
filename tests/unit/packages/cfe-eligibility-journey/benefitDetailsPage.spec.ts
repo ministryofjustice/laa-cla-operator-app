@@ -62,12 +62,11 @@ describe('Controlled-work benefit details page', () => {
     expect(content).to.include('Add another benefit')
     expect(content).to.include('Remove')
     expect(content).to.include('benefit-suggestions')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"href":["' + GUIDANCE_URL + '#page=15"]')
-    expect(content).to.include('Disregarded benefits (PDF, 599KB)')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(content).not.to.include('"href":["' + GUIDANCE_URL + '#page=15"]')
+    expect(content).not.to.include('Disregarded benefits (PDF, 599KB)')
+    expect(sharedLayout).to.include('"width":"full"')
 
     for (const excludedBenefit of [
       'Housing Benefit',

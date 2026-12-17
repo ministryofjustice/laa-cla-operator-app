@@ -33,10 +33,9 @@ describe('Controlled-work dependant details page', () => {
     const content = JSON.stringify(dependantDetailsPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
     expect(content).to.include('"level":2')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('uses the exact CCQ child/adult Yes/No fields and required errors', () => {
@@ -122,8 +121,7 @@ describe('Controlled-work dependant details page', () => {
     expect(content).to.include('foster children (where the fostering allowance for that child has been wholly disregarded from gross income)')
     expect(content).to.include('anyone who owns any property, vehicles or other assets valued at over £8,000 in total')
     expect(content).to.include('anyone with £381.86 or more income every month')
-    expect(content).to.include('Dependants (PDF, 599KB)')
-    expect(content).to.include('#page=22')
+    expect(content).not.to.include('#page=22')
     expect(JSON.stringify(dependantDetailsStep.onSubmission)).to.include('SaveControlledWorkAnswers')
     expect(JSON.stringify(dependantDetailsStep.onSubmission)).to.include('controlled-work-incomplete')
   })

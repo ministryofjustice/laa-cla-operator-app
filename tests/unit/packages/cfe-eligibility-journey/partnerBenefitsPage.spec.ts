@@ -60,12 +60,10 @@ describe('Partner benefits page', () => {
 
     const content = JSON.stringify(partnerBenefitsPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).to.include('"width":"full"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('matches the CCQ question, hint, supporting content, choices and guidance', () => {
@@ -84,7 +82,7 @@ describe('Partner benefits page', () => {
     expect(content).to.include('Council Tax rebate')
     expect(content).to.include('Energy Bills Support Scheme (EBSS)')
     expect(content).to.include('Alternative Fuel Payment')
-    expect(content).to.include(`"href":["${GUIDANCE_URL}"]`)
+    expect(content).not.to.include(`"href":["${GUIDANCE_URL}"]`)
 
     for (const excludedBenefit of [
       'Housing Benefit',

@@ -79,18 +79,14 @@ describe('Controlled-work partner additional property details page', () => {
       'Check the statement from the mortgage provider or lender and include any other loans secured against the property',
       'What percentage share does the partner own?',
       'Add another property, holiday home or land',
-      'Properties owned that are not the \'main house\' (PDF, 599KB)',
-      'Trapped capital (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
     expect(content).to.include('govuk-tag--purple')
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"inputmode":"numeric"')
     expect(content).to.include('"prefix":{"text":"£"}')
@@ -99,7 +95,7 @@ describe('Controlled-work partner additional property details page', () => {
     expect(content).not.to.include('Help with subject matter of dispute')
     expect(fields).not.to.include('house_in_dispute')
     expect(layout).to.include('"text":"Save and continue"')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).not.to.include('"text":"Guidance"')
     expect(partnerAdditionalPropertyDetailsFieldCodes).to.deep.equal([
       'house_value',
       'inline_owned_with_mortgage',

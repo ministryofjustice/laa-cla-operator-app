@@ -1,4 +1,5 @@
 import { expect } from 'chai'
+import { GovUKHeading } from '@ministryofjustice/hmpps-forge/govuk-components'
 import { eligibilityJourney } from '#packages/cfe-eligibility-journey/src/journey.js'
 import { controlledWorkIncompleteStep, controlledWorkIncompleteStepCode } from '#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkIncompleteStep.js'
 import { CONTROLLED_WORK_DATA_KEYS } from '#packages/cfe-eligibility-journey/src/controlledWork/controlledWorkEffects.js'
@@ -36,12 +37,17 @@ describe('Controlled-work employment status page', () => {
     expect(JSON.stringify(controlledWorkIncompleteStep.onAccess)).to.include(STEPS.employmentStatus)
 
     const content = JSON.stringify(employmentStatusPageContent)
-    const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
+    const sharedLayout = JSON.stringify(
+      eligibilityQuestionPageLayout({
+        questionBlocks: [],
+        guidanceBlocks: [GovUKHeading({ text: 'Guidance', size: 'm' })],
+      }),
+    )
     expect(content).to.include('"level":2')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
+    expect(sharedLayout).not.to.include('"text":"Guidance"')
   })
 
   it('renders the exact CCQ question, employment options, hints and required validation', () => {

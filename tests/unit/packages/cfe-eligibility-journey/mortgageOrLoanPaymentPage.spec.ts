@@ -86,19 +86,16 @@ describe('Controlled-work mortgage or loan payment page', () => {
       'Every 2 weeks',
       'Every 4 weeks',
       'Every month',
-      'Housing costs (PDF, 599KB)',
-      'LC_s_guidance_on_determining_financial_eligibility__controlled_and_mediation_.pdf',
     ]) {
       expect(content).to.include(copy)
     }
     expect(content).not.to.include('Total in last 3 months')
     expect(content).to.include('"level":2')
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(layout).to.include('"text":"Save and continue"')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).not.to.include('"text":"Guidance"')
   })
 
   it('shows the CCQ Household tag only when the client has a partner', () => {

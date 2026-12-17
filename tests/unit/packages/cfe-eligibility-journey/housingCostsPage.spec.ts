@@ -68,14 +68,11 @@ describe('Controlled-work housing costs page', () => {
       'Housing Benefit',
       'Include any Housing Benefit paid to the client or landlord.',
       'Include any Housing Benefit paid to the client, partner or landlord.',
-      'Housing costs (PDF, 599KB)',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
     expect(content).not.to.include('Total in last 3 months')
-    expect(content).to.include('\"width\":\"two-thirds\"')
-    expect(content).to.include('\"width\":\"one-third\"')
+    expect(content).to.include('\"width\":\"full\"')
     expect(layout).to.include('\"text\":\"Save and continue\"')
   })
 

@@ -62,18 +62,17 @@ describe('Controlled-work partner additional property page', () => {
     expect(partnerAdditionalPropertyStep.view?.template).to.equal(
       'case_details/forge_forms/eligibility-question-form',
     )
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include(`"text":"${QUESTION}"`)
     expect(content).to.include('"level":2')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include(
       'This can be the sole property owned if not the home the client lives in, even if the property is abroad or not providing an income.',
     )
     expect(content).to.include('Do not include any property or land already entered for your client.')
     expect(sharedLayout).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"text":"Guidance"')
+    expect(sharedLayout).not.to.include('"text":"Guidance"')
     expect(partnerAdditionalPropertyField.fieldset?.legend?.classes).to.equal('govuk-visually-hidden')
     expect(partnerAdditionalPropertyField.items).to.deep.equal([
       { value: 'with_mortgage', text: 'Yes, with a mortgage or loan' },

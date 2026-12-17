@@ -89,23 +89,20 @@ describe('Controlled-work shared ownership housing-costs page', () => {
       'Every 4 weeks',
       'Every month',
       'Total in last 3 months',
-      'Housing costs (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include('"inputType":"text"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(content).to.include('visibleWhen')
     expect(content).to.include('dependentWhen')
     expect(layout).to.include('"text":"Save and continue"')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).not.to.include('"text":"Guidance"')
   })
 
   it('declares the exact CCQ validation messages and input labels', () => {

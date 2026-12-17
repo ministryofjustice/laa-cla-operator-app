@@ -57,8 +57,7 @@ describe('Controlled-work outgoings page', () => {
     expect(submission).to.include('SaveControlledWorkAnswers')
     expect(submission).to.include('controlled-work-incomplete')
     expect(JSON.stringify(controlledWorkIncompleteStep.onAccess)).to.include(STEPS.outgoings)
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('matches the CCQ heading, questions, hints, responses and outgoings guidance', () => {
@@ -80,15 +79,12 @@ describe('Controlled-work outgoings page', () => {
       'Every 2 weeks',
       'Every 4 weeks',
       'Every month',
-      'Determining disposable income (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
-    expect(content).to.include('#page=22')
     expect(content).to.include('"inputType":"text"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"prefix":{"text":"£"}')
