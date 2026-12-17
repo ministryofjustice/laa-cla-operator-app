@@ -1,4 +1,4 @@
-import { PersonalDetails } from "#types/api-types.js";
+import type { PersonalDetails } from "#types/api-types.js";
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
 

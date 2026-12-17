@@ -34,7 +34,9 @@ export function createCaseLoader(
   dataKey: CaseDataKey,
 ): InboundCallEffectsImplementation {
   return (deps) => async (context) => {
-    const { method, idSource } = caseLoaders[dataKey];
+    const {
+      [dataKey]: { method, idSource },
+    } = caseLoaders;
 
     const caseId =
       idSource === "request"

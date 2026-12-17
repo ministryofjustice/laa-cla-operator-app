@@ -111,11 +111,39 @@ test.describe("case home page", () => {
       "Date of birth": "10 October 1988",
       "Email address": "jane.doe@example.com",
       "Phone number": "01234 567890",
-      "Safe to call?": "XXXXX TBD",
+      "Safe to call?": "Yes",
       "Withheld numbers accepted?": "XXXXX TBD",
       Address: "102 Petty France, SW1H 9AJ",
     });
   });
+
+  for (const section of [
+    "client-details",
+    "scope",
+    "financial-eligibility",
+    "diversity",
+    "refer",
+    "case-history",
+  ]) {
+    test(`shows support and language badges on ${section}`, async ({
+      page,
+      pages,
+    }) => {
+      await page.goto(`/case/ED-0001-0010/${section}`);
+
+      const badges = pages.caseHomePageDetails.supportBadges;
+
+      await expect(badges).toHaveText([
+        "Support needs",
+        "Interpreter needed",
+        "Welsh language",
+      ]);
+
+      for (const badge of await badges.all()) {
+        await expect(badge).toBeVisible();
+      }
+    });
+  }
 
   test("shows third party section", async ({ pages }) => {
     const { caseHomePageDetails } = pages;

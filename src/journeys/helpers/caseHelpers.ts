@@ -1,4 +1,4 @@
-import { type EffectFunctionContext } from "@ministryofjustice/hmpps-forge/core/authoring";
+import type { EffectFunctionContext } from "@ministryofjustice/hmpps-forge/core/authoring";
 import type { CaseDetails } from "#types/api-types.js";
 
 /**
