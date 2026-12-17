@@ -67,6 +67,19 @@ export const handlers = [
               : (personalDetails.get(params.caseId)?.dob ?? "1980-05-14"),
       }),
   ),
+  http.patch<{ caseId: string }, { notes: string }>(
+    "*/call_centre/api/v1/case/:caseId/",
+    async ({ params, request }) => {
+      const { notes } = await request.json();
+      if (params.caseId === "EL-NOTEPAD" && notes !== "Notes for this case") {
+        return HttpResponse.json(
+          { detail: "Unexpected notes" },
+          { status: 400 },
+        );
+      }
+      return HttpResponse.json({ reference: params.caseId, notes });
+    },
+  ),
   // No personal details available for this specific case, returns empty object
   http.get(
     "*/call_centre/api/v1/case/ED-0001-0002/personal_details/",

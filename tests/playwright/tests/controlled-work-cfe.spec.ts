@@ -175,6 +175,9 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
       if (error) {
         await expect(page).toHaveURL(new RegExp("/check-answers$", "u"));
         await expect(
+          page.getByRole("link", { name: "Continue to diversity" }),
+        ).toHaveCount(0);
+        await expect(
           page.getByText(
             "The assessment service could not complete the request. No result was returned.",
           ),

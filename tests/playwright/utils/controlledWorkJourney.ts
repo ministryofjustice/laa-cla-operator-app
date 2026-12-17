@@ -9,9 +9,6 @@ export async function enterEligibility(page: Page): Promise<void> {
   await page
     .getByRole("link", { name: "Financial eligibility", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Enter financial eligibility" })
-    .click();
 }
 
 export async function startFromDetails(
