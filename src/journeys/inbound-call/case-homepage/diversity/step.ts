@@ -1,7 +1,10 @@
 import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { diversityBlock } from "./block.js";
-import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
-import { submitCaseNotes } from "#src/journeys/helpers/caseNotes.js";
+import {
+  caseBadgesBlock,
+  homepageBannerBlock,
+  submitCaseNotes,
+} from "#src/journeys/helpers/components/index.js";
 
 export const diversityStep = step({
   code: "diversity",
@@ -13,6 +16,6 @@ export const diversityStep = step({
   view: {
     template: "main/forms/case-form.njk",
   },
-  blocks: [homepageBannerBlock, diversityBlock],
+  blocks: [homepageBannerBlock, caseBadgesBlock, diversityBlock],
   onSubmission: [submitCaseNotes],
 });

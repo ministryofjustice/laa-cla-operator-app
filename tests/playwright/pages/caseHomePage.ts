@@ -107,4 +107,8 @@ export class CaseHomePageDetails {
     }
     return logs;
   }
+
+  get supportBadges(): Locator {
+    return this.page.locator(".moj-badge");
+  }
 }
