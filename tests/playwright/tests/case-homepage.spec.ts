@@ -45,7 +45,9 @@ test.describe("case home page", () => {
       const { caseHomePageDetails } = pages;
       await expect(caseHomePageDetails.pageHeaderBanner).toHaveCount(1);
       await expect(caseHomePageDetails.caseName).toHaveText(
-        "<em>Jane & Doe</em>",
+        section === "financial-eligibility"
+          ? "Jane Doe"
+          : "<em>Jane & Doe</em>",
       );
       await expect(caseHomePageDetails.caseName.locator("em")).toHaveCount(0);
       await expect(caseHomePageDetails.caseReference).toHaveText(
@@ -93,7 +95,9 @@ test.describe("case home page", () => {
 
       await tab.click();
       await expect(page).toHaveURL(
-        new RegExp(`/case/ED-0001-0002/${section.path}$`),
+        section.path === "financial-eligibility"
+          ? /\/cases\/ED-0001-0002\/cfe-eligibility\/change\/applicant$/u
+          : new RegExp(`/case/ED-0001-0002/${section.path}$`),
       );
       await expect(caseHomePageDetails.activeCaseSection).toHaveText(
         section.name,

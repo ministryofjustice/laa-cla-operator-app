@@ -15,7 +15,7 @@ export const notesBlock = CollectionBlock({
   collection: [
     GovUKTextareaInput({
       code: "clientNotes",
-      hint: "Notepad",
+      label: "Notepad",
       rows: "8",
     }),
 

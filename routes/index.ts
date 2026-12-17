@@ -93,6 +93,16 @@ router.get("/", (req: Request, res: Response): void => {
   res.redirect("/dashboard");
 });
 
+router.get(
+  "/case/:caseId/financial-eligibility",
+  requireAuth,
+  (req: Request<{ caseId: string }>, res: Response): void => {
+    res.redirect(
+      `/cases/${encodeURIComponent(req.params.caseId)}/cfe-eligibility/change`,
+    );
+  },
+);
+
 // Return to the case homepage when leaving the eligibility journey.
 router.get(
   "/cases/:caseId/cfe-eligibility",

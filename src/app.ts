@@ -47,7 +47,9 @@ import {
   caseBadgesBlock,
   caseSubNavigation,
   homepageBannerBlock,
+  notesBlock,
 } from "#src/journeys/helpers/components/index.js";
+import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
 import createEligibilityPackage, {
   type Deps as EligibilityDeps,
 } from "@ministryofjustice/cfe-eligibility-journey";
@@ -198,6 +200,10 @@ const createApp = async (): Promise<express.Application> => {
               homepageBannerBlock,
               caseBadgesBlock,
               caseSubNavigation("financial-eligibility", Params("caseId")),
+              CollectionBlock({
+                metadata: { region: "notepad" },
+                collection: [notesBlock],
+              }),
               ...(step.blocks ?? []),
             ],
           })),
@@ -244,6 +250,27 @@ const createApp = async (): Promise<express.Application> => {
 
   app.use(express.urlencoded({ extended: true }));
   app.use("/cases/:caseId/cfe-eligibility/change", requireAuth);
+  app.use("/cases/:caseId/cfe-eligibility/change", async (req, res, next) => {
+    const body: unknown = req.body;
+    if (
+      req.method !== "POST" ||
+      typeof body !== "object" ||
+      body === null ||
+      !("action" in body) ||
+      body.action !== "case-notes"
+    ) {
+      next();
+      return;
+    }
+
+    const clientNotes = "clientNotes" in body ? body.clientNotes : undefined;
+    if (typeof clientNotes === "string" && clientNotes.trim() !== "") {
+      await apiService.saveClientNotes(req.axiosMiddleware, req.params.caseId, {
+        notes: clientNotes,
+      });
+    }
+    res.redirect(req.originalUrl);
+  });
   app.use(
     "/",
     createExpressRouter(forge, { nunjucksEnv, includeBlockData: true }),
