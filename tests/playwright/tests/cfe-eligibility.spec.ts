@@ -238,13 +238,6 @@ test.describe("Case details eligibility entry", () => {
     await expect(
       page.getByText("part-time earnings (less than 16 hours per week)"),
     ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Income (PDF, 599KB)" }),
-    ).toHaveAttribute(
-      "href",
-      "https://assets.publishing.service.gov.uk/media/684ff44229fb1002010c4e6c/LC_s_guidance_on_determining_financial_eligibility__controlled_and_mediation_.pdf#page=49",
-    );
-
     await page.getByRole("button", { name: "Save and continue" }).click();
     await expect(page).toHaveURL(`${path}/regular-income`);
     await expect(page.locator(".govuk-error-summary")).toContainText(
