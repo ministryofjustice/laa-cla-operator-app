@@ -3,7 +3,6 @@ import {
   GovUKSummaryList,
   GovUKLinkButton,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
-import { toRows } from "#src/journeys/helpers/summaryListRowBuilder.js";
 import {
   Data,
   Format,
@@ -11,10 +10,13 @@ import {
   type ChainableGenerator,
   Transformer,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
-
 import { Transformers } from "#src/journeys/transformers.js";
-import { caseSubNavigation } from "../../../helpers/navigationComponent.js";
-import { notesBlock } from "#src/journeys/helpers/caseNotes.js";
+import {
+  toRows,
+  caseSubNavigation,
+  notesBlock,
+} from "#src/journeys/helpers/components/index.js";
+
 /**
  * Get Client Details URL for a specific section
  * @param {string} section - The section of the client details to link to.
@@ -54,9 +56,10 @@ const clientPersonalDetailsBlock = CollectionBlock({
         ...toRows({
           label: "Safe to call?",
           enterLabel: "Enter safe to call",
-          value: Data("placeHolderText"),
+          value: Data("personalDetails.safe_to_contact"),
           valueKey: "html",
           link: clientDetailsUrl("safeToCall"),
+          transformer: Transformers.SafeToCallText(),
         }),
         ...toRows({
           label: "Withheld numbers accepted?",

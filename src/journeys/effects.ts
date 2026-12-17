@@ -11,66 +11,23 @@ import {
   getSearchParamFromAnswers,
   setPaginatedSearchData,
   SEARCH_PAGE_SIZE,
+  hasDetails,
+  getStringAnswer,
+  getStringArrayAnswer,
 } from "#src/journeys/helpers/effectHelpers.js";
-import type { CaseDetails } from "#types/api-types.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
+import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
-
-/**
- * Get the current case
- * @param {EffectFunctionContext} context - The forge context
- * @returns {CaseDetails} - Returns the current case
- */
-function getCase(context: EffectFunctionContext): CaseDetails {
-  return context.getData<CaseDetails>("case");
-}
-
-/**
- * Safely read an answer as a string array
- * @param {EffectFunctionContext} context - The forge context
- * @param {string} key - The answer key
- * @returns {string[]} The answer, or an empty array if it isn't a string array
- */
-function getStringArrayAnswer(
-  context: EffectFunctionContext,
-  key: string,
-): string[] {
-  const value: unknown = context.getAnswer(key);
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === "string")
-    : [];
-}
-
-/**
- * Safely read an answer as a string
- * @param {EffectFunctionContext} context - The forge context
- * @param {string} key - The answer key
- * @returns {string} The answer, or an empty string if it isn't a string
- */
-function getStringAnswer(context: EffectFunctionContext, key: string): string {
-  const value: unknown = context.getAnswer(key);
-  return typeof value === "string" ? value : "";
-}
-
-/**
- * Whether the case already has adoption details saved
- * @param {CaseDetails} _case - The current case
- * @returns {boolean} True if adoption details already exist
- */
-function hasAdoptionDetails(_case: CaseDetails): boolean {
-  const result =
-    typeof _case.adaptation_details === "string" &&
-    _case.adaptation_details !== "";
-  return result;
-}
+import { createCaseLoader } from "./helpers/caseLoader.factory.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
   LoadCase: () => EffectFunctionExpr;
   LoadPersonalDetails: () => EffectFunctionExpr;
   LoadThirdPartyDetails: () => EffectFunctionExpr;
+  LoadAdaptationDetails: () => EffectFunctionExpr;
   SetAgentName: () => EffectFunctionExpr;
   saveClientDetails: () => EffectFunctionExpr;
   saveClientAddress: () => EffectFunctionExpr;
@@ -83,9 +40,10 @@ export interface InboundCallEffectShape {
   SaveAddressLookup: () => EffectFunctionExpr;
   LoadCaseEventLogs: () => EffectFunctionExpr;
   SaveClientNotes: () => EffectFunctionExpr;
+  LoadCaseContext: () => EffectFunctionExpr;
 }
 
-type InboundCallEffectsImplementation = (
+export type InboundCallEffectsImplementation = (
   deps: Deps,
 ) => (context: InboundCallContext) => Promise<void>;
 
@@ -105,55 +63,10 @@ export const InboundCallEffectsImplementation: Record<
     context.setData("allCases", result);
   },
 
-  /**
-   * Load case from the api
-   * @param {Deps} deps - The dependencies required for the effect.
-   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
-   */
-  LoadCase: (deps: Deps) => async (context: EffectFunctionContext) => {
-    const caseId = context.getRequestParam("caseId");
-    if (caseId === undefined) {
-      throw new Error("Case id is required to load a case");
-    }
-    const authenticatedAxiosState = getAuthenticatedAxios(context);
-    const _case = await deps.caseApi.loadCase(authenticatedAxiosState, caseId);
-    context.setData("case", _case);
-  },
-
-  /**
-   * Load case from the api
-   * @param {Deps} deps - The dependencies required for the effect.
-   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
-   */
-  LoadPersonalDetails:
-    (deps: Deps) => async (context: EffectFunctionContext) => {
-      const caseId = context.getRequestParam("caseId");
-      if (caseId === undefined) {
-        throw new Error("Case id is required to load a case");
-      }
-      const authenticatedAxiosState = getAuthenticatedAxios(context);
-      const personalDetails = await deps.caseApi.loadPersonalDetails(
-        authenticatedAxiosState,
-        caseId,
-      );
-      context.setData("personalDetails", personalDetails);
-    },
-
-  /**
-   * Load third party details for a case
-   * @param {Deps} deps - The dependencies required for the effect.
-   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
-   */
-  LoadThirdPartyDetails:
-    (deps: Deps) => async (context: EffectFunctionContext) => {
-      const _case = getCase(context);
-      const authenticatedAxiosState = getAuthenticatedAxios(context);
-      const thirdparty = await deps.caseApi.getThirdpartyDetails(
-        authenticatedAxiosState,
-        _case.reference,
-      );
-      context.setData("thirdparty", thirdparty);
-    },
+  LoadCase: createCaseLoader("case"),
+  LoadPersonalDetails: createCaseLoader("personalDetails"),
+  LoadThirdPartyDetails: createCaseLoader("thirdparty"),
+  LoadAdaptationDetails: createCaseLoader("adaptationDetails"),
 
   /**
    * Update client adoption details
@@ -163,7 +76,7 @@ export const InboundCallEffectsImplementation: Record<
   AdaptationEffects: (deps: Deps) => async (context: EffectFunctionContext) => {
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
-    const isUpdate = hasAdoptionDetails(_case);
+    const isUpdate = hasDetails(_case.adaptation_details);
 
     const otherLanguage = getStringAnswer(
       context,
@@ -408,6 +321,7 @@ export const InboundCallEffectsImplementation: Record<
       _case.personal_details,
     );
   },
+
   /**
    * Load case event logs into the current context.
    * @param {Deps} deps - The dependencies required for the effect.
@@ -426,6 +340,7 @@ export const InboundCallEffectsImplementation: Record<
       eventLogs.slice(ZERO, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS),
     );
   },
+
   /**
    * Implementation of the effect for saving form data to the api
    * @param {Deps} deps - The dependencies required for the effect.
@@ -445,6 +360,31 @@ export const InboundCallEffectsImplementation: Record<
       _case.reference,
       { notes: clientNote },
     );
+  },
+
+  /**
+   * Load case and related details
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {Promise<void>} Promise resolving when done.
+   */
+  LoadCaseContext: (deps: Deps) => async (context: InboundCallContext) => {
+    await InboundCallEffectsImplementation.LoadCase(deps)(context);
+
+    const _case = getCase(context);
+
+    await Promise.all([
+      hasDetails(_case.thirdparty_details)
+        ? InboundCallEffectsImplementation.LoadThirdPartyDetails(deps)(context)
+        : Promise.resolve(),
+
+      hasDetails(_case.personal_details)
+        ? InboundCallEffectsImplementation.LoadPersonalDetails(deps)(context)
+        : Promise.resolve(),
+
+      hasDetails(_case.adaptation_details)
+        ? InboundCallEffectsImplementation.LoadAdaptationDetails(deps)(context)
+        : Promise.resolve(),
+    ]);
   },
 };
 
@@ -466,6 +406,14 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadThirdPartyDetails: InboundCallEffectsRegistry.register(
     "LoadThirdPartyDetails",
     InboundCallEffectsImplementation.LoadThirdPartyDetails,
+  ),
+  LoadAdaptationDetails: InboundCallEffectsRegistry.register(
+    "LoadAdaptationDetails",
+    InboundCallEffectsImplementation.LoadAdaptationDetails,
+  ),
+  LoadCaseEventLogs: InboundCallEffectsRegistry.register(
+    "LoadCaseEventLogs",
+    InboundCallEffectsImplementation.LoadCaseEventLogs,
   ),
   AdaptationEffects: InboundCallEffectsRegistry.register(
     "AdaptationEffects",
@@ -507,12 +455,12 @@ export const InboundCallEffects: InboundCallEffectShape = {
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
   ),
-  LoadCaseEventLogs: InboundCallEffectsRegistry.register(
-    "LoadCaseEventLogs",
-    InboundCallEffectsImplementation.LoadCaseEventLogs,
-  ),
   SaveClientNotes: InboundCallEffectsRegistry.register(
     "SaveClientNotes",
     InboundCallEffectsImplementation.SaveClientNotes,
+  ),
+  LoadCaseContext: InboundCallEffectsRegistry.register(
+    "LoadCaseContext",
+    InboundCallEffectsImplementation.LoadCaseContext,
   ),
 };

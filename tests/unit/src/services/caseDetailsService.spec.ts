@@ -6,6 +6,7 @@ import {
   searchCases,
   loadCase,
   saveAdaptationDetails,
+  loadAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
   loadCaseEventLogs,
@@ -15,9 +16,9 @@ import { strict as assert, ok } from "assert";
 import { expect } from "chai";
 import sinon from "sinon";
 
-import type { saveAdaptationDetailsResponse } from "#types/api-types.js";
+import type { AdaptationDetailsResponse } from "#types/api-types.js";
 
-const mockResponse: saveAdaptationDetailsResponse = {
+const mockResponse: AdaptationDetailsResponse = {
   bsl_webcam: true,
   minicom: false,
   text_relay: false,

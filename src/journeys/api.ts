@@ -4,10 +4,11 @@ import type {
   SearchCasesParams,
   CaseDetails,
   SearchCasesResponse,
-  saveAdaptationDetailsParams,
   ThirdPartyDetails,
   CaseLogResponse,
   SaveClientNotesParams,
+  AdaptationDetailsResponse,
+  PersonalDetails,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
 
@@ -27,7 +28,7 @@ export interface CaseApiService {
   loadPersonalDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
-  ) => Promise<Record<string, unknown>>;
+  ) => Promise<PersonalDetails>;
   getThirdpartyDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
@@ -48,7 +49,7 @@ export interface CaseApiService {
     isCreate: boolean,
     caseId: string,
     body: Record<string, unknown>,
-  ) => Promise<saveAdaptationDetailsParams>;
+  ) => Promise<AdaptationDetailsResponse>;
   loadCaseEventLogs: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
@@ -58,4 +59,8 @@ export interface CaseApiService {
     caseId: string,
     body: SaveClientNotesParams,
   ) => Promise<CaseDetails>;
+  loadAdaptationDetails: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<AdaptationDetailsResponse>;
 }
