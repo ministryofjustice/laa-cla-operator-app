@@ -11,7 +11,6 @@ test("eligibility fields reveal immediately, hide on No, and retain valid answer
   const caseId = "EL-REVEALS";
   const path = `/cases/${caseId}/cfe-eligibility/change`;
   await startFromDetails(page, caseId, 1980);
-  await singleAnswer(page, "No");
   await page.locator('input[name="partner"][value="no"]').check();
   await page.locator('input[name="passporting"][value="no"]').check();
   await page.getByRole("button", { name: "Save and continue" }).click();
@@ -61,7 +60,6 @@ test.describe("without JavaScript", () => {
   }) => {
     const caseId = "EL-REVEALS-NO-JS";
     await startFromDetails(page, caseId, 1980);
-    await singleAnswer(page, "No");
     await page.locator('input[name="partner"][value="no"]').check();
     await page.locator('input[name="passporting"][value="no"]').check();
     await page.getByRole("button", { name: "Save and continue" }).click();
@@ -84,7 +82,6 @@ test("income, outgoings, housing benefit and assets reveal their inputs", async 
   const caseId = "EL-REVEALS-MEANS";
   const path = `/cases/${caseId}/cfe-eligibility/change`;
   await startFromDetails(page, caseId, 1980);
-  await singleAnswer(page, "No");
   await page.locator('input[name="partner"][value="no"]').check();
   await page.locator('input[name="passporting"][value="no"]').check();
   await page.getByRole("button", { name: "Save and continue" }).click();
@@ -186,7 +183,6 @@ test("additional property mortgage fields reveal independently for repeated rows
   const caseId = "EL-REVEALS-PROPERTY";
   const path = `/cases/${caseId}/cfe-eligibility/change`;
   await startFromDetails(page, caseId, 1980);
-  await singleAnswer(page, "No");
   await page.locator('input[name="partner"][value="no"]').check();
   await page.locator('input[name="passporting"][value="yes"]').check();
   await page.getByRole("button", { name: "Save and continue" }).click();
@@ -227,7 +223,6 @@ test("partner property and asset fields reveal on Yes", async ({ page }) => {
   const caseId = "EL-REVEALS-PARTNER";
   const path = `/cases/${caseId}/cfe-eligibility/change`;
   await startFromDetails(page, caseId, 1980);
-  await singleAnswer(page, "No");
   await page.locator('input[name="partner"][value="yes"]').check();
   await page.locator('input[name="passporting"][value="yes"]').check();
   await page.getByRole("button", { name: "Save and continue" }).click();

@@ -20,7 +20,6 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
   }) => {
     await login(page, "/case/CFE-MOCK-INELIGIBLE/client-details");
     await enterEligibility(page);
-    await singleAnswer(page, "No");
     await singleAnswer(page, "Yes");
     await page.getByRole("button", { name: "Prepare submission" }).click();
     await expect(page).toHaveURL(new RegExp("/submission-ready$", "u"));
@@ -48,14 +47,16 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
     const caseId = "CFE-MOCK-DISCARD";
     const journeyPath = `/cases/${caseId}/cfe-eligibility/change`;
     await startFromDetails(page, caseId, new Date().getFullYear() - 10);
-    await singleAnswer(page, "No");
     await singleAnswer(page, "Yes");
     await expect(page).toHaveURL(`${journeyPath}/check-answers`);
+    await expect(
+      page.getByText("Is this an immigration or asylum matter?"),
+    ).toHaveCount(0);
     await page.getByRole("link", { name: "Discard changes" }).click();
     await page.getByRole("button", { name: "Discard changes" }).click();
     await expect(page).toHaveURL(`/case/${caseId}/client-details`);
     await page.goto(`${journeyPath}/check-answers`);
-    await expect(page).toHaveURL(`${journeyPath}/immigration-or-asylum`);
+    await expect(page).toHaveURL(`${journeyPath}/under-18-clr`);
     await expect(
       page.getByRole("radio", { name: "No", exact: true }),
     ).not.toBeChecked();
@@ -67,7 +68,6 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
     }) => {
       const caseId = passported ? "CFE-MOCK-PASSPORT" : "CFE-MOCK-MEANS";
       await startFromDetails(page, caseId, 1980);
-      await singleAnswer(page, "No");
       await page.locator('input[name="partner"][value="no"]').check();
       await page
         .locator(
@@ -90,7 +90,10 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
         await noToVisibleQuestions(page);
       }
       await singleAnswer(page, "No");
-      await page.getByLabel("Total money in bank account").fill("0");
+      await page.getByLabel("Total money in bank account").fill("25");
+      await page
+        .locator('input[name="account_in_dispute_0"][value="yes"]')
+        .check();
       await noToVisibleQuestions(page);
       await expect(page).toHaveURL(
         new RegExp(
@@ -98,6 +101,9 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
           "u",
         ),
       );
+      await expect(
+        page.getByText("Is this an immigration or asylum matter?"),
+      ).toHaveCount(0);
       await page.getByRole("button", { name: "Prepare submission" }).click();
       await expect(page).toHaveURL(new RegExp("/submission-ready$", "u"));
       await expect(
@@ -123,6 +129,9 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
       await page.getByText("Remarks and reasons", { exact: true }).click();
       await expect(page.getByText('["mock-remark"]')).toBeVisible();
       await page.getByText("Inspect CFE request and response").click();
+      await expect(
+        page.getByText('"subject_matter_of_dispute": true', { exact: false }),
+      ).toBeVisible();
       await expect(
         page.getByText(`"receives_qualifying_benefit": ${String(passported)}`, {
           exact: false,
@@ -155,7 +164,6 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
         new Date().getFullYear() - 10,
         error,
       );
-      await singleAnswer(page, "No");
       await singleAnswer(page, "Yes");
       await expect(page).toHaveURL(
         new RegExp(
@@ -211,9 +219,7 @@ test.describe("Controlled-work CFE submission (mocked responses, not live CFE ev
           .click();
         await expect(page).toHaveURL(`/case/${caseId}/client-details`);
         await enterEligibility(page);
-        await expect(page).toHaveURL(
-          new RegExp("/immigration-or-asylum$", "u"),
-        );
+        await expect(page).toHaveURL(new RegExp("/check-answers$", "u"));
       }
     });
   }

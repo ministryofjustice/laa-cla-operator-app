@@ -33,14 +33,14 @@ export const controlledWorkIncompleteStep: StepDefinition = step({
     GovUKInsetText({
       text: 'Your answer has been saved. You must answer all questions that apply to this matter before this journey is complete.',
     }),
-    GovUKBody({ text: 'You can return to the matter question to change your answer.' }),
+    GovUKBody({ text: 'You can return to client details.' }),
     HtmlBlock({
       tag: 'a',
       classes: 'govuk-link',
       attributes: {
-        href: [Format('/cases/%1/cfe-eligibility/change/immigration-or-asylum', Params('caseId'))],
+        href: [Format('/case/%1/client-details', Params('caseId'))],
       },
-      content: 'Change your answer',
+      content: 'Return to client details',
     }),
   ],
   onAccess: [

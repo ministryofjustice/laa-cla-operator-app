@@ -85,28 +85,22 @@ const save = (session: FinancialEligibilitySession, dateOfBirth: string | null, 
 const newSession = (): FinancialEligibilitySession => ({ financialEligibilityDrafts: {} }) as FinancialEligibilitySession
 
 describe('Controlled-work effects', () => {
-  it('saves a posted answer, sets Forge answers and returns the next step', () => {
+  it('enforces the derived answer even when a different value is posted', () => {
     const session = newSession()
     const { answers, data } = save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
 
-    expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({ 'immigration-or-asylum': 'yes' })
-    expect(answers.get('immigration-or-asylum')).to.equal('yes')
-    expect(data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.immigrationOrAsylumType)
-    expect(data.get(CONTROLLED_WORK_DATA_KEYS.applicableSteps)).to.deep.equal([
-      STEPS.immigrationOrAsylum,
-      STEPS.immigrationOrAsylumType,
-      STEPS.asylumSupport,
-    ])
-    expect(data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal(STEPS.immigrationOrAsylumType)
+    expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({ 'immigration-or-asylum': 'no' })
+    expect(answers.get('immigration-or-asylum')).to.equal('no')
+    expect(data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.applicant)
+    expect(data.get(CONTROLLED_WORK_DATA_KEYS.applicableSteps)).not.to.include(STEPS.immigrationOrAsylumType)
+    expect(data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal(STEPS.applicant)
     expect(data.get(CONTROLLED_WORK_DATA_KEYS.complete)).to.equal(false)
   })
 
   it('sets the completion flag when the resolved route has no further questions', () => {
     const session = newSession()
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylumType, { 'immigration-or-asylum-type': 'asylum' })
-
-    const completed = save(session, ADULT_DOB, STEPS.asylumSupport, { 'asylum-support': 'yes' })
+    save(session, MINOR_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'no' })
+    const completed = save(session, MINOR_DOB, STEPS.under18Clr, { 'controlled-legal-representation': 'yes' })
 
     expect(completed.data.get(CONTROLLED_WORK_DATA_KEYS.complete)).to.equal(true)
     expect(completed.data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal('')
@@ -470,7 +464,7 @@ describe('Controlled-work effects', () => {
     expect(afterOwnership).to.include({ 'immigration-or-asylum': 'no', partner: 'no', house_value: '350000' })
   })
 
-  it('persists and prepopulates additional-property ownership, replaces changes, and prunes it off capital routes', () => {
+  it('persists and prepopulates additional-property ownership and ignores a changed matter answer', () => {
     const session = newSession()
     save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'no' })
     save(session, ADULT_DOB, STEPS.applicant, { partner: 'no', passporting: 'yes' })
@@ -488,8 +482,8 @@ describe('Controlled-work effects', () => {
     expect(changedAnswer.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal('')
 
     const changedRoute = save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
-    expect(readControlledWorkAnswers(session, CASE_ID)).not.to.have.property('additional-property-owned')
-    expect(changedRoute.answers.has('additional-property-owned')).to.equal(false)
+    expect(readControlledWorkAnswers(session, CASE_ID)['additional-property-owned']).to.equal('shared_ownership')
+    expect(changedRoute.answers.get('additional-property-owned')).to.equal('shared_ownership')
   })
 
   it('persists and prepopulates partner additional-property ownership and prunes it when the partner leaves', () => {
@@ -1674,58 +1668,18 @@ describe('Controlled-work effects', () => {
     })
   })
 
-  it('persists and prepopulates the selected immigration matter type when revisiting', () => {
+  it('removes stale immigration answers on restoration before resolving the route', () => {
     const session = newSession()
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
-    const saved = save(session, ADULT_DOB, STEPS.immigrationOrAsylumType, {
-      'immigration-or-asylum-type': 'immigration_legal_help',
-    })
-
-    expect(readControlledWorkAnswers(session, CASE_ID)['immigration-or-asylum-type']).to.equal('immigration_legal_help')
-    expect(saved.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.asylumSupport)
-
-    const revisited = restore(session, ADULT_DOB)
-    expect(revisited.answers.get('immigration-or-asylum-type')).to.equal('immigration_legal_help')
-    expect(revisited.data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal(STEPS.asylumSupport)
-  })
-
-  it('persists and prepopulates the asylum-support answer when revisiting', () => {
-    const session = newSession()
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylumType, { 'immigration-or-asylum-type': 'asylum' })
-    const saved = save(session, ADULT_DOB, STEPS.asylumSupport, { 'asylum-support': 'no' })
-
-    expect(readControlledWorkAnswers(session, CASE_ID)['asylum-support']).to.equal('no')
-    expect(saved.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.applicant)
-    expect(saved.data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal(STEPS.applicant)
-
-    const revisited = restore(session, ADULT_DOB)
-    expect(revisited.answers.get('asylum-support')).to.equal('no')
-    expect(revisited.data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal(STEPS.applicant)
-  })
-
-  it('removes applicant answers when asylum support changes to yes and requires them again if changed back', () => {
-    const session = newSession()
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
-    save(session, ADULT_DOB, STEPS.immigrationOrAsylumType, { 'immigration-or-asylum-type': 'asylum' })
-    save(session, ADULT_DOB, STEPS.asylumSupport, { 'asylum-support': 'no' })
-    save(session, ADULT_DOB, STEPS.applicant, { partner: 'yes', passporting: 'no' })
-
-    const exempt = save(session, ADULT_DOB, STEPS.asylumSupport, { 'asylum-support': 'yes' })
-    expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({
+    writeControlledWorkAnswers(session, CASE_ID, {
       'immigration-or-asylum': 'yes',
       'immigration-or-asylum-type': 'asylum',
       'asylum-support': 'yes',
     })
-    expect(exempt.answers.has('partner')).to.equal(false)
-    expect(exempt.answers.has('passporting')).to.equal(false)
-    expect(exempt.data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal('')
-
-    const meansCheck = save(session, ADULT_DOB, STEPS.asylumSupport, { 'asylum-support': 'no' })
-    expect(readControlledWorkAnswers(session, CASE_ID)['asylum-support']).to.equal('no')
-    expect(meansCheck.answers.has('partner')).to.equal(false)
-    expect(meansCheck.answers.has('passporting')).to.equal(false)
-    expect(meansCheck.data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal(STEPS.applicant)
+    const restored = restore(session, ADULT_DOB)
+    expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({
+      'immigration-or-asylum': 'no',
+    })
+    expect(restored.data.get(CONTROLLED_WORK_DATA_KEYS.firstMissingStep)).to.equal(STEPS.applicant)
   })
 
   it('removes irrelevant answers when a gate changes, keeps the rest, and persists the result', () => {
@@ -1747,12 +1701,12 @@ describe('Controlled-work effects', () => {
     expect(answers.get('partner')).to.equal('no')
   })
 
-  it('ignores an invalid posted value rather than saving it', () => {
+  it('replaces an invalid posted matter value with the derived answer', () => {
     const session = newSession()
     save(session, ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'maybe' })
 
-    expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({})
-    expect(session.financialEligibilityDrafts[CASE_ID]).to.deep.equal({})
+    expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({ 'immigration-or-asylum': 'no' })
+    expect(session.financialEligibilityDrafts[CASE_ID]).to.deep.equal({ 'immigration-or-asylum': 'no' })
   })
 
   it('uses the DOB-derived age so under-18 clients get the CLR question and adults do not', () => {
@@ -1766,7 +1720,7 @@ describe('Controlled-work effects', () => {
     expect(adult.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.applicant)
 
     const adultWithMatter = save(newSession(), ADULT_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
-    expect(adultWithMatter.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.immigrationOrAsylumType)
+    expect(adultWithMatter.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.applicant)
   })
 
   it('persists and restores CLR, and prunes screening answers when CLR changes to yes', () => {
@@ -1842,7 +1796,7 @@ describe('Controlled-work effects', () => {
     expect(restored.answers.has('under-18-assets')).to.equal(false)
   })
 
-  it('persists and prepopulates the asset answer, then prunes matter answers when it changes to no', () => {
+  it('persists and prepopulates the asset answer, then enters the exempt route when it changes to no', () => {
     const session = newSession()
     save(session, MINOR_DOB, STEPS.immigrationOrAsylum, { 'immigration-or-asylum': 'yes' })
     save(session, MINOR_DOB, STEPS.under18Clr, { 'controlled-legal-representation': 'no' })
@@ -1851,7 +1805,7 @@ describe('Controlled-work effects', () => {
 
     const meansRoute = save(session, MINOR_DOB, STEPS.under18Assets, { 'under-18-assets': 'yes' })
     expect(readControlledWorkAnswers(session, CASE_ID)['under-18-assets']).to.equal('yes')
-    expect(meansRoute.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.immigrationOrAsylumType)
+    expect(meansRoute.data.get(CONTROLLED_WORK_DATA_KEYS.nextStep)).to.equal(STEPS.applicant)
 
     save(session, MINOR_DOB, STEPS.immigrationOrAsylumType, { 'immigration-or-asylum-type': 'asylum' })
     save(session, MINOR_DOB, STEPS.asylumSupport, { 'asylum-support': 'no' })
@@ -1861,7 +1815,7 @@ describe('Controlled-work effects', () => {
 
     const exemptRoute = save(session, MINOR_DOB, STEPS.under18Assets, { 'under-18-assets': 'no' })
     expect(readControlledWorkAnswers(session, CASE_ID)).to.deep.equal({
-      'immigration-or-asylum': 'yes',
+      'immigration-or-asylum': 'no',
       'controlled-legal-representation': 'no',
       'aggregated-means': 'no',
       'regular-income': 'no',

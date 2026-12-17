@@ -1058,7 +1058,8 @@ export const ControlledWorkEffects: ControlledWorkEffectShape = {
       const session = context.getSession() as FinancialEligibilitySession | undefined
       if (!caseId || !session) return
 
-      const saved = readControlledWorkAnswers(session, caseId)
+      const previous = readControlledWorkAnswers(session, caseId)
+      const saved = { ...previous, 'immigration-or-asylum': 'no' } as const
       const journeyContext = getControlledWorkContext(context, saved)
       const { answers, retained, removedCodes, undecidedSteps, steps } = reconcileControlledWorkAnswers(
         saved,
@@ -1067,7 +1068,7 @@ export const ControlledWorkEffects: ControlledWorkEffectShape = {
       )
       const collectionsChanged = reconcileCaseCollections(session, caseId, answers, journeyContext, undecidedSteps)
 
-      if (removedCodes.length > 0 || collectionsChanged) {
+      if (previous['immigration-or-asylum'] !== 'no' || removedCodes.length > 0 || collectionsChanged) {
         writeControlledWorkAnswers(session, caseId, { ...retained, ...answers })
         invalidatePreparedEligibilitySnapshot(session, caseId)
       }
@@ -1119,6 +1120,7 @@ export const ControlledWorkEffects: ControlledWorkEffectShape = {
         saved,
         submitted,
       )
+      merged['immigration-or-asylum'] = 'no'
       if (
         stepCode === CONTROLLED_WORK_STEP_CODES.additionalProperty &&
         saved['additional-property-owned'] !== merged['additional-property-owned']
