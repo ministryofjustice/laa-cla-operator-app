@@ -77,6 +77,12 @@ const diagnoses = new Map<string, Diagnosis>([
  * Combined handlers array
  */
 export const handlers = [
+  http.patch("*/call_centre/api/v1/case/ED-0001-1109/", async ({ request }) =>
+    JSON.stringify(await request.json()) ===
+    JSON.stringify({ notes: "Scoping notes" })
+      ? HttpResponse.json({ reference: "ED-0001-1109" })
+      : new HttpResponse(null, { status: 400 }),
+  ),
   http.get<{ caseId: string }>(
     "*/call_centre/api/v1/case/:caseId/diagnosis/",
     ({ params }) => {
