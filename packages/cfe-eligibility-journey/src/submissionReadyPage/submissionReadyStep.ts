@@ -162,6 +162,14 @@ export const submissionReadyStep: StepDefinition = step({
         }),
         HtmlBlock({
           tag: "a",
+          classes: "govuk-button",
+          attributes: {
+            href: [Format("/case/%1/diversity", Params("caseId"))],
+          },
+          content: "Continue to diversity",
+        }),
+        HtmlBlock({
+          tag: "a",
           classes: "govuk-button govuk-button--secondary",
           attributes: {
             href: [Format("/case/%1/client-details", Params("caseId"))],

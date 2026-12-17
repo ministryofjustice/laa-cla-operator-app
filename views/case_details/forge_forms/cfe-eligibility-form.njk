@@ -2,6 +2,18 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {# Template path is set by the shared financial eligibility journey package (laa-manage-your-civil-cases) #}
+{% block pageHeader %}
+  {{ super() }}
+  {% for entry in blocks %}
+    {% if entry.block.properties.metadata and entry.block.properties.metadata.region == "notepad" %}
+      <form method="post" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        {{ entry.html | safe }}
+      </form>
+    {% endif %}
+  {% endfor %}
+{% endblock %}
+
 {% block formErrorSummary %}
   {% set errorList = [] %}
   {% set seenBlockCodes = [] %} {# only show the first error message for each field #}

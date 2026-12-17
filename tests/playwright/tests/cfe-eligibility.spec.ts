@@ -33,8 +33,10 @@ const expectEligibilityCaseLayout = async (
     "Jane Doe",
   );
   await expect(banner.locator(".pageHeaderBanner__ref")).toHaveText(caseId);
-  await expect(page.locator("form")).toHaveCount(1);
-  await expect(page.locator('form input[name="_csrf"]')).toHaveCount(1);
+  await expect(page.getByText("Notepad", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save Notes" })).toBeVisible();
+  await expect(page.locator("form")).toHaveCount(2);
+  await expect(page.locator('form input[name="_csrf"]')).toHaveCount(2);
   await expect(page.locator("form .pageHeaderBanner")).toHaveCount(0);
 
   const navigation = page.getByRole("navigation", { name: "Case sections" });
@@ -65,12 +67,13 @@ test.describe("Case details eligibility entry", () => {
     });
     await expect(link).toHaveAttribute("href", "./financial-eligibility");
     await link.click();
-    const entry = page.getByRole("button", {
-      name: "Enter financial eligibility",
-    });
-    await expect(entry).toHaveAttribute("href", journeyPath(caseId));
-    await entry.click();
     await expect(page).toHaveURL(`${journeyPath(caseId)}/applicant`);
+    await expect(
+      page.getByText("Does your client have a partner?", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Continue to diversity" }),
+    ).toHaveCount(0);
   });
 
   test("skips the matter question for an under-18 client, including on an old link", async ({
@@ -86,6 +89,22 @@ test.describe("Case details eligibility entry", () => {
     await page.goto(`${journeyPath(caseId)}/immigration-or-asylum`);
     await expect(page).toHaveURL(`${journeyPath(caseId)}/under-18-clr`);
     await checkAccessibility();
+  });
+
+  test("saves notes without validating or advancing the eligibility question", async ({
+    page,
+  }) => {
+    const caseId = "EL-NOTEPAD";
+    await startFromDetails(page, caseId, new Date().getFullYear() - 10);
+    await page.getByLabel("Notepad").fill("Notes for this case");
+    await page.getByRole("button", { name: "Save Notes" }).click();
+    await expect(page).toHaveURL(`${journeyPath(caseId)}/under-18-clr`);
+    await expect(page.locator(".govuk-error-summary")).toHaveCount(0);
+    await expect(
+      page.getByRole("radio", { name: "Yes", exact: true }),
+    ).not.toBeChecked();
+    await singleAnswer(page, "Yes");
+    await expect(page.getByLabel("Notepad")).toBeVisible();
   });
 
   test("removes the eligibility button and still validates client details", async ({
@@ -181,6 +200,11 @@ test.describe("Case details eligibility entry", () => {
     await page.getByRole("button", { name: "Prepare submission" }).click();
     await expect(page).toHaveURL(`${path}/submission-ready`);
     await expectEligibilityCaseLayout(page, caseId);
+    await page.getByLabel("Notepad").fill("Result noted");
+    await page.getByRole("button", { name: "Save Notes" }).click();
+    await expect(page).toHaveURL(`${path}/submission-ready`);
+    await page.getByRole("link", { name: "Continue to diversity" }).click();
+    await expect(page).toHaveURL(`/case/${caseId}/diversity`);
 
     await page.getByRole("link", { name: "Scope", exact: true }).click();
     await expect(page).toHaveURL(`/case/${caseId}/scope`);
