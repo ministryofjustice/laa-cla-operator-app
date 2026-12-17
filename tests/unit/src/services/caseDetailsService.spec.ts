@@ -9,6 +9,7 @@ import {
   loadPersonalDetails,
   getThirdpartyDetails,
   loadCaseEventLogs,
+  saveClientNotes,
 } from "#src/services/api/index.js";
 import { strict as assert, ok } from "assert";
 import { expect } from "chai";

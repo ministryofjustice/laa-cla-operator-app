@@ -8,6 +8,7 @@ import { caseDetailsBlock } from "./block.js";
 import { caseLogsComponent } from "#src/journeys/helpers/caseLogsComponent.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
+import { submitCaseNotes } from "#src/journeys/helpers/caseNotes.js";
 
 export const clientCaseStep = step({
   code: "client-case-details",
@@ -32,4 +33,5 @@ export const clientCaseStep = step({
       effects: [InboundCallEffects.LoadCaseEventLogs()],
     }),
   ],
+  onSubmission: [submitCaseNotes],
 });

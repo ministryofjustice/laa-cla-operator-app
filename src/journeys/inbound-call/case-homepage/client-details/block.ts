@@ -14,7 +14,7 @@ import {
 
 import { Transformers } from "#src/journeys/transformers.js";
 import { caseSubNavigation } from "../../../helpers/navigationComponent.js";
-
+import { notesBlock } from "#src/journeys/helpers/caseNotes.js";
 /**
  * Get Client Details URL for a specific section
  * @param {string} section - The section of the client details to link to.
@@ -152,6 +152,7 @@ const thirdPartySummaryBlock = CollectionBlock({
 
 export const caseDetailsBlock = CollectionBlock({
   collection: [
+    notesBlock,
     caseSubNavigation("client-details"),
     clientPersonalDetailsBlock,
     thirdPartySummaryBlock,

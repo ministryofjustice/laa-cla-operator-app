@@ -106,3 +106,7 @@ export interface CaseLogResponse {
   notes: string;
   type: string;
 }
+
+export interface SaveClientNotesParams {
+  notes: string | null;
+}
