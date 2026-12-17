@@ -1,6 +1,10 @@
 import { EVENT_CODES_GROUPS } from "#src/constants.js";
 import type { Deps } from "#src/journeys/api.js";
-import type { CaseDetails, EventCodesResponse, CaseLogResponse } from "#types/api-types.js";
+import type {
+  CaseDetails,
+  EventCodesResponse,
+  CaseLogResponse,
+} from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
