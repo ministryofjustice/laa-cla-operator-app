@@ -40,6 +40,103 @@ describe("FinancialEligibilityEffectsWithDepsImpl", () => {
     expect(updateFinancialEligibility.called).to.equal(false);
   });
 
+  it("loads optional personal and adaptation details for case presentation", async () => {
+    const loadCase = sinon.stub().resolves({
+      reference: "CASE1",
+      full_name: "Case record name",
+      date_of_birth: "1990-01-01",
+      personal_details: {},
+      adaptation_details: {},
+    });
+    const personalDetails = { full_name: "Personal details name" };
+    const adaptationDetails = { needs_interpreter: true };
+    const loadPersonalDetails = sinon.stub().resolves(personalDetails);
+    const loadAdaptationDetails = sinon.stub().resolves(adaptationDetails);
+    const effects = new FinancialEligibilityEffectsWithDepsImpl({
+      loadCase,
+      loadPersonalDetails,
+      loadAdaptationDetails,
+      getBenefitTypeSuggestions: sinon.stub().resolves([]),
+    });
+    const context = createTestEffectContext({
+      params: { caseId: "CASE1" },
+      state: { authenticatedAxios: {} },
+      session: {},
+    });
+
+    await effects.LoadCaseDetails(deps, context);
+
+    expect(loadPersonalDetails.calledOnce).to.equal(true);
+    expect(loadAdaptationDetails.calledOnce).to.equal(true);
+    expect(context.getData("case")).to.include({
+      full_name: "Personal details name",
+    });
+    expect(context.getData("personalDetails")).to.deep.equal(personalDetails);
+    expect(context.getData("adaptationDetails")).to.deep.equal(
+      adaptationDetails,
+    );
+  });
+
+  it("rejects case loading when personal details are required but unavailable", async () => {
+    const effects = new FinancialEligibilityEffectsWithDepsImpl({
+      loadCase: sinon.stub().resolves({
+        reference: "CASE1",
+        personal_details: {},
+      }),
+      getBenefitTypeSuggestions: sinon.stub().resolves([]),
+    });
+    const context = createTestEffectContext({
+      params: { caseId: "CASE1" },
+      state: { authenticatedAxios: {} },
+      session: {},
+    });
+
+    let error: unknown;
+    try {
+      await effects.LoadCaseDetails(deps, context);
+    } catch (caught) {
+      error = caught;
+    }
+
+    expect(error).to.be.instanceOf(Error);
+    if (!(error instanceof Error)) {
+      throw new Error("Expected case loading to reject with an Error");
+    }
+    expect(error.message).to.equal(
+      "Personal details API is unavailable for loading case presentation data",
+    );
+  });
+
+  it("rejects case loading when adaptation details are required but unavailable", async () => {
+    const effects = new FinancialEligibilityEffectsWithDepsImpl({
+      loadCase: sinon.stub().resolves({
+        reference: "CASE1",
+        adaptation_details: {},
+      }),
+      getBenefitTypeSuggestions: sinon.stub().resolves([]),
+    });
+    const context = createTestEffectContext({
+      params: { caseId: "CASE1" },
+      state: { authenticatedAxios: {} },
+      session: {},
+    });
+
+    let error: unknown;
+    try {
+      await effects.LoadCaseDetails(deps, context);
+    } catch (caught) {
+      error = caught;
+    }
+
+    expect(error).to.be.instanceOf(Error);
+    if (!(error instanceof Error)) {
+      throw new Error("Expected case loading to reject with an Error");
+    }
+    expect(error.message).to.equal(
+      "Adaptation details API is unavailable for loading case presentation data",
+    );
+  });
+
   it("rejects case loading when authenticated API middleware is unavailable", async () => {
     const effects = new FinancialEligibilityEffectsWithDepsImpl({
       loadCase: sinon.stub(),
