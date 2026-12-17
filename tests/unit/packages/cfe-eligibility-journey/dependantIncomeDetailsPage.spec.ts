@@ -37,10 +37,9 @@ describe('Controlled-work dependant income details page', () => {
     const content = JSON.stringify(dependantIncomeDetailsPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
     expect(content).to.include('"level":2')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('shows the CCQ heading, hint, amount and add-another controls', () => {
@@ -119,7 +118,6 @@ describe('Controlled-work dependant income details page', () => {
   it('includes the controlled-work dependant-income guidance link', () => {
     const content = JSON.stringify(dependantIncomeDetailsPageContent)
 
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=22"]`)
-    expect(content).to.include("Dependants' income (PDF, 599KB)")
+    expect(content).not.to.include(`"href":["${GUIDANCE_URL}#page=22"]`)
   })
 })

@@ -46,10 +46,8 @@ describe('Regular income page', () => {
     expect(content).to.include('pocket money')
     expect(content).to.include('any maintenance paid for the child')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"text":"Guidance"')
-    expect(content).to.include('Controlled work (PDF, 599KB)')
-    expect(content).to.include('Income (PDF, 599KB)')
-    expect(content).to.include('#page=49')
+    expect(content).not.to.include('"text":"Guidance"')
+    expect(content).not.to.include('#page=49')
   })
 
   it('requires an explicit Yes/No answer and follows the under-18 branch', () => {

@@ -81,19 +81,14 @@ describe('Controlled-work client assets page', () => {
       'equipment or tools used for work',
       'This asset is a subject matter of dispute',
       'Help with subject matter of dispute',
-      'Assets and capital, including disregarded capital (PDF, 599KB)',
-      'mandatory and discretionary disregarded capital (PDF, 599KB)',
-      'the principles for exercising discretion (PDF, 599KB)',
-      'Subject matter of dispute (PDF, 599KB)',
       'Add another bank account',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(layout).to.include('"text":"Save and continue"')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).not.to.include('"text":"Guidance"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(assetsFields.bankAccountDispute.visibleWhen).to.not.equal(undefined)

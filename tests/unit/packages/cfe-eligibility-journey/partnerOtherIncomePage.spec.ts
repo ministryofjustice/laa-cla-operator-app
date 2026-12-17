@@ -73,8 +73,7 @@ describe('Controlled-work partner other income page', () => {
     expect(JSON.stringify(partnerOtherIncomeStep.onAccess)).to.include(STEPS.partnerBenefitDetails)
     expect(submission).to.include('SaveControlledWorkAnswers')
     expect(submission).to.include(controlledWorkIncompleteStepCode)
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('matches CCQ partner wording, hints, content, choices and guidance', () => {
@@ -95,23 +94,16 @@ describe('Controlled-work partner other income page', () => {
       'Does the partner get income from other sources?',
       'For example, interest from savings or income bonds. Do not include any disregarded income or Cost of Living Payments.',
       'Check the guidance for:',
-      'mandatory and discretionary disregarded payments (PDF, 599KB)',
-      'the principles for exercising discretion (PDF, 599KB)',
       'Amount received this academic year',
       'Amount received in the last month',
       'Frequency',
-      'Income (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
       'Partner',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
-    expect(content).to.include('#page=13')
-    expect(content).to.include('#page=15')
-    expect(content).to.include('#page=18')
     expect(content).to.include('Every week')
     expect(content).to.include('Every 2 weeks')
     expect(content).to.include('Every 4 weeks')

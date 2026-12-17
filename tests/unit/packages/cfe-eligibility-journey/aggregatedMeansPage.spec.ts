@@ -51,10 +51,7 @@ describe('Aggregated means page', () => {
     expect(content).to.include('the client is financially independent')
     expect(content).to.include('the client is in local authority or foster care')
     expect(content).to.include('"text":"Save and continue"')
-    expect(content).to.include('"text":"Guidance"')
-    expect(content).to.include('Controlled work (PDF, 599KB)')
-    expect(content).to.include('Means aggregation for under 18s (PDF, 599KB)')
-    expect(content).to.include('#page=48')
+    expect(content).not.to.include('"text":"Guidance"')
   })
 
   it('requires an allowed Yes/No value and follows the answer-dependent route', () => {

@@ -66,9 +66,8 @@ describe('Partner benefit details page', () => {
 
     const content = JSON.stringify(partnerBenefitDetailsPageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
-    expect(content).to.include('"text":"Guidance"')
+    expect(sharedLayout).to.include('"width":"full"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
   })
 
@@ -80,8 +79,8 @@ describe('Partner benefit details page', () => {
     expect(content).to.include('"text":"Add benefit details"')
     expect(content).to.include('Add details of any benefits the partner gets.')
     expect(content).to.include('Check the guidance (PDF, 599KB)')
-    expect(content).to.include(`"href":["${GUIDANCE_URL}"]`)
-    expect(content).to.include('Disregarded benefits (PDF, 599KB)')
+    expect(content).not.to.include(`"href":["${GUIDANCE_URL}"]`)
+    expect(content).not.to.include('Disregarded benefits (PDF, 599KB)')
     expect(content).to.include('"text":"Benefit name"')
     expect(content).to.include(
       'Enter the name of a benefit, or select one from the suggestions that appear when you start to enter the name.',

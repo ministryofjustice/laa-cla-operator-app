@@ -35,7 +35,7 @@ describe('Under-18 CLR page', () => {
     }
   })
 
-  it('renders CCQ details and all three guidance links in the shared two-column layout', () => {
+  it('renders CCQ details without the removed guidance column', () => {
     const content = JSON.stringify(under18ClrPageContent)
     expect(content).to.include('"level":2')
     expect(content).to.include('Civil controlled legal representation (CLR)')
@@ -44,12 +44,10 @@ describe('Under-18 CLR page', () => {
     expect(content).to.include('Mental Health Review Tribunal for Wales')
     expect(content).to.include('Immigration and Asylum Chamber of the First tier Tribunal')
     expect(content).to.include('https://www.legislation.gov.uk/uksi/2012/3098/regulation/21/made')
-    expect(content).to.include('"text":"Guidance"')
-    expect(content).to.include('Controlled work (PDF, 599KB)')
-    expect(content).to.include('Mental Health (PDF, 288KB)')
-    expect(content).to.include('Controlled legal representation (CLR) for child applicants - Controlled work (PDF, 599KB)')
-    expect(content).to.include('https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1143984/Mental_Health_Guidance_-_Contract_management_-_GOV.UK_2023.pdf')
-    expect(content).to.include('#page=4')
+    expect(content).not.to.include('"text":"Guidance"')
+    expect(content).not.to.include('Mental Health (PDF, 288KB)')
+    expect(content).not.to.include('Mental_Health_Guidance')
+    expect(content).not.to.include('#page=4')
   })
 
   it('saves before returning to the incomplete boundary and the boundary forwards to CLR when required', () => {

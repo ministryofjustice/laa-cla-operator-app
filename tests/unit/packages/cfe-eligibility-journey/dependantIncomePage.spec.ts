@@ -40,10 +40,9 @@ describe('Controlled-work dependant income page', () => {
     const content = JSON.stringify(dependantIncomePageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
     expect(content).to.include('"level":2')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('renders the exact CCQ question, examples, Yes/No choices, and required validation', () => {
@@ -74,8 +73,7 @@ describe('Controlled-work dependant income page', () => {
   it('includes the controlled-work dependants income guidance link', () => {
     const content = JSON.stringify(dependantIncomePageContent)
 
-    expect(content).to.include(`"href":["${GUIDANCE_URL}#page=22"]`)
-    expect(content).to.include("Dependants' income (PDF, 599KB)")
+    expect(content).not.to.include(`"href":["${GUIDANCE_URL}#page=22"]`)
   })
 
   it('is applicable only when the means-tested client has selected at least one dependant', () => {

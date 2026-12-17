@@ -63,17 +63,14 @@ describe('Immigration or asylum type page', () => {
   it('uses the shared two-column layout and both CCQ guidance links', () => {
     const layout = JSON.stringify(immigrationOrAsylumTypePageContent)
     const sharedLayout = JSON.stringify(eligibilityQuestionPageLayout({ questionBlocks: [], guidanceBlocks: [] }))
-    expect(layout).to.include('"width":"two-thirds"')
-    expect(layout).to.include('"width":"one-third"')
+    expect(layout).to.include('"width":"full"')
     expect(layout).to.include(`"text":"${QUESTION}"`)
     expect(layout).to.include('"text":"Save and continue"')
-    expect(layout).to.include('"text":"Guidance"')
-    expect(layout).to.include('"content":"Controlled work (PDF, 599KB)"')
-    expect(layout).to.include('"content":"Legacy case Appeals and Reviews in the Upper Tribunal (PDF, 599KB)"')
+    expect(layout).not.to.include('"text":"Guidance"')
     expect(layout).to.include(LEGISLATION_URL)
-    expect(layout).to.include(`${GUIDANCE_URL}#page=3`)
+    expect(layout).not.to.include(GUIDANCE_URL)
     expect(sharedLayout).to.include('"text":"Save and continue"')
-    expect(sharedLayout).to.include('"text":"Guidance"')
+    expect(sharedLayout).not.to.include('"text":"Guidance"')
   })
 
   it('saves valid answers and continues to the asylum-support page', () => {

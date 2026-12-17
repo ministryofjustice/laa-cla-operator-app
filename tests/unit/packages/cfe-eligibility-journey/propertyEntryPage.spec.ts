@@ -69,24 +69,19 @@ describe('Controlled-work property-entry page', () => {
       'Help with subject matter of dispute',
       'Any asset owned or partially owned by your client that is the subject of a claim by their opponent in a case is the subject matter of dispute.',
       'These assets will be disregarded from the calculation, up to a total of £100,000.',
-      'Properties (PDF, 599KB)',
-      'Equity disregard for domestic abuse (PDF, 599KB)',
-      'Trapped capital (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
-    expect(content).to.include('"width":"two-thirds"')
-    expect(content).to.include('"width":"one-third"')
+    expect(content).to.include('"width":"full"')
     expect(content).to.include('"inputType":"text"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"inputmode":"numeric"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(content).to.include('"suffix":{"text":"%"}')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).not.to.include('"text":"Guidance"')
     expect(layout).to.include('"text":"Save and continue"')
     expect(propertyEntryFields.mortgage.visibleWhen).to.not.equal(undefined)
     expect(propertyEntryFields.houseInDispute.visibleWhen).to.not.equal(undefined)

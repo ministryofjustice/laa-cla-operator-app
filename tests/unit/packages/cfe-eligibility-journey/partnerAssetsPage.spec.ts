@@ -82,12 +82,8 @@ describe('Controlled-work partner assets page', () => {
       'musical instruments, unless the partner is a professional musician',
       'any vehicle not in regular use',
       'equipment or tools used for work',
-      'Assets and capital, including disregarded capital (PDF, 599KB)',
-      'mandatory and discretionary disregarded capital (PDF, 599KB)',
-      'the principles for exercising discretion (PDF, 599KB)',
       'Add another bank account',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
@@ -95,7 +91,7 @@ describe('Controlled-work partner assets page', () => {
     expect(content).not.to.include('subject matter of dispute')
     expect(content).not.to.include('This asset is a subject matter of dispute')
     expect(layout).to.include('"text":"Save and continue"')
-    expect(layout).to.include('"text":"Guidance"')
+    expect(layout).not.to.include('"text":"Guidance"')
     expect(content).to.include('"inputmode":"decimal"')
     expect(content).to.include('"prefix":{"text":"£"}')
     expect(partnerAssetsFields.bankAccountAmount).to.not.equal(undefined)

@@ -67,8 +67,7 @@ describe('Controlled-work other income page', () => {
     expect(submission).to.include('SaveControlledWorkAnswers')
     expect(submission).to.include('controlled-work-incomplete')
     expect(JSON.stringify(controlledWorkIncompleteStep.onAccess)).to.include(STEPS.otherIncome)
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('matches the CCQ heading, questions, hints, supporting content, options and guidance', () => {
@@ -88,8 +87,6 @@ describe('Controlled-work other income page', () => {
       'Does your client get income from other sources?',
       'For example, interest from savings or income bonds. Do not include any disregarded income or Cost of Living Payments.',
       'Check the guidance for:',
-      'mandatory and discretionary disregarded payments (PDF, 599KB)',
-      'the principles for exercising discretion (PDF, 599KB)',
       'Examples of Cost of Living Payments',
       'Pensioner Cost of Living Payment',
       'Cost of Living Payment',
@@ -101,17 +98,12 @@ describe('Controlled-work other income page', () => {
       'Amount received this academic year',
       'Amount received in the last month',
       'Frequency',
-      'Income (PDF, 599KB)',
       'Save and continue',
-      'Guidance',
     ]) {
       expect(content).to.include(copy)
     }
 
     expect(content).to.include('"level":2')
-    expect(content).to.include('#page=13')
-    expect(content).to.include('#page=15')
-    expect(content).to.include('#page=18')
     expect(otherIncomeQuestionFields).to.have.length(OTHER_INCOME_QUESTION_COUNT)
     expect(content).to.include('Every week')
     expect(content).to.include('Every 2 weeks')

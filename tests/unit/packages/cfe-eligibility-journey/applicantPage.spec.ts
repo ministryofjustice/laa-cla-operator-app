@@ -63,7 +63,7 @@ describe('Applicant page', () => {
 
     expect(content).to.include('"text":"Tell us about your client"')
     expect(content).to.include('"level":2')
-    expect(content).to.include('"text":"Guidance"')
+    expect(content).not.to.include('"text":"Guidance"')
     expect(content).to.include('"text":"Save and continue"')
     expect(content).to.include('Help with definition of a partner')
     expect(content).to.include('A partner is someone your client is:')
@@ -90,13 +90,8 @@ describe('Applicant page', () => {
     expect(content).to.include(
       "Also select yes if your client is named on their partner's passporting benefit claim.",
     )
-    expect(content).to.include('"content":"Passporting (PDF, 599KB)"')
-    expect(content).to.include(
-      'https://assets.publishing.service.gov.uk/media/684ff44229fb1002010c4e6c/LC_s_guidance_on_determining_financial_eligibility__controlled_and_mediation_.pdf#page=12',
-    )
     expect(content).not.to.include('Prisoners (PDF')
-    expect(sharedLayout).to.include('"width":"two-thirds"')
-    expect(sharedLayout).to.include('"width":"one-third"')
+    expect(sharedLayout).to.include('"width":"full"')
   })
 
   it('routes into applicant only on a means-tested route and preserves the subsequent branch conditions', () => {
