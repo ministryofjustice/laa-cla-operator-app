@@ -6,10 +6,7 @@ import {
   getThirdpartyDetails,
   saveClientNotes,
 } from "./caseDetailsService.js";
-import {
-  loadCaseEventLogs,
-  loadEventCodes,
-} from "./eventCodesService.js";
+import { loadCaseEventLogs, loadEventCodes } from "./eventCodesService.js";
 import {
   savePersonalDetails,
   loadPersonalDetails,
@@ -18,9 +15,7 @@ import {
   saveAdaptationDetails,
   loadAdaptationDetails,
 } from "./adaptationDetailsService.js";
-import {
-  suspendCase,
-} from "./suspensionService.js";
+import { suspendCase } from "./suspensionService.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";

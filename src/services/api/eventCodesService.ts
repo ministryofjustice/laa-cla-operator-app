@@ -1,10 +1,6 @@
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
-import type {
-    CaseLogResponse,
-  EventCodesResponse,
-} from "#types/api-types.js";
+import type { CaseLogResponse, EventCodesResponse } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
-
 
 /**
  * Loads the event codes for a given event key.
