@@ -145,7 +145,7 @@ export const Transformers = {
         MT_CREATED: "Financial eligibility",
       };
       //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow fallback to log.description if mapping is not found
-      return mapping[log.code] || log.anr_description;
+      return mapping[log.code] || log.anr_description || log.description;
     },
   ),
 };
