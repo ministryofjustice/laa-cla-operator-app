@@ -13,6 +13,7 @@ export interface CaseDetails {
   laa_reference: number;
   eligibility_state: string | null;
   personal_details: string;
+  thirdparty_details: string;
   requires_action_by: string | null;
   postcode: string;
   mobile_phone: string;
@@ -75,19 +76,18 @@ export interface SearchCasesParams {
   pageNumber?: number;
 }
 
-export interface saveAdaptationDetailsParams {
+export interface SaveAdaptationDetailsParams {
   bsl_webcam?: boolean;
   minicom?: boolean;
   text_relay?: boolean;
   skype_webcam?: boolean;
-
   language?: string | null;
   notes?: string;
   callback_preference?: boolean;
   no_adaptations_required?: boolean | null;
 }
 
-export interface saveAdaptationDetailsResponse {
+export interface AdaptationDetailsResponse {
   bsl_webcam: boolean;
   minicom: boolean;
   text_relay: boolean;
@@ -117,4 +117,27 @@ export interface CaseLogResponse {
 
 export interface SaveClientNotesParams {
   notes: string | null;
+}
+
+export interface PersonalDetails {
+  reference: string;
+  title: string | null;
+  full_name: string;
+  postcode: string;
+  street: string;
+  mobile_phone: string;
+  home_phone: string;
+  email: string;
+  dob: {
+    month: string;
+    day: string;
+    year: string;
+  };
+  ni_number: string;
+  contact_for_research: boolean;
+  contact_for_research_methods: string[];
+  safe_to_contact: string;
+  vulnerable_user: boolean;
+  has_diversity: boolean;
+  announce_call: boolean;
 }

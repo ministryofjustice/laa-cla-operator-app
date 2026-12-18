@@ -6,6 +6,7 @@ import {
   searchCases,
   loadCase,
   saveAdaptationDetails,
+  loadAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
   loadCaseEventLogs,
@@ -14,10 +15,9 @@ import {
 import { strict as assert, ok } from "assert";
 import { expect } from "chai";
 import sinon from "sinon";
+import type { AdaptationDetailsResponse } from "#types/api-types.js";
 
-import type { saveAdaptationDetailsResponse } from "#types/api-types.js";
-
-const mockResponse: saveAdaptationDetailsResponse = {
+const mockResponse: AdaptationDetailsResponse = {
   bsl_webcam: true,
   minicom: false,
   text_relay: false,
@@ -126,6 +126,21 @@ describe("caseDetailsService", () => {
         `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/adaptation_details/`,
       );
       expect(postStub.firstCall.args[1]).to.deep.equal(body);
+      expect(result).to.deep.equal(mockResponse);
+    });
+  });
+
+  describe("loadAdaptationDetails", () => {
+    it("should load adaptation details for a case", async () => {
+      const caseId = "TX-123-FR5";
+      getStub.resolves({ data: mockResponse });
+
+      const result = await loadAdaptationDetails(axiosMiddlewareStub, caseId);
+
+      expect(getStub.calledOnce).to.be.true;
+      expect(getStub.firstCall.args[0]).to.equal(
+        `/call_centre/api/v1/case/${caseId}/adaptation_details/`,
+      );
       expect(result).to.deep.equal(mockResponse);
     });
   });

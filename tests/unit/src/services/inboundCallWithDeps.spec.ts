@@ -42,6 +42,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const saveAdaptationDetails = sinon.stub().resolves({});
     const getThirdpartyDetails = sinon.stub().resolves({});
     const saveClientNotes = sinon.stub().resolves({});
+    const loadAdaptationDetails = sinon.stub().resolves({});
 
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
@@ -57,6 +58,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         suspendCase: sinon.stub(),
         loadCaseEventLogs,
         saveClientNotes,
+        loadAdaptationDetails,
       },
       postCodeApi: new PostcodeLookupService(),
     });
@@ -91,6 +93,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         suspendCase: sinon.stub(),
         loadCaseEventLogs: sinon.stub(),
         saveClientNotes: sinon.stub(),
+        loadAdaptationDetails: sinon.stub(),
       },
       postCodeApi: new PostcodeLookupService(),
     });

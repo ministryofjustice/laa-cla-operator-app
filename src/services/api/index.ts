@@ -3,24 +3,31 @@ import {
   getAllCases,
   searchCases,
   loadCase,
-  saveAdaptationDetails,
   getThirdpartyDetails,
-  suspendCase,
-  loadCaseEventLogs,
   saveClientNotes,
 } from "./caseDetailsService.js";
 import {
+  loadCaseEventLogs,
   loadEventCodes,
 } from "./eventCodesService.js";
 import {
   savePersonalDetails,
   loadPersonalDetails,
 } from "./personalDetailsService.js";
+import {
+  saveAdaptationDetails,
+  loadAdaptationDetails,
+} from "./adaptationDetailsService.js";
+import {
+  suspendCase,
+} from "./suspensionService.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
 export * from "./personalDetailsService.js";
 export * from "./eventCodesService.js";
+export * from "./adaptationDetailsService.js";
+export * from "./suspensionService.js";
 
 export const apiService = {
   getAllCases,
@@ -29,12 +36,12 @@ export const apiService = {
   createCase,
   loadCase,
   saveAdaptationDetails,
+  loadAdaptationDetails,
   loadPersonalDetails,
   getThirdpartyDetails,
   loadEventCodes,
   suspendCase,
   loadCaseEventLogs,
   saveClientNotes,
-
   /* c8 ignore next */
 };

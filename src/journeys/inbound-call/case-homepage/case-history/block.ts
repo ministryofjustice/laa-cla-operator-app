@@ -1,6 +1,6 @@
 import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
-import { caseSubNavigation } from "../../../helpers/navigationComponent.js";
 import { GovUKLinkButton } from "@ministryofjustice/hmpps-forge/govuk-components";
+import { caseSubNavigation } from "#src/journeys/helpers/components/index.js";
 
 export const caseHistoryBlock = CollectionBlock({
   collection: [

@@ -8,7 +8,7 @@ import {
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { suspendCaseBlocks } from "./block.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
-import { homepageBannerBlock } from "#src/journeys/helpers/homepageBanner.js";
+import { homepageBannerBlock } from "#src/journeys/helpers/components/homepageBanner.js";
 
 export const suspendCaseStep = step({
   code: "suspend-case",

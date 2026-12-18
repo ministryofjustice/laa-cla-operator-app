@@ -4,11 +4,12 @@ import type {
   SearchCasesParams,
   CaseDetails,
   SearchCasesResponse,
-  saveAdaptationDetailsParams,
   ThirdPartyDetails,
   EventCodesResponse,
   CaseLogResponse,
   SaveClientNotesParams,
+  AdaptationDetailsResponse,
+  PersonalDetails,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
 
@@ -28,7 +29,7 @@ export interface CaseApiService {
   loadPersonalDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
-  ) => Promise<Record<string, unknown>>;
+  ) => Promise<PersonalDetails>;
   getThirdpartyDetails: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
@@ -49,7 +50,20 @@ export interface CaseApiService {
     isCreate: boolean,
     caseId: string,
     body: Record<string, unknown>,
-  ) => Promise<saveAdaptationDetailsParams>;
+  ) => Promise<AdaptationDetailsResponse>;
+  loadCaseEventLogs: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<CaseLogResponse[]>;
+  saveClientNotes: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    body: SaveClientNotesParams,
+  ) => Promise<CaseDetails>;
+  loadAdaptationDetails: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<AdaptationDetailsResponse>;
   loadEventCodes: (
     axiosMiddleware: AxiosInstanceWrapper,
     eventKey: string,
@@ -60,13 +74,4 @@ export interface CaseApiService {
     eventCode: string,
     notes: string,
   ) => Promise<void>;
-  loadCaseEventLogs: (
-    axiosMiddleware: AxiosInstanceWrapper,
-    caseId: string,
-  ) => Promise<CaseLogResponse[]>;
-  saveClientNotes: (
-    axiosMiddleware: AxiosInstanceWrapper,
-    caseId: string,
-    body: SaveClientNotesParams,
-  ) => Promise<CaseDetails>;
 }

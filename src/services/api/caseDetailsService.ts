@@ -1,15 +1,10 @@
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
-import { isAxiosError } from "axios";
 import type {
   CaseDetails,
   GetAllCasesResponse,
   SearchCasesParams,
   SearchCasesResponse,
-  saveAdaptationDetailsResponse,
-  saveAdaptationDetailsParams,
   ThirdPartyDetails,
-  EventCodesResponse,
-  CaseLogResponse,
   SaveClientNotesParams,
 } from "#types/api-types.js";
 import { configureAxiosInstance, handleApiCall } from "./baseApiService.js";
@@ -108,86 +103,6 @@ export async function createCase(
     );
     return response.data;
   }, "Error creating case");
-}
-
-/**
- * Creates or updates a client's adaptation details.
- *
- * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
- * @param {boolean} isUpdate Whether to create (POST) or update (PATCH) the adaptation details.
- * @param {string} caseId The ID of the case the adaptation details belong to.
- * @param {saveAdaptationDetailsParams} body The adaptation details payload to send.
- * @returns {Promise<saveAdaptationDetailsResponse>} The saved adaptation details.
- */
-export async function saveAdaptationDetails(
-  axiosMiddleware: AxiosInstanceWrapper,
-  isUpdate: boolean,
-  caseId: string,
-  body: saveAdaptationDetailsParams,
-): Promise<saveAdaptationDetailsResponse> {
-  const configuredAxios = configureAxiosInstance(axiosMiddleware);
-  const url = `/call_centre/api/v1/case/${caseId}/adaptation_details/`;
-
-  const response = isUpdate
-    ? await configuredAxios.patch<saveAdaptationDetailsResponse>(url, body)
-    : await configuredAxios.post<saveAdaptationDetailsResponse>(url, body);
-
-  return response.data;
-}
-
-/**
- * Suspends a case with the given event code and notes.
- * @param {AxiosInstanceWrapper} axiosMiddleware - The Axios instance wrapper used to make the API call.
- * @param {string} caseId - The ID of the case to suspend.
- * @param {string} eventCode - The event code for the suspension.
- * @param {string} notes - Additional notes for the suspension.
- */
-export async function suspendCase(
-  axiosMiddleware: AxiosInstanceWrapper,
-  caseId: string,
-  eventCode: string,
-  notes: string,
-): Promise<void> {
-  const configuredAxios = configureAxiosInstance(axiosMiddleware);
-  const url = `/call_centre/api/v1/case/${caseId}/suspend/`;
-  try {
-    await configuredAxios.post(url, { event_code: eventCode, notes });
-  } catch (error) {
-    let message = "Unknown error";
-    if (error instanceof Error && isAxiosError<unknown>(error)) {
-      const data = error.response?.data;
-      if (
-        typeof data === "object" &&
-        data !== null &&
-        "event_code" in data &&
-        Array.isArray(data.event_code)
-      ) {
-        ({
-          event_code: [message],
-        } = data);
-      }
-    }
-    throw new Error(message, { cause: error });
-  }
-}
-
-/**
- * Load case event logs from the API for a specific case.
- * @param {AxiosInstanceWrapper} axiosMiddleware The Axios instance wrapper used to make the API call.
- * @param {string} caseId The ID of the case to fetch event logs for.
- * @returns {Promise<CaseLogResponse[]>} The response containing the case event logs.
- */
-export async function loadCaseEventLogs(
-  axiosMiddleware: AxiosInstanceWrapper,
-  caseId: string,
-): Promise<CaseLogResponse[]> {
-  return await handleApiCall(async () => {
-    const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    const response = await configuredAxios.get<CaseLogResponse[]>(
-      `/call_centre/api/v1/case/${caseId}/logs/`,
-    );
-    return response.data;
-  }, "Error fetching case logs");
 }
 
 /**

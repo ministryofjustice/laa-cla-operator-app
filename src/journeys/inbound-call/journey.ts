@@ -47,7 +47,7 @@ export const caseJourney = journey({
   },
   onAccess: [
     access({
-      effects: [InboundCallEffects.LoadCase()],
+      effects: [InboundCallEffects.LoadCaseContext()],
     }),
   ],
   steps: [
