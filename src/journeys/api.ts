@@ -5,6 +5,7 @@ import type {
   CaseDetails,
   SearchCasesResponse,
   ThirdPartyDetails,
+  EventCodesResponse,
   CaseLogResponse,
   SaveClientNotesParams,
   AdaptationDetailsResponse,
@@ -63,4 +64,14 @@ export interface CaseApiService {
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
   ) => Promise<AdaptationDetailsResponse>;
+  loadEventCodes: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    eventKey: string,
+  ) => Promise<EventCodesResponse[]>;
+  suspendCase: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    eventCode: string,
+    notes: string,
+  ) => Promise<void>;
 }
