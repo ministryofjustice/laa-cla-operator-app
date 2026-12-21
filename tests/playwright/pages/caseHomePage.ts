@@ -48,8 +48,9 @@ export class CaseHomePageDetails {
     return "Case Homepage";
   }
 
-  async goto(): Promise<void> {
-    await this.page.goto(this.url);
+  async goto(path?: string): Promise<void> {
+    const url = path ? `${TEST_CONFIG.BASE_URL}/${path}` : this.url;
+    await this.page.goto(url);
   }
 
   async clickManageCase(): Promise<void> {
@@ -110,5 +111,9 @@ export class CaseHomePageDetails {
 
   get supportBadges(): Locator {
     return this.page.locator(".moj-badge");
+  }
+
+  async getSuspendedCaseNotification(): Promise<Locator> {
+    return this.page.locator(".case-suspension-alert");
   }
 }

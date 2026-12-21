@@ -159,4 +159,24 @@ test.describe("case home page", () => {
       expectedEventLogs.slice(0, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS),
     );
   });
+
+  test("shows suspended case notification", async ({ pages }) => {
+    const { caseHomePageDetails } = pages;
+    await caseHomePageDetails.goto("case/SUSPEND-CASE-0001/client-details");
+    const locator = await caseHomePageDetails.getSuspendedCaseNotification();
+    expect(await locator.count()).toBe(1);
+    await expect(
+      locator.getByRole("heading", { name: "Case status: interrupted" }),
+    ).toBeVisible();
+    await expect(locator.locator(".case-suspension-date")).toHaveText(
+      /^14 January 2026 at 9:00$/,
+    );
+  });
+
+  test("does not show suspended case notification", async ({ pages }) => {
+    const { caseHomePageDetails } = pages;
+    await caseHomePageDetails.goto("case/SUSPEND-CASE-0002/client-details");
+    const locator = await caseHomePageDetails.getSuspendedCaseNotification();
+    expect(await locator.count()).toBe(0);
+  });
 });
