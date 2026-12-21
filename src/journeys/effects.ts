@@ -16,11 +16,12 @@ import {
   getStringArrayAnswer,
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { InboundCallContext } from "./types.js";
-import type { Session } from "express-session";
+import type { Session, SessionData } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
 import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
+import type { EventCodesParams } from "#types/effect-types.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -38,6 +39,8 @@ export interface InboundCallEffectShape {
   PostcodeLookup: () => EffectFunctionExpr;
   SaveToSession: () => EffectFunctionExpr;
   SaveAddressLookup: () => EffectFunctionExpr;
+  LoadEventCodes: (eventCodesParams: EventCodesParams) => EffectFunctionExpr;
+  SuspendCase: () => EffectFunctionExpr;
   LoadCaseEventLogs: () => EffectFunctionExpr;
   SaveClientNotes: () => EffectFunctionExpr;
   LoadCaseContext: () => EffectFunctionExpr;
@@ -45,6 +48,7 @@ export interface InboundCallEffectShape {
 
 export type InboundCallEffectsImplementation = (
   deps: Deps,
+  eventKeyParams?: EventCodesParams,
 ) => (context: InboundCallContext) => Promise<void>;
 
 export const InboundCallEffectsImplementation: Record<
@@ -323,6 +327,78 @@ export const InboundCallEffectsImplementation: Record<
   },
 
   /**
+   * Implementation of the effect for loading event codes based on the given parameters.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {EffectFunctionContext} context - The effect function bound to dependencies.
+   */
+  LoadEventCodes:
+    (deps: Deps) =>
+    async (
+      context: EffectFunctionContext,
+      eventCodesParams?: EventCodesParams,
+    ) => {
+      // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCodesParams is not truthy
+      if (!eventCodesParams) {
+        throw new Error("Event key is required");
+      }
+      let eventCodes = await deps.caseApi.loadEventCodes(
+        getAuthenticatedAxios(context),
+        eventCodesParams.eventKey,
+      );
+      const { excludeEventCodes } = eventCodesParams;
+      if (excludeEventCodes !== undefined) {
+        eventCodes = eventCodes.filter(
+          (event) => !excludeEventCodes.includes(event.code),
+        );
+      }
+      context.setData("eventCodes", eventCodes);
+    },
+  /**
+   * Implementation of the effect for suspending a case with the given event code and notes.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {EffectFunctionContext} context - The effect function bound to dependencies.
+   */
+  SuspendCase: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+    const eventCode = context.getPostData<string>("code");
+    const notes = context.getPostData<string>("notes") ?? "";
+    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCode is not truthy
+    if (!eventCode) {
+      throw new Error("Event code is required");
+    }
+    try {
+      await deps.caseApi.suspendCase(
+        authenticatedAxiosState,
+        _case.reference,
+        eventCode,
+        notes,
+      );
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      context.setData("suspendCaseErrorMessage", errorMessage);
+      return;
+    }
+
+    //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- getting session from context
+    const session = context.getSession() as
+      (Session & Partial<SessionData>) | undefined;
+
+    //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if session alerts is initialized
+    if (!session?.alerts) {
+      throw new Error("Session alerts are not initialized");
+    }
+    session.alerts.push({
+      variant: "success",
+      title: "",
+      showTitleAsHeading: false,
+      dismissible: true,
+      text: "Case status updated",
+    });
+  },
+
+  /**
    * Load case event logs into the current context.
    * @param {Deps} deps - The dependencies required for the effect.
    * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
@@ -411,10 +487,6 @@ export const InboundCallEffects: InboundCallEffectShape = {
     "LoadAdaptationDetails",
     InboundCallEffectsImplementation.LoadAdaptationDetails,
   ),
-  LoadCaseEventLogs: InboundCallEffectsRegistry.register(
-    "LoadCaseEventLogs",
-    InboundCallEffectsImplementation.LoadCaseEventLogs,
-  ),
   AdaptationEffects: InboundCallEffectsRegistry.register(
     "AdaptationEffects",
     InboundCallEffectsImplementation.AdaptationEffects,
@@ -454,6 +526,18 @@ export const InboundCallEffects: InboundCallEffectShape = {
   SaveAddressLookup: InboundCallEffectsRegistry.register(
     "SaveAddressLookup",
     InboundCallEffectsImplementation.SaveAddressLookup,
+  ),
+  LoadEventCodes: InboundCallEffectsRegistry.register(
+    "LoadEventCodes",
+    InboundCallEffectsImplementation.LoadEventCodes,
+  ),
+  SuspendCase: InboundCallEffectsRegistry.register(
+    "SuspendCase",
+    InboundCallEffectsImplementation.SuspendCase,
+  ),
+  LoadCaseEventLogs: InboundCallEffectsRegistry.register(
+    "LoadCaseEventLogs",
+    InboundCallEffectsImplementation.LoadCaseEventLogs,
   ),
   SaveClientNotes: InboundCallEffectsRegistry.register(
     "SaveClientNotes",

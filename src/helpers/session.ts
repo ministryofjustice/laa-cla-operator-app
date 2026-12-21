@@ -1,3 +1,4 @@
+import type { Alert } from "#types/alerts-types.js";
 import type { Request } from "express";
 import { promisify } from "node:util";
 /**
@@ -52,5 +53,6 @@ export async function destroySession(req: Request): Promise<void> {
 declare module "express-session" {
   interface SessionData {
     flashErrors?: Array<{ text: string }>;
+    alerts?: Alert[];
   }
 }
