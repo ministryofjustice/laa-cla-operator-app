@@ -9,7 +9,8 @@ on:
       - reopened
       - synchronize
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   dependency-review:
