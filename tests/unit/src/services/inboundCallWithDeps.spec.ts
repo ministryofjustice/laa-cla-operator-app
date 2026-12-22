@@ -33,6 +33,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const savePersonalDetails = sinon.stub().resolves({});
     const loadCase = sinon.stub().resolves({ reference: "FA-1" });
     const loadPersonalDetails = sinon.stub().resolves({});
+    const loadEventCodes = sinon.stub().resolves([]);
     const loadCaseEventLogs = sinon.stub().resolves([{ id: 1 }]);
     const searchCases = sinon
       .stub()
@@ -53,6 +54,8 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         loadPersonalDetails,
         saveAdaptationDetails,
         getThirdpartyDetails,
+        loadEventCodes,
+        suspendCase: sinon.stub(),
         loadCaseEventLogs,
         saveClientNotes,
         loadAdaptationDetails,
@@ -86,6 +89,8 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         loadPersonalDetails: sinon.stub(),
         saveAdaptationDetails: sinon.stub(),
         getThirdpartyDetails: sinon.stub(),
+        loadEventCodes: sinon.stub(),
+        suspendCase: sinon.stub(),
         loadCaseEventLogs: sinon.stub(),
         saveClientNotes: sinon.stub(),
         loadAdaptationDetails: sinon.stub(),
