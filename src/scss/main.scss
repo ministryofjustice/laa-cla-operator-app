@@ -161,6 +161,14 @@ $ucd-gutter: 50px;
   }
 }
 
+.suspend-case-codes {
+  .govuk-radios__divider {
+    width: auto;
+    text-align: left;
+    @include govuk-font($size: 19, $weight: bold);
+  }
+}
+
 .moj-timeline__item {
   padding-bottom: 15px;
 }
