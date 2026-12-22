@@ -1,6 +1,7 @@
 import type { Request } from "express";
 import type { SilasUserInfo } from "types/auth-types.js";
 import type { AccountInfo } from "@azure/msal-node";
+import { DiversityData } from "#types/effect-types.js";
 
 interface KnownClaims {
   idTokenClaims?: {
@@ -17,6 +18,7 @@ declare module "express-session" {
         building?: string;
         postcode?: string;
       };
+      diversity?: DiversityData
     };
   }
   interface SessionData extends Record<

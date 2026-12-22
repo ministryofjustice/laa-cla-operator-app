@@ -21,7 +21,7 @@ import type { Address } from "#src/services/postcodeLookup.js";
 import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
-import type { EventCodesParams } from "#types/effect-types.js";
+import { type EventCodesParams,type DiversityData, DIVERSITY_NEXT_STEP, DiversityStep } from "#types/effect-types.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -44,12 +44,38 @@ export interface InboundCallEffectShape {
   LoadCaseEventLogs: () => EffectFunctionExpr;
   SaveClientNotes: () => EffectFunctionExpr;
   LoadCaseContext: () => EffectFunctionExpr;
+  SaveDiversityData: () => EffectFunctionExpr;
 }
 
 export type InboundCallEffectsImplementation = (
   deps: Deps,
   eventKeyParams?: EventCodesParams,
 ) => (context: InboundCallContext) => Promise<void>;
+
+function handleSkipDiversityStep(context: EffectFunctionContext, diversityData: DiversityData) {
+  const action = context.getPostData("action") as string;
+  const question = (action.split(" ")[1] ?? "gender") as DiversityStep;
+  if (question === "save") {
+    throw new Error(`Invalid diversity skip step: ${question}`);
+  }
+  diversityData[question] = "Question skipped";
+  diversityData.question = DIVERSITY_NEXT_STEP[question];
+}
+
+function handleDiversityStep(context: EffectFunctionContext, diversityData: DiversityData) {
+    if(context.getPostData( "gender")) {
+      diversityData.question = "ethnicity";
+    }
+    else if(context.getPostData( "ethnicity")) {
+      diversityData.question = "disability";
+    }
+    else if(context.getPostData( "disability")) {
+      diversityData.question = "sexualOrientation";
+    }
+    else if(context.getPostData( "sexualOrientation")) {
+      diversityData.question = "save";
+    }
+}
 
 export const InboundCallEffectsImplementation: Record<
   keyof InboundCallEffectShape,
@@ -462,6 +488,41 @@ export const InboundCallEffectsImplementation: Record<
         : Promise.resolve(),
     ]);
   },
+  SaveDiversityData: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const session = context.getSession() as Session;
+    if(session.forms == undefined) {
+      session.forms = {diversity: {}};
+    }
+    if(session.forms.diversity == undefined) {
+      session.forms.diversity = {};
+    }
+
+    const data = {
+      gender: context.getPostData( "gender") || session.forms?.diversity?.gender,
+      ethnicity: context.getPostData("ethnicity") || session.forms?.diversity?.ethnicity,
+      disability: context.getPostData("disability") || session.forms?.diversity?.disability,
+      sexualOrientation: context.getPostData("sexualOrientation") || session.forms?.diversity?.sexualOrientation,
+      question: "gender",
+    } as DiversityData;
+    console.log("Diversity data:", data);
+    const action = context.getPostData("action") as string;
+
+    if(action.startsWith("skip")) {
+      handleSkipDiversityStep(context, data);
+    }
+    else {
+      handleDiversityStep(context, data);
+    }
+
+    if(data.question === "save") {
+      // save data
+    }
+    else {
+      // proceed to next step
+      session.forms.diversity = data;
+      context.setData("diversity", data);
+    }
+  },
 };
 
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
@@ -546,5 +607,9 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadCaseContext: InboundCallEffectsRegistry.register(
     "LoadCaseContext",
     InboundCallEffectsImplementation.LoadCaseContext,
+  ),
+  SaveDiversityData: InboundCallEffectsRegistry.register(
+    "SaveDiversityData",
+    InboundCallEffectsImplementation.SaveDiversityData,
   ),
 };

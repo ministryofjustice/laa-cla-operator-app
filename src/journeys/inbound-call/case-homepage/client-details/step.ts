@@ -23,10 +23,5 @@ export const clientCaseStep = step({
     caseLogsComponent,
     caseDetailsBlock,
   ],
-  onAccess: [
-    access({
-      effects: [InboundCallEffects.LoadCaseEventLogs()],
-    }),
-  ],
   onSubmission: [submitCaseNotes],
 });
