@@ -17,17 +17,29 @@
     {% block backLink %}{% endblock %}
 
     <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds case-homepage">  
+        <div class="govuk-grid-column-two-thirds case-homepage">
             <h2 class="govuk-heading-xl">{{ step.title }}</h2>
-            <form method="post" novalidate>
-                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-
+            {% block caseNavigation %}
                 {% for entry in blocks %}
-                    {% if not entry.block.properties.metadata or entry.block.properties.metadata.region == "lhs" %}
+                    {% if entry.block.properties.metadata and entry.block.properties.metadata.region == "caseNavigation" %}
                         {{ entry.html | safe }}
                     {% endif %}
                 {% endfor %}
-                
+            {% endblock %}
+
+            {% block formErrorSummary %}{% endblock %}
+
+            <form method="post" novalidate>
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+                {% block formBlocks %}
+                    {% for entry in blocks %}
+                        {% if not entry.block.properties.metadata or entry.block.properties.metadata.region == "lhs" %}
+                            {{ entry.html | safe }}
+                        {% endif %}
+                    {% endfor %}
+                {% endblock %}
+
             </form>
             {% block afterForm %} {% endblock %}
         </div>
