@@ -522,18 +522,24 @@ export const InboundCallEffectsImplementation: Record<
       disability:
         context.getPostData("disability") ||
         session.forms?.diversity?.disability,
-      sexualOrientation:
-        context.getPostData("sexualOrientation") ||
-        session.forms?.diversity?.sexualOrientation,
       question:
         context.getPostData("question") ||
         context.getData("diversity.question") ||
         "gender",
     } as DiversityData;
     const action = context.getPostData("action") as string;
+
     if (data.question === "review") {
       // save data
+      const _case = getCase(context);
+      const authenticatedAxiosState = getAuthenticatedAxios(context);
+      await deps.caseApi.updateDiversityDetails(
+        authenticatedAxiosState,
+        _case.reference,
+        data,
+      );
       session.forms.diversity = {};
+      context.setData("diversityCompleted", true);
       return;
     }
 

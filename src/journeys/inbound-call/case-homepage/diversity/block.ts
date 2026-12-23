@@ -44,10 +44,10 @@ const genderBlock = CollectionBlock({
       code: "gender",
       label: "Which of the following best describes your gender?",
       items: [
-        { value: "male", text: "Male" },
-        { value: "female", text: "Female" },
+        { value: "Male", text: "Male" },
+        { value: "Female", text: "Female" },
         { divider: "or" },
-        { value: "prefer_not_to_say", text: "Prefer not to say" },
+        { value: "Prefer not to say", text: "Prefer not to say" },
       ],
       dependentWhen: Data("diversity.question").match(
         Condition.Equals("gender"),
