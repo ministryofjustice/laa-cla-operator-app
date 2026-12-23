@@ -115,7 +115,7 @@ export const handlers = [
     },
   ),
   http.post<{ caseId: string }>(
-    "*/call_centre/api/v1/case/:caseId/diagnosis/move-down/",
+    "*/call_centre/api/v1/case/:caseId/diagnosis/move_down/",
     async ({ params, request }) => {
       const current = diagnoses.get(params.caseId);
       const body = (await request.json()) as { current_node_id?: string };
@@ -145,7 +145,7 @@ export const handlers = [
     },
   ),
   http.post<{ caseId: string }>(
-    "*/call_centre/api/v1/case/:caseId/diagnosis/move-up/",
+    "*/call_centre/api/v1/case/:caseId/diagnosis/move_up/",
     ({ params }) => {
       const current = diagnoses.get(params.caseId);
       if (!current?.nodes?.length) {

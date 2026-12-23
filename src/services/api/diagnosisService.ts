@@ -94,7 +94,7 @@ export async function moveDiagnosisDown(
     const response = await configureAxiosInstance(
       axiosMiddleware,
     ).post<Diagnosis>(
-      `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/diagnosis/move-down/`,
+      `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/diagnosis/move_down/`,
       { current_node_id: choice },
     );
     return response.data;
@@ -115,7 +115,7 @@ export async function moveDiagnosisUp(
     const response = await configureAxiosInstance(
       axiosMiddleware,
     ).post<Diagnosis>(
-      `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/diagnosis/move-up/`,
+      `/call_centre/api/v1/case/${encodeURIComponent(caseId)}/diagnosis/move_up/`,
       {},
     );
     return response.data;

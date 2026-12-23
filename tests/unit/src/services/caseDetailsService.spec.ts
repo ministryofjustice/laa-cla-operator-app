@@ -147,12 +147,12 @@ describe("caseDetailsService", () => {
       await moveDiagnosisUp(axiosMiddlewareStub, "case /1");
       sinon.assert.calledWithExactly(
         postStub.firstCall,
-        "/call_centre/api/v1/case/case%20%2F1/diagnosis/move-down/",
+        "/call_centre/api/v1/case/case%20%2F1/diagnosis/move_down/",
         { current_node_id: "n2" },
       );
       sinon.assert.calledWithExactly(
         postStub.secondCall,
-        "/call_centre/api/v1/case/case%20%2F1/diagnosis/move-up/",
+        "/call_centre/api/v1/case/case%20%2F1/diagnosis/move_up/",
         {},
       );
     });

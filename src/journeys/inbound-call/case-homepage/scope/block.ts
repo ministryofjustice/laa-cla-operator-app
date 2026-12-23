@@ -86,6 +86,7 @@ export const scopePageBlock = CollectionBlock({
       collection: Data("scopeChoices").each(
         Iterator.Map(
           CollectionBlock({
+            classes: "govuk-!-margin-bottom-4",
             collection: [
               GovUKHeading({
                 text: Format(
@@ -94,7 +95,7 @@ export const scopePageBlock = CollectionBlock({
                   categoryName,
                 ),
                 size: "s",
-                classes: "govuk-!-margin-bottom-1",
+                classes: "govuk-!-margin-bottom-0",
               }),
               GovUKDetails({
                 summaryHtml: Format(
@@ -105,7 +106,7 @@ export const scopePageBlock = CollectionBlock({
                 visibleWhen: Item()
                   .path("helpHtml")
                   .match(Condition.IsRequired()),
-                classes: "govuk-!-margin-bottom-4",
+                classes: "govuk-!-margin-top-1 govuk-!-margin-bottom-0",
               }),
             ],
           }),

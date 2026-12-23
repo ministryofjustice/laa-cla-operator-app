@@ -142,13 +142,70 @@ test.describe("category of law", () => {
     await expect(page.locator("h3 button")).toHaveText(categories);
   });
 
+  test("styles category choices consistently with or without guidance", async ({
+    page,
+  }) => {
+    await page.goto(savedScopePath);
+    const buttons = page.locator("h3 button");
+    await expect(buttons).toHaveText(categories);
+    const referenceLink = page.getByRole("link", {
+      name: "Client's details",
+      exact: true,
+    });
+    const expectedColor = await referenceLink.evaluate(
+      (element) => getComputedStyle(element).color,
+    );
+    for (const button of await buttons.all()) {
+      await expect(button).toHaveCSS("color", expectedColor);
+    }
+
+    const firstDetails = page.locator("details").first();
+    const firstEnd = await firstDetails.boundingBox();
+    const second = await page
+      .getByRole("heading", { name: categories[1] })
+      .boundingBox();
+    const third = await page
+      .getByRole("heading", { name: categories[2] })
+      .boundingBox();
+    expect(firstEnd).not.toBeNull();
+    expect(second).not.toBeNull();
+    expect(third).not.toBeNull();
+    if (firstEnd && second && third) {
+      const gapAfterGuidance = second.y - (firstEnd.y + firstEnd.height);
+      const gapWithoutGuidance = third.y - (second.y + second.height);
+      expect(Math.abs(gapAfterGuidance - gapWithoutGuidance)).toBeLessThan(1);
+    }
+
+    await buttons.first().hover();
+    const hoverColor = await buttons
+      .first()
+      .evaluate((element) => getComputedStyle(element).color);
+    await referenceLink.hover();
+    await expect(referenceLink).toHaveCSS("color", hoverColor);
+
+    await buttons.first().focus();
+    const focusedColor = await buttons
+      .first()
+      .evaluate((element) => getComputedStyle(element).color);
+    const focusedBackground = await buttons
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    await referenceLink.focus();
+    await expect(referenceLink).toHaveCSS("color", focusedColor);
+    await expect(referenceLink).toHaveCSS(
+      "background-color",
+      focusedBackground,
+    );
+  });
+
   test("selects a category and can return to category selection", async ({
     page,
   }) => {
     await page.goto("/case/ED-0001-1211/scope");
     await page
       .getByRole("button", { name: categories[0], exact: true })
-      .click();
+      .focus();
+    await page.keyboard.press("Enter");
     await expect(page.getByText("Does the client need help?")).toBeVisible();
     await expect(page.getByRole("radio", { name: "Yes" })).toBeVisible();
     await page.getByRole("button", { name: "Back", exact: true }).click();
