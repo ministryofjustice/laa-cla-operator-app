@@ -5,6 +5,7 @@ import {
   submitCaseNotes,
   caseBadgesBlock,
 } from "#src/journeys/helpers/components/index.js";
+import { caseSuspensionAlertBlock } from "#src/journeys/helpers/components/caseSuspensionAlert.js";
 import { caseDetailsBlock } from "./block.js";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 
@@ -20,6 +21,7 @@ export const clientCaseStep = step({
   blocks: [
     homepageBannerBlock,
     caseBadgesBlock,
+    caseSuspensionAlertBlock,
     caseLogsComponent,
     caseDetailsBlock,
   ],

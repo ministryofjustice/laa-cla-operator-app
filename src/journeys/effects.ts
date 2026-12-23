@@ -415,6 +415,7 @@ export const InboundCallEffectsImplementation: Record<
       "caseHomepageEventLogs",
       eventLogs.slice(ZERO, CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS),
     );
+    context.setData("currentCaseEventLog", eventLogs[ZERO]);
   },
 
   /**

@@ -7,6 +7,7 @@ import type {
 } from "#types/api-types.js";
 import { TransformerRegistry } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { formatLongFormDate } from "#src/scripts/helpers/dateFormatter.js";
 
 export const transformers = new TransformerRegistry<Deps>();
 
@@ -134,6 +135,32 @@ export const Transformers = {
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers -- Checking if options array has more than 0 elements to determine if a divider should be added
         return options.length > 0 ? [{ divider: label }, ...options] : [];
       });
+    },
+  ),
+  CaseSuspensionReason: transformers.register(
+    "CaseSuspensionReason",
+    (deps) => (currentCaseEventLog: CaseLogResponse) => {
+      console.log(currentCaseEventLog);
+      const reason = [
+        `<p class="govuk-body">Reason selected: ${currentCaseEventLog.anr_description}</p>`,
+      ];
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if notes exist before adding them
+      if (currentCaseEventLog.notes) {
+        reason.push(
+          `<p class="govuk-body">Notes: ${currentCaseEventLog.notes}</p>`,
+        );
+      }
+      reason.push(
+        `<p class="govuk-body case-suspension-date">${formatLongFormDate(currentCaseEventLog.created)}</p>`,
+      );
+      return reason.join("");
+    },
+  ),
+  CaseSuspensionStatus: transformers.register(
+    "CaseSuspensionStatus",
+    (deps) => (currentCaseEventLog: CaseLogResponse) => {
+      const eventGroup = currentCaseEventLog.group ?? "";
+      return eventGroup.replaceAll("_", " ");
     },
   ),
   CaseLogCodeToLabel: transformers.register(

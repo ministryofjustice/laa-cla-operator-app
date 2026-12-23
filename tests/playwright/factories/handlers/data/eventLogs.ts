@@ -110,3 +110,56 @@ export const eventLogs: CaseLogResponse[] = [
     type: "CASE",
   },
 ];
+
+export const suspendedCaseEventLogs: CaseLogResponse[] = [
+  {
+    code: "ABND",
+    created: "2026-01-14T09:00:00Z",
+    created_by: "Test User",
+    description: "Call ended by client",
+    anr_description: "Call ended by client",
+    notes: "",
+    type: "CASE",
+    event_type: "suspend_case",
+    group: "interrupted",
+  },
+  {
+    code: "DIAGNOSIS_CREATED",
+    created: "2026-01-13T09:00:00Z",
+    created_by: "Test User",
+    description: "Diagnosis created",
+    anr_description: "Diagnosis created",
+    notes: "",
+    type: "CASE",
+  },
+  {
+    code: "CASE_CREATED",
+    created: "2026-01-12T09:00:00Z",
+    created_by: "Test User",
+    description: "Case created",
+    anr_description: "Case created",
+    notes: "",
+    type: "CASE",
+  },
+];
+
+export const nonSuspendedCaseEventLogs: CaseLogResponse[] = [
+  {
+    code: "DIAGNOSIS_CREATED",
+    created: "2026-01-13T09:00:00Z",
+    created_by: "Test User",
+    description: "Diagnosis created",
+    anr_description: "Diagnosis created",
+    notes: "",
+    type: "CASE",
+  },
+  {
+    code: "CASE_CREATED",
+    created: "2026-01-12T09:00:00Z",
+    created_by: "Test User",
+    description: "Case created",
+    anr_description: "Case created",
+    notes: "",
+    type: "CASE",
+  },
+];

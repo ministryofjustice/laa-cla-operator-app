@@ -113,6 +113,8 @@ export interface CaseLogResponse {
   anr_description?: string;
   notes: string;
   type: string;
+  group?: string;
+  event_type?: string;
 }
 
 export interface SaveClientNotesParams {

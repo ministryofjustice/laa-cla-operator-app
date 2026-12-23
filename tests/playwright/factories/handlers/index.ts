@@ -8,7 +8,11 @@
  */
 
 import { http, HttpResponse } from "msw";
-import { eventLogs } from "./data/eventLogs.js";
+import {
+  eventLogs,
+  suspendedCaseEventLogs,
+  nonSuspendedCaseEventLogs,
+} from "./data/eventLogs.js";
 
 /**
  * Combined handlers array
@@ -74,6 +78,12 @@ export const handlers = [
   http.put(
     "*/call_centre/api/v1/case/:caseId/personal_details/",
     () => new HttpResponse(null, { status: 204 }),
+  ),
+  http.get("*/call_centre/api/v1/case/SUSPEND-CASE-0001/logs/", () =>
+    HttpResponse.json(suspendedCaseEventLogs),
+  ),
+  http.get("*/call_centre/api/v1/case/SUSPEND-CASE-0002/logs/", () =>
+    HttpResponse.json(nonSuspendedCaseEventLogs),
   ),
   http.get("*/call_centre/api/v1/case/:caseId/logs/", () =>
     HttpResponse.json(eventLogs),

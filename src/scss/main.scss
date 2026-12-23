@@ -176,3 +176,12 @@ $ucd-gutter: 50px;
 .events-timeline-view-more {
   @include govuk-font($size: 19);
 }
+
+.case-suspension-alert {
+  .govuk-body {
+    margin-bottom: 0;
+  }
+  .case-suspension-date {
+    margin-top: 15px;
+  }
+}
