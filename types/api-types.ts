@@ -31,6 +31,30 @@ export interface CaseDetails {
   organisation_name: string | null;
   adaptation_details?: string | null;
   provider?: string | null;
+  diagnosis?: string | null;
+  eligibility_check?: string | null;
+}
+
+export interface DiagnosisNode {
+  id?: string;
+  label: string;
+  help_text?: string | null;
+  heading?: string | null;
+  description?: string | null;
+}
+
+export interface DiagnosisChoice extends DiagnosisNode {
+  id: string;
+}
+
+export interface Diagnosis {
+  reference: string;
+  current_node_id: string;
+  nodes: DiagnosisNode[] | null;
+  choices: DiagnosisChoice[];
+  state: string;
+  category: string | null;
+  version_in_conflict: boolean;
 }
 
 export interface ThirdPartyDetails {

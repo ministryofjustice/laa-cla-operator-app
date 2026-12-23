@@ -15,6 +15,12 @@ import {
   getStringAnswer,
   getStringArrayAnswer,
 } from "#src/journeys/helpers/effectHelpers.js";
+import {
+  loadScopeDiagnosis,
+  moveScopeDown,
+  moveScopeUp,
+  deleteScopeDiagnosis,
+} from "./inbound-call/case-homepage/scope/effects.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
 import type { Address } from "#src/services/postcodeLookup.js";
@@ -24,6 +30,10 @@ import { createCaseLoader } from "./helpers/caseLoader.factory.js";
 import type { EventCodesParams } from "#types/effect-types.js";
 
 export interface InboundCallEffectShape {
+  LoadScopeDiagnosis: () => EffectFunctionExpr;
+  MoveScopeDown: () => EffectFunctionExpr;
+  MoveScopeUp: () => EffectFunctionExpr;
+  DeleteScopeDiagnosis: () => EffectFunctionExpr;
   GetAllCases: () => EffectFunctionExpr;
   LoadCase: () => EffectFunctionExpr;
   LoadPersonalDetails: () => EffectFunctionExpr;
@@ -55,6 +65,10 @@ export const InboundCallEffectsImplementation: Record<
   keyof InboundCallEffectShape,
   InboundCallEffectsImplementation
 > = {
+  LoadScopeDiagnosis: loadScopeDiagnosis,
+  MoveScopeDown: moveScopeDown,
+  MoveScopeUp: moveScopeUp,
+  DeleteScopeDiagnosis: deleteScopeDiagnosis,
   /**
    * Implementation of the effect for retrieving all cases.
    * @param {Deps} deps - The dependencies required for the effect.
@@ -467,6 +481,22 @@ export const InboundCallEffectsImplementation: Record<
 export const InboundCallEffectsRegistry = new EffectRegistry<Deps>();
 
 export const InboundCallEffects: InboundCallEffectShape = {
+  LoadScopeDiagnosis: InboundCallEffectsRegistry.register(
+    "LoadScopeDiagnosis",
+    InboundCallEffectsImplementation.LoadScopeDiagnosis,
+  ),
+  MoveScopeDown: InboundCallEffectsRegistry.register(
+    "MoveScopeDown",
+    InboundCallEffectsImplementation.MoveScopeDown,
+  ),
+  MoveScopeUp: InboundCallEffectsRegistry.register(
+    "MoveScopeUp",
+    InboundCallEffectsImplementation.MoveScopeUp,
+  ),
+  DeleteScopeDiagnosis: InboundCallEffectsRegistry.register(
+    "DeleteScopeDiagnosis",
+    InboundCallEffectsImplementation.DeleteScopeDiagnosis,
+  ),
   GetAllCases: InboundCallEffectsRegistry.register(
     "GetAllCases",
     InboundCallEffectsImplementation.GetAllCases,

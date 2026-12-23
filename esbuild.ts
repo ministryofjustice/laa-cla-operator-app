@@ -79,6 +79,7 @@ const externalModules: string[] = [
   "jsonwebtoken",
   "redis",
   "connect-redis",
+  "sanitize-html",
 ];
 
 /**
