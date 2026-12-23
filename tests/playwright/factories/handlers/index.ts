@@ -44,7 +44,13 @@ const diagnoses = new Map<string, Diagnosis>([
       ...initialDiagnosis,
       reference: "diagnosis-in-progress",
       current_node_id: "n2",
-      nodes: [{ id: "n2", label: "<p>Debt and housing - loss of home</p>" }],
+      nodes: [
+        {
+          id: "n2",
+          label: "<p>Debt and housing - loss of home</p>",
+          heading: "Does the client need help?",
+        },
+      ],
       choices: [{ id: "next-question", label: "<p>Yes</p>" }],
     },
   ],
@@ -70,6 +76,16 @@ const diagnoses = new Map<string, Diagnosis>([
       version_in_conflict: true,
     },
   ],
+  [
+    "ED-0001-1110",
+    {
+      ...initialDiagnosis,
+      reference: "diagnosis-delete-failure",
+      current_node_id: "INSCOPE",
+      state: "INSCOPE",
+      choices: [],
+    },
+  ],
   ["ED-0001-1108", { ...initialDiagnosis, choices: [] }],
 ]);
 
@@ -77,6 +93,9 @@ const diagnoses = new Map<string, Diagnosis>([
  * Combined handlers array
  */
 export const handlers = [
+  http.get("*/call_centre/api/v1/category/debt/", () =>
+    HttpResponse.json({ code: "debt", name: "Debt" }),
+  ),
   http.patch("*/call_centre/api/v1/case/ED-0001-1109/", async ({ request }) =>
     JSON.stringify(await request.json()) ===
     JSON.stringify({ notes: "Scoping notes" })
@@ -93,6 +112,48 @@ export const handlers = [
       return diagnosis
         ? HttpResponse.json(diagnosis)
         : new HttpResponse(null, { status: 404 });
+    },
+  ),
+  http.post<{ caseId: string }>(
+    "*/call_centre/api/v1/case/:caseId/diagnosis/move-down/",
+    async ({ params, request }) => {
+      const current = diagnoses.get(params.caseId);
+      const body = (await request.json()) as { current_node_id?: string };
+      const choice = current?.choices.find(
+        (item) => item.id === body.current_node_id,
+      );
+      if (!current || !choice) {
+        return new HttpResponse(null, { status: 400 });
+      }
+      const diagnosis: Diagnosis = current.nodes?.length
+        ? {
+            ...current,
+            current_node_id: "INSCOPE",
+            nodes: [...current.nodes, { label: "<p>In scope</p>" }],
+            choices: [],
+            state: "INSCOPE",
+            category: "debt",
+          }
+        : {
+            ...current,
+            current_node_id: choice.id,
+            nodes: [{ ...choice, heading: "Does the client need help?" }],
+            choices: [{ id: "next-question", label: "<p>Yes</p>" }],
+          };
+      diagnoses.set(params.caseId, diagnosis);
+      return HttpResponse.json(diagnosis);
+    },
+  ),
+  http.post<{ caseId: string }>(
+    "*/call_centre/api/v1/case/:caseId/diagnosis/move-up/",
+    ({ params }) => {
+      const current = diagnoses.get(params.caseId);
+      if (!current?.nodes?.length) {
+        return new HttpResponse(null, { status: 400 });
+      }
+      const diagnosis = { ...initialDiagnosis, reference: current.reference };
+      diagnoses.set(params.caseId, diagnosis);
+      return HttpResponse.json(diagnosis);
     },
   ),
   http.post<{ caseId: string }>(
@@ -115,6 +176,26 @@ export const handlers = [
       return HttpResponse.json(diagnosis, { status: 201 });
     },
   ),
+  http.delete<{ caseId: string }>(
+    "*/call_centre/api/v1/case/:caseId/diagnosis/",
+    ({ params }) => {
+      if (params.caseId === "ED-0001-1110") {
+        return new HttpResponse(null, { status: 503 });
+      }
+      if (!diagnoses.delete(params.caseId)) {
+        return new HttpResponse(null, { status: 404 });
+      }
+      return new HttpResponse(null, { status: 204 });
+    },
+  ),
+  http.patch(
+    "*/call_centre/api/v1/case/ED-0001-1104/eligibility_check/",
+    async ({ request }) =>
+      JSON.stringify(await request.json()) ===
+      JSON.stringify({ has_passported_proceedings_letter: false })
+        ? HttpResponse.json({ reference: "eligibility-1104" })
+        : new HttpResponse(null, { status: 400 }),
+  ),
   http.get("*/call_centre/api/v1/case/", () =>
     HttpResponse.json({
       count: 0,
@@ -130,6 +211,7 @@ export const handlers = [
       personal_details: "PDR-001",
       adaptation_details: "ADR-001",
       thirdparty_details: null,
+      diagnosis: diagnoses.get("ED-0001-0010")?.reference ?? null,
     }),
   ),
   http.get("*/call_centre/api/v1/case/ED-0001-0010/adaptation_details/", () =>
@@ -152,6 +234,8 @@ export const handlers = [
         reference: params.caseId,
         personal_details: "PDR-001",
         full_name: "Jane Doe",
+        eligibility_check:
+          params.caseId === "ED-0001-1104" ? "eligibility-1104" : null,
         diagnosis:
           params.caseId === "ED-0001-1106"
             ? "unavailable-diagnosis"

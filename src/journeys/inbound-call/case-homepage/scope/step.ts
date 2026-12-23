@@ -7,12 +7,8 @@ import {
   redirect,
   step,
   submit,
+  or,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
-import {
-  GovUKBody,
-  GovUKHeading,
-  GovUKLinkButton,
-} from "@ministryofjustice/hmpps-forge/govuk-components";
 import { scopePageBlock } from "./block.js";
 import {
   homepageBannerBlock,
@@ -40,43 +36,37 @@ export const scopeStep = step({
   onSubmission: [
     submitCaseNotes,
     submit({
-      when: Post("action").match(Condition.Equals("create-scope-diagnosis")),
+      when: or(
+        Post("scopeCategory").match(Condition.IsRequired()),
+        Post("action").match(Condition.Equals("scope-next")),
+      ),
       validate: true,
       onValid: {
-        effects: [InboundCallEffects.CreateScopeDiagnosis()],
+        effects: [InboundCallEffects.MoveScopeDown()],
         next: [
-          redirect({
-            goto: Format("/case/%1/scope", Data("case.reference")),
-          }),
+          redirect({ goto: Format("/case/%1/scope", Data("case.reference")) }),
         ],
       },
     }),
-  ],
-});
-
-export const scopePlaceholderStep = step({
-  code: "case-scope-assessment",
-  path: "/scope/assessment",
-  title: "Scoping journey",
-  reachability: {
-    entryWhen: true,
-  },
-  view: {
-    template: "main/forms/case-form.njk",
-  },
-  blocks: [
-    homepageBannerBlock,
-    caseBadgesBlock,
-    GovUKHeading({
-      text: "Scoping journey",
-      size: "m",
+    submit({
+      when: Post("action").match(Condition.Equals("scope-back")),
+      validate: false,
+      onValid: {
+        effects: [InboundCallEffects.MoveScopeUp()],
+        next: [
+          redirect({ goto: Format("/case/%1/scope", Data("case.reference")) }),
+        ],
+      },
     }),
-    GovUKBody({
-      text: "This is a placeholder. Category scoping journeys are not available in this proof of concept.",
-    }),
-    GovUKLinkButton({
-      text: "Back to category of law",
-      href: Format("/case/%1/scope", Data("case.reference")),
+    submit({
+      when: Post("action").match(Condition.Equals("restart-scope")),
+      validate: false,
+      onValid: {
+        effects: [InboundCallEffects.DeleteScopeDiagnosis()],
+        next: [
+          redirect({ goto: Format("/case/%1/scope", Data("case.reference")) }),
+        ],
+      },
     }),
   ],
 });

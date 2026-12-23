@@ -1,4 +1,7 @@
-import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
+import {
+  CollectionBlock,
+  HtmlBlock,
+} from "@ministryofjustice/hmpps-forge/core/components";
 import {
   caseSubNavigation,
   notesBlock,
@@ -9,9 +12,11 @@ import {
   Format,
   Item,
   Iterator,
+  Post,
+  Self,
   Transformer,
-  and,
   or,
+  validation,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import {
   GovUKBody,
@@ -19,13 +24,16 @@ import {
   GovUKDetails,
   GovUKHeading,
   GovUKLinkButton,
+  GovUKRadioInput,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
 
-const isNotStarted = Data("scopeView").match(Condition.Equals("not-started"));
-const isCategorySelection = Data("scopeView").match(
-  Condition.Equals("categories"),
-);
 const categoryName = Item().path("labelHtml");
+const isCategories = Data("scopeView").match(Condition.Equals("categories"));
+const isInProgress = Data("scopeView").match(Condition.Equals("in-progress"));
+const isCompleted = Data("scopeView").match(Condition.Equals("completed"));
+const isConflict = Data("scopeView").match(
+  Condition.Equals("version-conflict"),
+);
 
 export const scopePageBlock = CollectionBlock({
   collection: [
@@ -34,60 +42,55 @@ export const scopePageBlock = CollectionBlock({
     GovUKHeading({
       text: "Category of law",
       size: "m",
-      visibleWhen: or(isNotStarted, isCategorySelection),
+      visibleWhen: isCategories,
     }),
     GovUKHeading({
       text: "Scope diagnosis",
       size: "m",
-      visibleWhen: and(
-        Data("scopeView").not.match(Condition.Equals("not-started")),
-        Data("scopeView").not.match(Condition.Equals("categories")),
-      ),
+      visibleWhen: Data("scopeView").not.match(Condition.Equals("categories")),
     }),
     GovUKBody({
       text: "Select a category of law based on the information the client has given you.",
-      visibleWhen: or(isNotStarted, isCategorySelection),
+      visibleWhen: isCategories,
     }),
     GovUKBody({
-      text: "Create a scope diagnosis to load the available categories and guidance.",
-      visibleWhen: isNotStarted,
+      text: "This scope diagnosis uses a different version of the questions. Start a new scope diagnosis if necessary.",
+      visibleWhen: isConflict,
     }),
-    GovUKButton({
-      text: "Create scope diagnosis",
-      name: "action",
-      value: "create-scope-diagnosis",
-      visibleWhen: isNotStarted,
-    }),
-    GovUKBody({
-      text: "A scope diagnosis is already in progress for this case. It has not been restarted. Continuing individual category journeys is not available in this proof of concept.",
-      visibleWhen: Data("scopeView").match(Condition.Equals("in-progress")),
-    }),
-    GovUKBody({
-      text: "This case already has a completed scope diagnosis. It has not been restarted.",
-      visibleWhen: Data("scopeView").match(Condition.Equals("completed")),
-    }),
-    GovUKBody({
-      text: "The saved diagnosis uses a different version of the scoping questions and cannot be continued in this proof of concept. It has not been restarted.",
-      visibleWhen: Data("scopeView").match(
-        Condition.Equals("version-conflict"),
+    CollectionBlock({
+      collection: Data("scopeNodes").each(
+        Iterator.Map(
+          HtmlBlock({
+            content: Item().path("html"),
+            classes: "govuk-body",
+          }),
+        ),
       ),
     }),
     GovUKBody({
       text: Format(
-        "Saved diagnosis status: %1",
-        Data("scopeDiagnosis.state").pipe(Transformer.String.EscapeHtml()),
+        "Category of law: %1",
+        Data("scopeCategoryName").pipe(Transformer.String.EscapeHtml()),
       ),
-      visibleWhen: Data("scopeView").match(Condition.Equals("completed")),
+      visibleWhen: Data("scopeCategoryName").match(Condition.IsRequired()),
+    }),
+    GovUKBody({
+      text: Format(
+        "Scope result: %1",
+        Data("scopeResult").pipe(Transformer.String.EscapeHtml()),
+      ),
+      visibleWhen: isCompleted,
     }),
     CollectionBlock({
-      visibleWhen: isCategorySelection,
+      visibleWhen: isCategories,
       collection: Data("scopeChoices").each(
         Iterator.Map(
           CollectionBlock({
             collection: [
               GovUKHeading({
                 text: Format(
-                  '<a class="govuk-link" href="./scope/assessment">%1</a>',
+                  '<button type="submit" class="govuk-link scope-category-link" name="scopeCategory" value="%1">%2</button>',
+                  Item().path("id").pipe(Transformer.String.EscapeHtml()),
                   categoryName,
                 ),
                 size: "s",
@@ -113,6 +116,52 @@ export const scopePageBlock = CollectionBlock({
           text: "No scoping categories are currently available from CLA backend.",
         }),
       ],
+    }),
+    GovUKRadioInput({
+      code: "scopeChoice",
+      visibleWhen: isInProgress,
+      fieldset: {
+        legend: {
+          html: Data("scopeQuestion"),
+          classes: "govuk-fieldset__legend--m",
+        },
+      },
+      items: Data("scopeChoices").each(
+        Iterator.Map({
+          value: Item().path("id"),
+          html: Item().path("labelHtml"),
+          hint: { html: Item().path("helpHtml") },
+        }),
+      ),
+      validWhen: [
+        validation({
+          condition: or(
+            Post("action").not.match(Condition.Equals("scope-next")),
+            Self().match(Condition.IsRequired()),
+          ),
+          message: "Select an answer",
+        }),
+      ],
+    }),
+    GovUKButton({
+      text: "Next",
+      name: "action",
+      value: "scope-next",
+      visibleWhen: isInProgress,
+    }),
+    GovUKButton({
+      text: "Back",
+      name: "action",
+      value: "scope-back",
+      classes: "govuk-button--secondary",
+      visibleWhen: isInProgress,
+    }),
+    GovUKButton({
+      text: "New scope diagnosis",
+      name: "action",
+      value: "restart-scope",
+      classes: "govuk-button--secondary",
+      visibleWhen: or(isCompleted, isConflict),
     }),
     GovUKLinkButton({
       text: "Continue to financial eligibility",

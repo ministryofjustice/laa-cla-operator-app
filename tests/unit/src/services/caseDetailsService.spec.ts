@@ -12,7 +12,12 @@ import {
   loadCaseEventLogs,
   saveClientNotes,
   createDiagnosis,
+  clearProceedingsLetter,
+  deleteDiagnosis,
   loadDiagnosis,
+  loadDiagnosisCategoryName,
+  moveDiagnosisDown,
+  moveDiagnosisUp,
 } from "#src/services/api/index.js";
 import { strict as assert, ok } from "assert";
 import { expect } from "chai";
@@ -53,11 +58,13 @@ describe("caseDetailsService", () => {
   let axiosMiddlewareStub: AxiosInstanceWrapper;
   let getStub: sinon.SinonStub;
   let postStub: sinon.SinonStub;
+  let deleteStub: sinon.SinonStub;
   let patchStub: sinon.SinonStub;
 
   beforeEach(() => {
     getStub = sinon.stub();
     postStub = sinon.stub();
+    deleteStub = sinon.stub();
     patchStub = sinon.stub();
 
     axiosMiddlewareStub = {
@@ -71,13 +78,13 @@ describe("caseDetailsService", () => {
         post: postStub,
         put: sinon.stub(),
         patch: patchStub,
-        delete: sinon.stub(),
+        delete: deleteStub,
       },
       get: getStub,
       post: postStub,
       put: sinon.stub(),
       patch: patchStub,
-      delete: sinon.stub(),
+      delete: deleteStub,
       request: sinon.stub(),
       head: sinon.stub(),
       options: sinon.stub(),
@@ -114,6 +121,52 @@ describe("caseDetailsService", () => {
       );
     });
 
+    it("deletes the existing diagnosis using an encoded case reference", async () => {
+      deleteStub.resolves({ status: 204 });
+      await deleteDiagnosis(axiosMiddlewareStub, "case /1");
+      sinon.assert.calledOnceWithExactly(
+        deleteStub,
+        "/call_centre/api/v1/case/case%20%2F1/diagnosis/",
+      );
+    });
+
+    it("loads the saved category name", async () => {
+      getStub.resolves({ data: { name: "Debt" } });
+      expect(
+        await loadDiagnosisCategoryName(axiosMiddlewareStub, "debt"),
+      ).to.equal("Debt");
+      sinon.assert.calledOnceWithExactly(
+        getStub,
+        "/call_centre/api/v1/category/debt/",
+      );
+    });
+
+    it("moves through the diagnosis using the selected node", async () => {
+      postStub.resolves({ data: diagnosisResponse });
+      await moveDiagnosisDown(axiosMiddlewareStub, "case /1", "n2");
+      await moveDiagnosisUp(axiosMiddlewareStub, "case /1");
+      sinon.assert.calledWithExactly(
+        postStub.firstCall,
+        "/call_centre/api/v1/case/case%20%2F1/diagnosis/move-down/",
+        { current_node_id: "n2" },
+      );
+      sinon.assert.calledWithExactly(
+        postStub.secondCall,
+        "/call_centre/api/v1/case/case%20%2F1/diagnosis/move-up/",
+        {},
+      );
+    });
+
+    it("clears the proceedings-letter flag when restarting", async () => {
+      patchStub.resolves({ data: {} });
+      await clearProceedingsLetter(axiosMiddlewareStub, "case /1");
+      sinon.assert.calledOnceWithExactly(
+        patchStub,
+        "/call_centre/api/v1/case/case%20%2F1/eligibility_check/",
+        { has_passported_proceedings_letter: false },
+      );
+    });
+
     it("preserves a completed diagnosis with no choices", async () => {
       const completed: Diagnosis = {
         ...diagnosisResponse,
@@ -129,10 +182,11 @@ describe("caseDetailsService", () => {
       ).to.deep.equal(completed);
     });
 
-    for (const operation of [loadDiagnosis, createDiagnosis]) {
+    for (const operation of [loadDiagnosis, createDiagnosis, deleteDiagnosis]) {
       it(`propagates backend failures from ${operation.name}`, async () => {
         getStub.rejects(new Error("Backend unavailable"));
         postStub.rejects(new Error("Backend unavailable"));
+        deleteStub.rejects(new Error("Backend unavailable"));
         await assert.rejects(() =>
           operation(axiosMiddlewareStub, "ED-0001-0002"),
         );

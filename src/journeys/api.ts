@@ -24,10 +24,31 @@ export interface CaseApiService {
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
   ) => Promise<Diagnosis>;
+  loadDiagnosisCategoryName: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    code: string,
+  ) => Promise<string>;
   createDiagnosis: (
     axiosMiddleware: AxiosInstanceWrapper,
     caseId: string,
   ) => Promise<Diagnosis>;
+  deleteDiagnosis: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<void>;
+  moveDiagnosisDown: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    choice: string,
+  ) => Promise<Diagnosis>;
+  moveDiagnosisUp: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<Diagnosis>;
+  clearProceedingsLetter: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<void>;
   getAllCases: (
     axiosMiddleware: AxiosInstanceWrapper,
   ) => Promise<GetAllCasesResponse>;

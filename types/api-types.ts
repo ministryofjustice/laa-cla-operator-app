@@ -32,6 +32,7 @@ export interface CaseDetails {
   adaptation_details?: string | null;
   provider?: string | null;
   diagnosis?: string | null;
+  eligibility_check?: string | null;
 }
 
 export interface DiagnosisNode {

@@ -47,7 +47,12 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
         loadDiagnosis: sinon.stub(),
+        loadDiagnosisCategoryName: sinon.stub(),
         createDiagnosis: sinon.stub(),
+        deleteDiagnosis: sinon.stub(),
+        moveDiagnosisDown: sinon.stub(),
+        moveDiagnosisUp: sinon.stub(),
+        clearProceedingsLetter: sinon.stub(),
         getAllCases,
         savePersonalDetails,
         searchCases,
@@ -84,7 +89,12 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
     const effect = InboundCallEffectsImplementation.GetAllCases({
       caseApi: {
         loadDiagnosis: sinon.stub(),
+        loadDiagnosisCategoryName: sinon.stub(),
         createDiagnosis: sinon.stub(),
+        deleteDiagnosis: sinon.stub(),
+        moveDiagnosisDown: sinon.stub(),
+        moveDiagnosisUp: sinon.stub(),
+        clearProceedingsLetter: sinon.stub(),
         getAllCases: sinon.stub(),
         savePersonalDetails: sinon.stub(),
         searchCases: sinon.stub(),

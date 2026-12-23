@@ -21,7 +21,9 @@ test.describe("category of law", () => {
       await page.getByRole(role, { name, exact: true }).click();
       await expect(page).toHaveURL(scopePath);
       await expect(
-        page.getByRole("heading", { name: "Category of law", exact: true }),
+        page
+          .getByRole("heading", { name: "Category of law", exact: true })
+          .first(),
       ).toBeVisible();
       await expect(
         page.getByText(
@@ -29,6 +31,10 @@ test.describe("category of law", () => {
           { exact: true },
         ),
       ).toBeVisible();
+      await expect(page.locator("h3 button")).toHaveText(categories);
+      await expect(
+        page.getByRole("button", { name: "Create scope diagnosis" }),
+      ).toHaveCount(0);
       await page
         .getByRole("link", { name: "Client's details", exact: true })
         .click();
@@ -46,7 +52,9 @@ test.describe("category of law", () => {
       "Welsh language",
     );
     await expect(
-      page.getByRole("heading", { name: "Category of law", exact: true }),
+      page
+        .getByRole("heading", { name: "Category of law", exact: true })
+        .first(),
     ).toBeVisible();
     await page.getByRole("link", { name: "Case history", exact: true }).click();
     await expect(page).toHaveURL("/case/ED-0001-0010/case-history");
@@ -57,7 +65,7 @@ test.describe("category of law", () => {
     await expect(page).toHaveURL("/case/ED-0001-0010/financial-eligibility");
   });
 
-  test("saving case notes does not create a diagnosis", async ({ page }) => {
+  test("saving case notes retains the category selection", async ({ page }) => {
     await page.goto("/case/ED-0001-1109/scope");
     await page.getByRole("textbox").fill("Scoping notes");
     const responsePromise = page.waitForResponse(
@@ -65,32 +73,21 @@ test.describe("category of law", () => {
     );
     await page.getByRole("button", { name: "Save Notes" }).click();
     expect((await responsePromise).ok()).toBe(true);
-    await expect(
-      page.getByRole("button", { name: "Create scope diagnosis" }),
-    ).toBeVisible();
+    await expect(page.locator("h3 button")).toHaveText(categories);
   });
 
-  test("explicitly creates a diagnosis and reloads it without creating another", async ({
+  test("creates a diagnosis on entry and reloads it without creating another", async ({
     page,
   }, testInfo) => {
     const newScopePath = `/case/ED-0001-${1200 + testInfo.retry}/scope`;
     await page.goto(newScopePath);
-    await expect(page.locator("h3 a")).toHaveCount(0);
-    await page.getByRole("button", { name: "Create scope diagnosis" }).click();
-    await expect(page).toHaveURL(newScopePath);
-    await expect(page.locator("h3 a")).toHaveText(categories);
+    await expect(page.locator("h3 button")).toHaveText(categories);
     await expect(
       page.getByRole("button", { name: "Create scope diagnosis" }),
     ).toHaveCount(0);
 
-    const csrfToken = await page.locator('input[name="_csrf"]').inputValue();
-    const repeatedSubmission = await page.request.post(newScopePath, {
-      form: { _csrf: csrfToken, action: "create-scope-diagnosis" },
-    });
-    expect(repeatedSubmission.ok()).toBe(true);
-
     await page.reload();
-    await expect(page.locator("h3 a")).toHaveText(categories);
+    await expect(page.locator("h3 button")).toHaveText(categories);
     await expect(
       page.getByRole("button", { name: "Create scope diagnosis" }),
     ).toHaveCount(0);
@@ -101,8 +98,8 @@ test.describe("category of law", () => {
     checkAccessibility,
   }) => {
     await page.goto(savedScopePath);
-    await expect(page.locator("h3 a")).toHaveText(categories);
-    await expect(page.locator("h3 a p")).toHaveCount(0);
+    await expect(page.locator("h3 button")).toHaveText(categories);
+    await expect(page.locator("h3 button p")).toHaveCount(0);
     await expect(
       page.locator(
         "form script, form img, form [onerror], form a[href^='javascript:']",
@@ -136,65 +133,79 @@ test.describe("category of law", () => {
     await checkAccessibility();
   });
 
-  test("clears the previous case's graph content when the next case has no diagnosis", async ({
+  test("loads categories for a different case with no diagnosis", async ({
     page,
   }) => {
     await page.goto(savedScopePath);
-    await expect(page.locator("h3 a")).toHaveText(categories);
-    await page.goto(scopePath);
-    await expect(page.locator("h3 a")).toHaveCount(0);
+    await expect(page.locator("h3 button")).toHaveText(categories);
+    await page.goto("/case/ED-0001-1210/scope");
+    await expect(page.locator("h3 button")).toHaveText(categories);
+  });
+
+  test("selects a category and can return to category selection", async ({
+    page,
+  }) => {
+    await page.goto("/case/ED-0001-1211/scope");
+    await page
+      .getByRole("button", { name: categories[0], exact: true })
+      .click();
+    await expect(page.getByText("Does the client need help?")).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Yes" })).toBeVisible();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(page.locator("h3 button")).toHaveText(categories);
+  });
+
+  test("retains an in-progress diagnosis and continues its questions", async ({
+    page,
+  }) => {
+    await page.goto("/case/ED-0001-1103/scope");
+    await expect(page.getByText(categories[0], { exact: true })).toBeVisible();
+    await expect(page.getByText("Does the client need help?")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "Yes" })).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Create scope diagnosis" }),
+      page.getByRole("button", { name: "New scope diagnosis" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(
+      page.getByText("Select an answer", { exact: false }),
     ).toBeVisible();
+    await page.getByRole("radio", { name: "Yes" }).check();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByText("Scope result: In scope")).toBeVisible();
   });
 
-  test("all category links open the shared placeholder and can return", async ({
+  test("retains a completed diagnosis until a new one is requested", async ({
     page,
   }) => {
-    await page.goto(savedScopePath);
-    for (const category of categories) {
-      await page.getByRole("link", { name: category, exact: true }).click();
-      await expect(page).toHaveURL(`${savedScopePath}/assessment`);
-      await expect(page.locator(".pageHeaderBanner")).toHaveCount(1);
-      await expect(
-        page.getByText(
-          "This is a placeholder. Category scoping journeys are not available in this proof of concept.",
-          { exact: true },
-        ),
-      ).toBeVisible();
-      await page
-        .getByRole("button", { name: "Back to category of law" })
-        .click();
-      await expect(page).toHaveURL(savedScopePath);
-    }
+    await page.goto("/case/ED-0001-1104/client-details");
+    await page.getByRole("button", { name: "Continue to scope" }).click();
+    await expect(page.getByText("In scope", { exact: true })).toBeVisible();
+    await expect(page.getByText("Category of law: Debt")).toBeVisible();
+    await expect(page.getByText("Scope result: In scope")).toBeVisible();
+    await page.getByRole("link", { name: "Client's details" }).click();
+    await page.getByRole("link", { name: "Scope", exact: true }).click();
+    await expect(page.getByText("Scope result: In scope")).toBeVisible();
+    await page.getByRole("button", { name: "New scope diagnosis" }).click();
+    await expect(page).toHaveURL("/case/ED-0001-1104/scope");
+    await expect(page.locator("h3 button")).toHaveText(categories);
   });
 
-  for (const { caseId, message } of [
-    {
-      caseId: "ED-0001-1103",
-      message: "A scope diagnosis is already in progress",
-    },
-    {
-      caseId: "ED-0001-1104",
-      message: "This case already has a completed scope diagnosis",
-    },
-    {
-      caseId: "ED-0001-1105",
-      message: "The saved diagnosis uses a different version",
-    },
-  ]) {
-    test(`preserves saved diagnosis state for ${caseId}`, async ({ page }) => {
-      await page.goto(`/case/${caseId}/scope`);
-      await expect(page.getByText(message, { exact: false })).toBeVisible();
-      await expect(page.locator("h3 a")).toHaveCount(0);
-      await expect(
-        page.getByRole("button", { name: "Create scope diagnosis" }),
-      ).toHaveCount(0);
-      await expect(
-        page.getByRole("heading", { name: "Category of law", exact: true }),
-      ).toHaveCount(0);
-    });
-  }
+  test("preserves a version-conflicted diagnosis and offers a new diagnosis", async ({
+    page,
+  }) => {
+    await page.goto("/case/ED-0001-1105/scope");
+    await expect(
+      page.getByText("This scope diagnosis uses a different version", {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "New scope diagnosis" }),
+    ).toBeVisible();
+    await expect(page.locator("h3 button")).toHaveCount(0);
+  });
 
   test("shows an explicit message when the initial diagnosis has no choices", async ({
     page,
@@ -212,7 +223,7 @@ test.describe("category of law", () => {
   }) => {
     const response = await page.goto("/case/ED-0001-1106/scope");
     expect(response?.status()).toBe(500);
-    await expect(page.locator("h3 a")).toHaveCount(0);
+    await expect(page.locator("h3 button")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Create scope diagnosis" }),
     ).toHaveCount(0);
@@ -221,12 +232,21 @@ test.describe("category of law", () => {
   test("surfaces diagnosis creation failures without showing categories", async ({
     page,
   }) => {
-    await page.goto("/case/ED-0001-1107/scope");
+    const response = await page.goto("/case/ED-0001-1107/scope");
+    expect(response?.status()).toBe(500);
+    await expect(page.locator("h3 button")).toHaveCount(0);
+  });
+
+  test("surfaces diagnosis deletion failures without showing categories", async ({
+    page,
+  }) => {
+    await page.goto("/case/ED-0001-1110/scope");
     const responsePromise = page.waitForResponse(
       (response) => response.request().method() === "POST",
     );
-    await page.getByRole("button", { name: "Create scope diagnosis" }).click();
+    await page.getByRole("button", { name: "New scope diagnosis" }).click();
     expect((await responsePromise).status()).toBe(500);
-    await expect(page.locator("h3 a")).toHaveCount(0);
+    await page.goto("/case/ED-0001-1110/scope");
+    await expect(page.getByText("Scope result: In scope")).toBeVisible();
   });
 });

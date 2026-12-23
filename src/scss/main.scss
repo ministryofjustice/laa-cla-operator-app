@@ -159,6 +159,15 @@ $ucd-gutter: 50px;
   .moj-sub-navigation__link {
     white-space: nowrap;
   }
+
+  .scope-category-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
 }
 
 .suspend-case-codes {

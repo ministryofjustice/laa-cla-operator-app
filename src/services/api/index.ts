@@ -16,7 +16,15 @@ import {
   loadAdaptationDetails,
 } from "./adaptationDetailsService.js";
 import { suspendCase } from "./suspensionService.js";
-import { createDiagnosis, loadDiagnosis } from "./diagnosisService.js";
+import {
+  createDiagnosis,
+  clearProceedingsLetter,
+  deleteDiagnosis,
+  loadDiagnosis,
+  loadDiagnosisCategoryName,
+  moveDiagnosisDown,
+  moveDiagnosisUp,
+} from "./diagnosisService.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
@@ -41,7 +49,12 @@ export const apiService = {
   loadCaseEventLogs,
   saveClientNotes,
   createDiagnosis,
+  clearProceedingsLetter,
+  deleteDiagnosis,
+  moveDiagnosisDown,
+  moveDiagnosisUp,
   loadDiagnosis,
+  loadDiagnosisCategoryName,
 
   /* c8 ignore next */
 };
