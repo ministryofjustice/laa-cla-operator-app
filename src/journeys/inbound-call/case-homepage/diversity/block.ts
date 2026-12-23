@@ -215,8 +215,9 @@ const reviewBlock = CollectionBlock({
 });
 
 const diversityForms = CollectionBlock({
-  visibleWhen: not(
-    Data("personalDetails.has_diversity").match(Condition.Equals(true)),
+  visibleWhen: and(
+    not(Data("personalDetails.has_diversity").match(Condition.Equals(true))),
+    Data("case.personal_details").match(Condition.IsRequired())
   ),
   collection: [
     GovUKSummaryList({
@@ -315,7 +316,18 @@ const diversityForms = CollectionBlock({
   ],
 });
 
+const prerequisiteWarning = CollectionBlock({
+  visibleWhen: not(Data("case.personal_details").match(Condition.IsRequired())),
+  collection: [
+    HtmlBlock({
+      tag: "p",
+      classes: "govuk-warning-text",
+      content: "Please add client details first",
+    }),
+  ],
+});
+
 export const diversityBlock = CollectionBlock({
   visibleWhen: Data("diversity.question").match(Condition.IsRequired()),
-  collection: [notesBlock, caseSubNavigation("diversity"), diversityForms],
+  collection: [notesBlock, caseSubNavigation("diversity"), diversityForms, prerequisiteWarning],
 });
