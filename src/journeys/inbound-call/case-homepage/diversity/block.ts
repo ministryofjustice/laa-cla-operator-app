@@ -1,39 +1,34 @@
-import { CollectionBlock, HtmlBlock } from "@ministryofjustice/hmpps-forge/core/components";
-import { GovUKRadioInput, GovUKButton, GovUKButtonGroup } from "@ministryofjustice/hmpps-forge/govuk-components";
+import {
+  CollectionBlock,
+  HtmlBlock,
+} from "@ministryofjustice/hmpps-forge/core/components";
+import {
+  GovUKRadioInput,
+  GovUKButton,
+  GovUKButtonGroup,
+  GovUKSummaryList,
+} from "@ministryofjustice/hmpps-forge/govuk-components";
 import {
   notesBlock,
   caseSubNavigation,
 } from "#src/journeys/helpers/components/index.js";
-import { Condition, Self, validation , Data, and, not, Format, Session, or, Post, Answer } from "@ministryofjustice/hmpps-forge/core/authoring";
-
-const hasDiversityData = Data("personalDetails.has_diversity")
-  .match(Condition.Equals(true));
-
-const buttons = [
-  GovUKButton({
-    text: "Continue",
-    value: "continue",
-  }),
-  HtmlBlock({
-    tag: "button",
-    attributes: {
-      type: "submit",
-      name: "action",
-      value: Format("skip %1", Data("diversity.question")),
-      class: "govuk-link skip-question",
-    },
-    content: "Skip this question",
-  }),
-]; 
+import {
+  Condition,
+  Self,
+  validation,
+  Data,
+  and,
+  not,
+  Format,
+  Session,
+  or,
+  Post,
+  Answer,
+  match,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
 
 const genderBlock = CollectionBlock({
-  visibleWhen: or(
-    not(Post("question").match(Condition.IsRequired())), 
-    and(
-      Post("question").match(Condition.Equals("gender")),
-      Data("diversity.question").match(Condition.Equals("gender"))
-    )
-  ),
+  visibleWhen: Data("diversity.question").match(Condition.Equals("gender")),
   collection: [
     HtmlBlock({
       tag: "div",
@@ -51,25 +46,29 @@ const genderBlock = CollectionBlock({
       items: [
         { value: "male", text: "Male" },
         { value: "female", text: "Female" },
-        {divider: "or"},
+        { divider: "or" },
         { value: "prefer_not_to_say", text: "Prefer not to say" },
       ],
-      dependentWhen: Post("question").match(Condition.Equals("gender")),
+      dependentWhen: Data("diversity.question").match(
+        Condition.Equals("gender"),
+      ),
       validWhen: [
-        validation({ condition: Self().match(Condition.IsRequired()), message: "Please select your gender" })
+        validation({
+          condition: Self().match(Condition.IsRequired()),
+          message: "Please select your gender",
+        }),
       ],
     }),
-  ]
+  ],
 });
 
-
 const ethnicityBlock = CollectionBlock({
-  visibleWhen: and(not(hasDiversityData), Data("diversity.question").match(Condition.Equals("ethnicity"))),
+  visibleWhen: Data("diversity.question").match(Condition.Equals("ethnicity")),
   collection: [
     HtmlBlock({
       tag: "h2",
       classes: "govuk-heading-l",
-      content: "What is your ethnicity?"
+      content: "What is your ethnicity?",
     }),
     HtmlBlock({
       tag: "div",
@@ -84,42 +83,204 @@ const ethnicityBlock = CollectionBlock({
       code: "ethnicity",
       label: "Which of the following best describes your ethnicity?",
       items: [
-        { value: "Prefer not to say", text: "Prefer not to say" },
-        { value: "Client Not Asked", text: "Client Not Asked" },
+        {
+          value: "Asian or Asian British Bangladeshi",
+          text: "Asian or Asian British: Bangladeshi",
+        },
+        {
+          value: "Asian or Asian British Indian",
+          text: "Asian or Asian British: Indian",
+        },
+        {
+          value: "Asian or Asian British Pakistani",
+          text: "Asian or Asian British: Pakistani",
+        },
+
+        {
+          value: "Black or Black British Caribbean",
+          text: "Black or Black British: Caribbean",
+        },
+        {
+          value: "Black or Black British African",
+          text: "Black or Black British: African",
+        },
+        {
+          value: "Black or Black British Other",
+          text: "Black or Black British: Other",
+        },
+
+        { value: "Chinese", text: "Chinese" },
+        { value: "Gypsy/Traveller", text: "Gypsy/Traveller" },
+
+        { value: "Mixed White and Asian", text: "Mixed: White and Asian" },
+        {
+          value: "Mixed White and Black African",
+          text: "Mixed: White and Black African",
+        },
+        {
+          value: "Mixed White and Black Caribbean",
+          text: "Mixed: White and Black Caribbean",
+        },
+        { value: "Mixed Other", text: "Mixed: Other" },
+
         { value: "White British", text: "White: British" },
         { value: "White Irish", text: "White: Irish" },
-        { value: "Black or Black British Caribbean", text: "Black or Black British: Caribbean" },
-        { value: "Black or Black British African", text: "Black or Black British: African" },
-        { value: "Black or Black British Other", text: "Black or Black British: Other" },
-        { value: "Asian or Asian British Indian", text: "Asian or Asian British: Indian" },
-        { value: "Asian or Asian British Pakistani", text: "Asian or Asian British: Pakistani" },
-        { value: "Asian or Asian British Bangladeshi", text: "Asian or Asian British: Bangladeshi" },
-        { value: "Asian or Asian British Other", text: "Asian or Asian British: Other" },
-        { value: "Chinese", text: "Chinese" },
-        { value: "Mixed White and Black Caribbean", text: "Mixed: White and Black Caribbean" },
-        { value: "Mixed White and Black African", text: "Mixed: White and Black African" },
-        { value: "Mixed White and Asian", text: "Mixed: White and Asian" },
-        { value: "Mixed Other", text: "Mixed: Other" },
-        { value: "Gypsy/Traveller", text: "Gypsy/Traveller" },
-        { value: "Other", text: "Other" },
+
+        { value: "Other", text: "Other ethnicity" },
+        { divider: "or" },
+        { value: "Prefer not to say", text: "Prefer not to say" },
       ],
-      dependentWhen: Data("diversity.question").match(Condition.Equals("ethnicity")),
+      dependentWhen: Post("question").match(Condition.Equals("ethnicity")),
       validWhen: [
-        validation({ 
+        validation({
           condition: Self().match(Condition.IsRequired()),
-          message: "Please select your ethnicity"
-        })
+          message: "Please select your ethnicity",
+        }),
       ],
     }),
-  ]
+  ],
 });
 
-export const diversityBlock = CollectionBlock({
+const disabilityBlock = CollectionBlock({
+  visibleWhen: Data("diversity.question").match(Condition.Equals("disability")),
   collection: [
-    notesBlock,
-    caseSubNavigation("diversity"),
+    HtmlBlock({
+      tag: "h2",
+      classes: "govuk-heading-l",
+      content: "Do you consider yourself to have a disability?",
+    }),
+    HtmlBlock({
+      tag: "div",
+      classes: "govuk-inset-text taking-call-inset govuk-!-margin-bottom-7",
+      content: `
+      <p class="govuk-body">If client answers “Yes”, ask: “What is your disability?”</p>
+      <p class="govuk-body">If they have trouble answering, say: “Which of the following best describes your disability? If more than one applies, choose the one that best fits your situation.” and then read out all the options. </p>
+      <p class="govuk-body">If their disability is not on the list, select ‘Other disability’.</p>
+      <p class="govuk-body">If they do not wish to answer, select ‘Prefer not to say’. </p>
+      `,
+    }),
+    GovUKRadioInput({
+      code: "disability",
+      label: "Do you have a disability?",
+      items: [
+        { value: "NCD - Not Considered Disabled", text: "No" },
+        { divider: "or" },
+        { value: "BLI - Blind", text: "Blind" },
+        { value: "DEA - Deaf", text: "Deaf" },
+        { value: "HEA - Hearing impaired", text: "Hearing impairment" },
+        {
+          value: "LDD - Learning Disability/Difficulty",
+          text: "Learning disability or learning difficulty",
+        },
+        {
+          value: "ILL - Long-Standing Illness Or Health Condition",
+          text: "Long-term illness or long-term health condition",
+        },
+        {
+          value: "MHC - Mental Health Condition",
+          text: "Mental health condition",
+        },
+        { value: "MOB - Mobility impairment", text: "Mobility impairment" },
+        { value: "VIS - Visually impaired", text: "Visual impairment" },
+        { value: "UKN - Unknown", text: "Unknown" },
+        { value: "OTH - Other", text: "Other disability" },
+        { divider: "or" },
+        { value: "PNS - Prefer not to say", text: "Prefer not to say" },
+      ],
+      dependentWhen: Data("diversity.question").match(
+        Condition.Equals("disability"),
+      ),
+      validWhen: [
+        validation({
+          condition: Self().match(Condition.IsRequired()),
+          message: "Please select an option",
+        }),
+      ],
+    }),
+  ],
+});
+
+const reviewBlock = CollectionBlock({
+  visibleWhen: Data("diversity.question").match(Condition.Equals("review")),
+  collection: [
+    HtmlBlock({
+      tag: "div",
+      classes: "govuk-inset-text taking-call-inset govuk-!-margin-bottom-7",
+      content: `
+      <p class="govuk-body">Thank the client for providing their answers.</p>
+      <p class="govuk-body">After you select ‘submit’ below, you cannot view or change the answers.</p>
+      `,
+    }),
+  ],
+});
+
+const diversityForms = CollectionBlock({
+  visibleWhen: not(
+    Data("personalDetails.has_diversity").match(Condition.Equals(true)),
+  ),
+  collection: [
+    GovUKSummaryList({
+      rows: [
+        {
+          key: { text: "Gender" },
+          value: { text: Session("forms.diversity.gender") ?? "Not answered" },
+          visibleWhen: Session("forms.diversity.gender").match(
+            Condition.IsRequired(),
+          ),
+          actions: {
+            items: [
+              {
+                href: Format(
+                  "/case/%1/diversity?question=gender",
+                  Data("case.reference"),
+                ),
+                text: "Change",
+              },
+            ],
+          },
+        },
+        {
+          key: { text: "Ethnicity" },
+          value: { text: Session("forms.diversity.ethnicity") },
+          visibleWhen: Session("forms.diversity.ethnicity").match(
+            Condition.IsRequired(),
+          ),
+          actions: {
+            items: [
+              {
+                href: Format(
+                  "/case/%1/diversity?question=ethnicity",
+                  Data("case.reference"),
+                ),
+                text: "Change",
+              },
+            ],
+          },
+        },
+        {
+          key: { text: "Disability" },
+          value: { text: Session("forms.diversity.disability") },
+          visibleWhen: Session("forms.diversity.disability").match(
+            Condition.IsRequired(),
+          ),
+          actions: {
+            items: [
+              {
+                href: Format(
+                  "/case/%1/diversity?question=disability",
+                  Data("case.reference"),
+                ),
+                text: "Change",
+              },
+            ],
+          },
+        },
+      ],
+    }),
     genderBlock,
     ethnicityBlock,
+    disabilityBlock,
+    reviewBlock,
     HtmlBlock({
       tag: "input",
       attributes: {
@@ -131,20 +292,30 @@ export const diversityBlock = CollectionBlock({
     GovUKButtonGroup({
       buttons: [
         GovUKButton({
-          text: "Continue",
+          text: match(Data("diversity.question"))
+            .branch(Condition.Equals("review"), "Submit")
+            .otherwise("Continue"),
           value: "continue",
         }),
-      HtmlBlock({
-        tag: "button",
-        attributes: {
-          type: "submit",
-          name: "action",
-          value: Format("skip %1", Data("diversity.question")),
-          class: "govuk-link skip-question",
-        },
-        content: "Skip this question",
-      }),
-      ]
-    })
+        HtmlBlock({
+          visibleWhen: not(
+            Data("diversity.question").match(Condition.Equals("review")),
+          ),
+          tag: "button",
+          attributes: {
+            type: "submit",
+            name: "action",
+            value: "skip",
+            class: "govuk-link skip-question",
+          },
+          content: "Skip this question",
+        }),
+      ],
+    }),
   ],
+});
+
+export const diversityBlock = CollectionBlock({
+  visibleWhen: Data("diversity.question").match(Condition.IsRequired()),
+  collection: [notesBlock, caseSubNavigation("diversity"), diversityForms],
 });
