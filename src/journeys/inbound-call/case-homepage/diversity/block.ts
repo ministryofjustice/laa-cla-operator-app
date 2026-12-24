@@ -22,9 +22,7 @@ import {
   not,
   Format,
   Session,
-  or,
   Post,
-  Answer,
   match,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { MOJAlert } from "@ministryofjustice/hmpps-forge/moj-components";
@@ -238,7 +236,7 @@ const diversityForms = CollectionBlock({
       rows: [
         {
           key: { text: "Gender" },
-          value: { text: Session("forms.diversity.gender") ?? "Not answered" },
+          value: { text: Session("forms.diversity.gender") },
           visibleWhen: Session("forms.diversity.gender").match(
             Condition.IsRequired(),
           ),

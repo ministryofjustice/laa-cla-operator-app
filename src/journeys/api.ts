@@ -12,7 +12,7 @@ import type {
   PersonalDetails,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
-import { DiversityData } from "#types/effect-types.js";
+import type { DiversityData } from "#types/effect-types.js";
 
 export interface Deps {
   caseApi: CaseApiService;

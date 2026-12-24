@@ -1,7 +1,7 @@
 import type { Request } from "express";
 import type { SilasUserInfo } from "types/auth-types.js";
 import type { AccountInfo } from "@azure/msal-node";
-import { DiversityData } from "#types/effect-types.js";
+import type { DiversityData } from "#types/effect-types.js";
 
 interface KnownClaims {
   idTokenClaims?: {

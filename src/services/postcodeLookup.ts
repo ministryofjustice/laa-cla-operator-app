@@ -70,7 +70,6 @@ export class PostcodeLookupService {
     params: URLSearchParams,
     includePostcodeInAddess = true,
   ): Promise<Address[]> {
-    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- this will capture all untruthy including null and undefined
     if (!config.OS_PLACES_API_KEY) {
       return [];
     }
@@ -115,7 +114,6 @@ export class PostcodeLookupService {
    * @returns {Address[] | null} - A list of matched addresses
    */
   async byPostcode(postcode: string, building?: string): Promise<Address[]> {
-    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- this will capture all untruthy including null and undefined
     if (building) {
       const params = new URLSearchParams({
         query: `${building} ${postcode}`,

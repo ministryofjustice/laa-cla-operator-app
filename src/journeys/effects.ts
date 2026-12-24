@@ -14,6 +14,7 @@ import {
   hasDetails,
   getStringAnswer,
   getStringArrayAnswer,
+  getStringPostData,
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
@@ -21,12 +22,11 @@ import type { Address } from "#src/services/postcodeLookup.js";
 import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
+import type { EventCodesParams, DiversityData } from "#types/effect-types.js";
 import {
-  type EventCodesParams,
-  type DiversityData,
-  DIVERSITY_NEXT_STEP,
-  DiversityStep,
-} from "#types/effect-types.js";
+  handleDiversityStep,
+  handleSkipDiversityStep,
+} from "#src/journeys/helpers/diversityHelpers.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -57,35 +57,6 @@ export type InboundCallEffectsImplementation = (
   deps: Deps,
   eventKeyParams?: EventCodesParams,
 ) => (context: InboundCallContext) => Promise<void>;
-
-function isQuestion(value: unknown): value is keyof typeof DIVERSITY_NEXT_STEP {
-  return typeof value === "string" && Object.hasOwn(DIVERSITY_NEXT_STEP, value);
-}
-
-function handleSkipDiversityStep(
-  context: EffectFunctionContext,
-  diversityData: DiversityData,
-) {
-  const question = context.getPostData("question");
-  if (typeof question !== "string" || !isQuestion(question)) {
-    throw new Error(`Invalid diversity skip step: ${question}`);
-  }
-  diversityData[question] = "Question skipped";
-  diversityData.question = DIVERSITY_NEXT_STEP[question];
-}
-
-function handleDiversityStep(
-  context: EffectFunctionContext,
-  diversityData: DiversityData,
-) {
-  if (context.getPostData("gender")) {
-    diversityData.question = "ethnicity";
-  } else if (context.getPostData("ethnicity")) {
-    diversityData.question = "disability";
-  } else if (context.getPostData("disability")) {
-    diversityData.question = "review";
-  }
-}
 
 export const InboundCallEffectsImplementation: Record<
   keyof InboundCallEffectShape,
@@ -301,7 +272,6 @@ export const InboundCallEffectsImplementation: Record<
       result: [] as Array<{ address: string; uprn: string }> | null,
       error: null as string | null,
     };
-    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- this will capture all untruthy including null and undefined
     if (!postcode) {
       context.setData("lookup", data);
       return;
@@ -373,7 +343,6 @@ export const InboundCallEffectsImplementation: Record<
       context: EffectFunctionContext,
       eventCodesParams?: EventCodesParams,
     ) => {
-      // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCodesParams is not truthy
       if (!eventCodesParams) {
         throw new Error("Event key is required");
       }
@@ -399,7 +368,6 @@ export const InboundCallEffectsImplementation: Record<
     const authenticatedAxiosState = getAuthenticatedAxios(context);
     const eventCode = context.getPostData<string>("code");
     const notes = context.getPostData<string>("notes") ?? "";
-    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCode is not truthy
     if (!eventCode) {
       throw new Error("Event code is required");
     }
@@ -421,7 +389,6 @@ export const InboundCallEffectsImplementation: Record<
     const session = context.getSession() as
       (Session & Partial<SessionData>) | undefined;
 
-    //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if session alerts is initialized
     if (!session?.alerts) {
       throw new Error("Session alerts are not initialized");
     }
@@ -498,36 +465,43 @@ export const InboundCallEffectsImplementation: Record<
         : Promise.resolve(),
     ]);
   },
+  /**
+   * Initializes the diversity data for the current request.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
   InitializeDiversityData:
+    // eslint-disable-next-line @typescript-eslint/require-await,jsdoc/require-jsdoc -- We are required to have async function here due to the effect function signature.
     (deps: Deps) => async (context: EffectFunctionContext) => {
       const question =
-        context.getPostData("question") ||
-        context.getQueryParam("question") ||
+        context.getPostData("question") ??
+        context.getQueryParam("question") ??
         "gender";
       context.setData("diversity", { question });
     },
+  /**
+   * Saves the diversity data for the current step.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
   SaveDiversityData: (deps: Deps) => async (context: EffectFunctionContext) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the session is of type Session
     const session = context.getSession() as Session;
-    if (session.forms == undefined) {
-      session.forms = { diversity: {} };
-    }
-    if (session.forms.diversity == undefined) {
-      session.forms.diversity = {};
-    }
+    session.forms ??= {};
 
+    //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion, @typescript-eslint/consistent-type-assertions -- We are asserting that the post data is of type DiversityData
     const data = {
-      gender: context.getPostData("gender") || session.forms?.diversity?.gender,
+      gender: context.getPostData("gender") ?? session.forms.diversity?.gender,
       ethnicity:
-        context.getPostData("ethnicity") || session.forms?.diversity?.ethnicity,
+        context.getPostData("ethnicity") ?? session.forms.diversity?.ethnicity,
       disability:
-        context.getPostData("disability") ||
-        session.forms?.diversity?.disability,
+        context.getPostData("disability") ??
+        session.forms.diversity?.disability,
       question:
-        context.getPostData("question") ||
-        context.getData("diversity.question") ||
+        context.getPostData("question") ??
+        context.getData("diversity.question") ??
         "gender",
     } as DiversityData;
-    const action = context.getPostData("action") as string;
 
     if (data.question === "review") {
       // save data
@@ -543,6 +517,7 @@ export const InboundCallEffectsImplementation: Record<
       return;
     }
 
+    const action = getStringPostData(context, "action");
     if (action === "skip") {
       handleSkipDiversityStep(context, data);
     } else {

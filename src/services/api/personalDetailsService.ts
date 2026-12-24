@@ -40,7 +40,6 @@ export async function savePersonalDetails(
 ): Promise<void> {
   await handleApiCall(async () => {
     const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking for truthy
     const method = personalDetailsReference
       ? configuredAxios.patch
       : configuredAxios.post;

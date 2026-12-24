@@ -6,7 +6,6 @@ import {
   Data,
   Format,
   Condition,
-  not,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 import { clientDetailsBlock } from "./block.js";
