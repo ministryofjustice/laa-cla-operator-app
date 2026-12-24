@@ -5,6 +5,8 @@ import {
   access,
   Data,
   Format,
+  Condition,
+  not,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { InboundCallEffects } from "#src/journeys/effects.js";
 import { clientDetailsBlock } from "./block.js";
@@ -20,6 +22,7 @@ export const addClientDetailsStep = step({
   blocks: [clientDetailsBlock],
   onAccess: [
     access({
+      when: Data("case.personal_details").match(Condition.IsRequired()),
       effects: [InboundCallEffects.LoadPersonalDetails()],
     }),
   ],

@@ -30,6 +30,7 @@ import {
   MOJSubNavigation,
   MOJTimeline,
   MOJBadge,
+  MOJAlert,
 } from "@ministryofjustice/hmpps-forge/moj-components";
 import { createExpressRouter } from "@ministryofjustice/hmpps-forge/express-nunjucks";
 import journeyPackages from "./journeys/index.js";
@@ -137,6 +138,7 @@ const createApp = async (): Promise<express.Application> => {
       MOJSubNavigation,
       MOJTimeline,
       MOJBadge,
+      MOJAlert,
     ]);
 
   // Everytime a new journey is added to the project,

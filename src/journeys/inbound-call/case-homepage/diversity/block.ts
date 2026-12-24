@@ -7,6 +7,7 @@ import {
   GovUKButton,
   GovUKButtonGroup,
   GovUKSummaryList,
+  GovUKLinkButton,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
 import {
   notesBlock,
@@ -26,6 +27,7 @@ import {
   Answer,
   match,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
+import { MOJAlert } from "@ministryofjustice/hmpps-forge/moj-components";
 
 const genderBlock = CollectionBlock({
   visibleWhen: Data("diversity.question").match(Condition.Equals("gender")),
@@ -42,7 +44,13 @@ const genderBlock = CollectionBlock({
     }),
     GovUKRadioInput({
       code: "gender",
-      label: "Which of the following best describes your gender?",
+      fieldset: {
+        legend: {
+          text: "Which of the following best describes your gender?",
+          isPageHeading: true,
+          classes: "govuk-fieldset__legend--m",
+        },
+      },
       items: [
         { value: "Male", text: "Male" },
         { value: "Female", text: "Female" },
@@ -66,11 +74,6 @@ const ethnicityBlock = CollectionBlock({
   visibleWhen: Data("diversity.question").match(Condition.Equals("ethnicity")),
   collection: [
     HtmlBlock({
-      tag: "h2",
-      classes: "govuk-heading-l",
-      content: "What is your ethnicity?",
-    }),
-    HtmlBlock({
       tag: "div",
       classes: "govuk-inset-text taking-call-inset govuk-!-margin-bottom-7",
       content: `
@@ -81,7 +84,13 @@ const ethnicityBlock = CollectionBlock({
     }),
     GovUKRadioInput({
       code: "ethnicity",
-      label: "Which of the following best describes your ethnicity?",
+      fieldset: {
+        legend: {
+          text: "What is your ethnicity?",
+          isPageHeading: true,
+          classes: "govuk-fieldset__legend--m",
+        },
+      },
       items: [
         {
           value: "Asian or Asian British Bangladeshi",
@@ -145,11 +154,6 @@ const disabilityBlock = CollectionBlock({
   visibleWhen: Data("diversity.question").match(Condition.Equals("disability")),
   collection: [
     HtmlBlock({
-      tag: "h2",
-      classes: "govuk-heading-l",
-      content: "Do you consider yourself to have a disability?",
-    }),
-    HtmlBlock({
       tag: "div",
       classes: "govuk-inset-text taking-call-inset govuk-!-margin-bottom-7",
       content: `
@@ -161,7 +165,13 @@ const disabilityBlock = CollectionBlock({
     }),
     GovUKRadioInput({
       code: "disability",
-      label: "Do you have a disability?",
+      fieldset: {
+        legend: {
+          text: "Do you consider yourself to have a disability?",
+          isPageHeading: true,
+          classes: "govuk-fieldset__legend--m",
+        },
+      },
       items: [
         { value: "NCD - Not Considered Disabled", text: "No" },
         { divider: "or" },
@@ -201,7 +211,10 @@ const disabilityBlock = CollectionBlock({
 });
 
 const reviewBlock = CollectionBlock({
-  visibleWhen: Data("diversity.question").match(Condition.Equals("review")),
+  visibleWhen: and(
+    Data("diversity.question").match(Condition.Equals("review")),
+    not(Data("diversityCompleted").match(Condition.IsRequired())),
+  ),
   collection: [
     HtmlBlock({
       tag: "div",
@@ -217,7 +230,8 @@ const reviewBlock = CollectionBlock({
 const diversityForms = CollectionBlock({
   visibleWhen: and(
     not(Data("personalDetails.has_diversity").match(Condition.Equals(true))),
-    Data("case.personal_details").match(Condition.IsRequired())
+    Data("case.personal_details").match(Condition.IsRequired()),
+    not(Data("diversityCompleted").match(Condition.IsRequired())),
   ),
   collection: [
     GovUKSummaryList({
@@ -327,7 +341,46 @@ const prerequisiteWarning = CollectionBlock({
   ],
 });
 
+const successBlock = CollectionBlock({
+  visibleWhen: Data("diversityCompleted").match(Condition.IsRequired()),
+  collection: [
+    MOJAlert({
+      alertVariant: "success",
+      title: "",
+      text: "Diversity data submitted and stored.",
+    }),
+    GovUKLinkButton({
+      text: "Continue to referral",
+      href: Format("/case/%1/refer", Data("case.reference")),
+    }),
+  ],
+});
+const existingDiversityDataBlock = CollectionBlock({
+  visibleWhen: Data("personalDetails.has_diversity").match(
+    Condition.Equals(true),
+  ),
+  collection: [
+    MOJAlert({
+      alertVariant: "info",
+      title: "",
+      text: "Diversity data has been submitted for this case.",
+    }),
+  ],
+});
+
 export const diversityBlock = CollectionBlock({
   visibleWhen: Data("diversity.question").match(Condition.IsRequired()),
-  collection: [notesBlock, caseSubNavigation("diversity"), diversityForms, prerequisiteWarning],
+  collection: [
+    notesBlock,
+    caseSubNavigation("diversity"),
+    HtmlBlock({
+      tag: "h2",
+      classes: "govuk-heading-l",
+      content: "Client's diversity data",
+    }),
+    diversityForms,
+    prerequisiteWarning,
+    successBlock,
+    existingDiversityDataBlock,
+  ],
 });

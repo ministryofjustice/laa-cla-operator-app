@@ -18,13 +18,16 @@ export async function updateDiversityDetails(
   await handleApiCall(async () => {
     const configuredAxios = configureAxiosInstance(axiosMiddleware);
     const data = {
-        gender: body.gender,
-        ethnicity: body.ethnicity,
-        disability: body.disability,
-        case_reference: caseId,
-        religion: "Client Not Asked",
-        sexual_orientation: "Client Not Asked"
-    }
-    await configuredAxios.post(`/call_centre/api/v1/case/${caseId}/personal_details/set_diversity/`, data);
+      gender: body.gender,
+      ethnicity: body.ethnicity,
+      disability: body.disability,
+      case_reference: caseId,
+      religion: "Client Not Asked",
+      sexual_orientation: "Client Not Asked",
+    };
+    await configuredAxios.post(
+      `/call_centre/api/v1/case/${caseId}/personal_details/set_diversity/`,
+      data,
+    );
   }, "Error updating diversity details");
 }

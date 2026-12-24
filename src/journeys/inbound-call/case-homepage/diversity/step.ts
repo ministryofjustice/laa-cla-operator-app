@@ -17,7 +17,7 @@ import { InboundCallEffects } from "#src/journeys/effects.js";
 export const diversityStep = step({
   code: "diversity",
   path: "/diversity",
-  title: "Client’s diversity data",
+  title: "",
   onAccess: [
     access({ effects: [InboundCallEffects.InitializeDiversityData()] }),
   ],
