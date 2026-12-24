@@ -3,6 +3,7 @@ import {
   type DiversityData,
   DIVERSITY_NEXT_STEP,
 } from "#types/effect-types.js";
+import type { Session } from "express-session";
 
 /**
  * Checks if a value is a valid diversity question key.
@@ -50,4 +51,26 @@ export function handleDiversityStep(
   } else if (context.getPostData("disability") !== undefined) {
     diversityData.question = "review";
   }
+}
+
+/**
+ * Builds the diversity data object from the context and session data.
+ * @param {EffectFunctionContext} context The context of the effect function.
+ * @param {Session} session The current session object containing form data.
+ * @returns {DiversityData} The constructed diversity data object.
+ */
+export function buildDiversityData(
+  context: EffectFunctionContext,
+  session: Session,
+): DiversityData {
+  const sessionData = session.forms?.diversity ?? {};
+  //eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- We are asserting that the post data is of type DiversityData
+  const data = {
+    gender: context.getPostData("gender") ?? sessionData.gender,
+    ethnicity: context.getPostData("ethnicity") ?? sessionData.ethnicity,
+    disability: context.getPostData("disability") ?? sessionData.disability,
+    question:
+      context.getPostData("question") ?? sessionData.question ?? "gender",
+  } as DiversityData;
+  return data;
 }

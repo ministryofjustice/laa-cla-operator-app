@@ -22,8 +22,9 @@ import type { Address } from "#src/services/postcodeLookup.js";
 import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
-import type { EventCodesParams, DiversityData } from "#types/effect-types.js";
+import type { EventCodesParams } from "#types/effect-types.js";
 import {
+  buildDiversityData,
   handleDiversityStep,
   handleSkipDiversityStep,
 } from "#src/journeys/helpers/diversityHelpers.js";
@@ -488,20 +489,7 @@ export const InboundCallEffectsImplementation: Record<
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the session is of type Session
     const session = context.getSession() as Session;
     session.forms ??= {};
-
-    //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion, @typescript-eslint/consistent-type-assertions -- We are asserting that the post data is of type DiversityData
-    const data = {
-      gender: context.getPostData("gender") ?? session.forms.diversity?.gender,
-      ethnicity:
-        context.getPostData("ethnicity") ?? session.forms.diversity?.ethnicity,
-      disability:
-        context.getPostData("disability") ??
-        session.forms.diversity?.disability,
-      question:
-        context.getPostData("question") ??
-        context.getData("diversity.question") ??
-        "gender",
-    } as DiversityData;
+    const data = buildDiversityData(context, session);
 
     if (data.question === "review") {
       // save data
