@@ -1,4 +1,4 @@
-import { step, access } from "@ministryofjustice/hmpps-forge/core/authoring";
+import { step } from "@ministryofjustice/hmpps-forge/core/authoring";
 import {
   homepageBannerBlock,
   caseLogsComponent,
@@ -6,7 +6,6 @@ import {
   caseBadgesBlock,
 } from "#src/journeys/helpers/components/index.js";
 import { caseDetailsBlock } from "./block.js";
-import { InboundCallEffects } from "#src/journeys/effects.js";
 
 export const clientCaseStep = step({
   code: "client-case-details",
@@ -22,11 +21,6 @@ export const clientCaseStep = step({
     caseBadgesBlock,
     caseLogsComponent,
     caseDetailsBlock,
-  ],
-  onAccess: [
-    access({
-      effects: [InboundCallEffects.LoadCaseEventLogs()],
-    }),
   ],
   onSubmission: [submitCaseNotes],
 });

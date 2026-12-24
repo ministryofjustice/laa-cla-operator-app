@@ -176,3 +176,11 @@ $ucd-gutter: 50px;
 .events-timeline-view-more {
   @include govuk-font($size: 19);
 }
+
+.skip-question {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}

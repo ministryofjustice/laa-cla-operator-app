@@ -18,6 +18,7 @@ export async function loadPersonalDetails(
     const response = await configuredAxios.get<PersonalDetails>(
       `/call_centre/api/v1/case/${caseId}/personal_details/`,
     );
+    console.log("Loaded personal details", response.data);
     return response.data;
   }, "Error loading personal details");
 }
@@ -39,7 +40,6 @@ export async function savePersonalDetails(
 ): Promise<void> {
   await handleApiCall(async () => {
     const configuredAxios = configureAxiosInstance(axiosMiddleware);
-    //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking for truthy
     const method = personalDetailsReference
       ? configuredAxios.patch
       : configuredAxios.post;

@@ -14,6 +14,7 @@ import {
   hasDetails,
   getStringAnswer,
   getStringArrayAnswer,
+  getStringPostData,
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
@@ -22,6 +23,12 @@ import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
 import type { EventCodesParams } from "#types/effect-types.js";
+import {
+  buildDiversityData,
+  handleDiversityStep,
+  handleSkipDiversityStep,
+  isDiversityQuestion,
+} from "#src/journeys/helpers/diversityHelpers.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -44,6 +51,8 @@ export interface InboundCallEffectShape {
   LoadCaseEventLogs: () => EffectFunctionExpr;
   SaveClientNotes: () => EffectFunctionExpr;
   LoadCaseContext: () => EffectFunctionExpr;
+  SaveDiversityData: () => EffectFunctionExpr;
+  InitializeDiversityData: () => EffectFunctionExpr;
 }
 
 export type InboundCallEffectsImplementation = (
@@ -265,7 +274,6 @@ export const InboundCallEffectsImplementation: Record<
       result: [] as Array<{ address: string; uprn: string }> | null,
       error: null as string | null,
     };
-    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- this will capture all untruthy including null and undefined
     if (!postcode) {
       context.setData("lookup", data);
       return;
@@ -337,7 +345,6 @@ export const InboundCallEffectsImplementation: Record<
       context: EffectFunctionContext,
       eventCodesParams?: EventCodesParams,
     ) => {
-      // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCodesParams is not truthy
       if (!eventCodesParams) {
         throw new Error("Event key is required");
       }
@@ -363,7 +370,6 @@ export const InboundCallEffectsImplementation: Record<
     const authenticatedAxiosState = getAuthenticatedAxios(context);
     const eventCode = context.getPostData<string>("code");
     const notes = context.getPostData<string>("notes") ?? "";
-    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if eventCode is not truthy
     if (!eventCode) {
       throw new Error("Event code is required");
     }
@@ -385,7 +391,6 @@ export const InboundCallEffectsImplementation: Record<
     const session = context.getSession() as
       (Session & Partial<SessionData>) | undefined;
 
-    //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if session alerts is initialized
     if (!session?.alerts) {
       throw new Error("Session alerts are not initialized");
     }
@@ -461,6 +466,69 @@ export const InboundCallEffectsImplementation: Record<
         ? InboundCallEffectsImplementation.LoadAdaptationDetails(deps)(context)
         : Promise.resolve(),
     ]);
+  },
+  /**
+   * Initializes the diversity data for the current request.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  InitializeDiversityData:
+    // eslint-disable-next-line @typescript-eslint/require-await,jsdoc/require-jsdoc -- We are required to have async function here due to the effect function signature.
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the getSession() returns instance of type Session
+      const data = buildDiversityData(
+        context,
+        context.getSession() as Session,
+        getCase(context),
+      );
+      const question =
+        context.getPostData("question") ?? context.getQueryParam("question");
+      if (isDiversityQuestion(question)) {
+        data.question = question;
+      } else if (question === "review") {
+        data.question = "review";
+      } else {
+        data.question = "gender";
+      }
+      context.setData("diversity", data);
+    },
+  /**
+   * Saves the diversity data for the current step.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  SaveDiversityData: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the session is of type Session
+    const session = context.getSession() as Session;
+    session.forms ??= {};
+    session.forms.diversity ??= {};
+    const data = buildDiversityData(context, session, _case);
+
+    if (data.question === "review") {
+      // save data
+      const authenticatedAxiosState = getAuthenticatedAxios(context);
+      await deps.caseApi.updateDiversityDetails(
+        authenticatedAxiosState,
+        _case.reference,
+        data,
+      );
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- Remove only this case's saved answers.
+      delete session.forms.diversity[_case.reference];
+      context.setData("diversityCompleted", true);
+      return;
+    }
+
+    const action = getStringPostData(context, "action");
+    if (action === "skip") {
+      handleSkipDiversityStep(context, data);
+    } else {
+      handleDiversityStep(context, data);
+    }
+
+    // proceed to next step
+    session.forms.diversity[_case.reference] = data;
+    context.setData("diversity", data);
   },
 };
 
@@ -546,5 +614,13 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadCaseContext: InboundCallEffectsRegistry.register(
     "LoadCaseContext",
     InboundCallEffectsImplementation.LoadCaseContext,
+  ),
+  SaveDiversityData: InboundCallEffectsRegistry.register(
+    "SaveDiversityData",
+    InboundCallEffectsImplementation.SaveDiversityData,
+  ),
+  InitializeDiversityData: InboundCallEffectsRegistry.register(
+    "InitializeDiversityData",
+    InboundCallEffectsImplementation.InitializeDiversityData,
   ),
 };
