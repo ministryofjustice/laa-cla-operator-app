@@ -27,6 +27,7 @@ import {
   buildDiversityData,
   handleDiversityStep,
   handleSkipDiversityStep,
+  isDiversityQuestion,
 } from "#src/journeys/helpers/diversityHelpers.js";
 
 export interface InboundCallEffectShape {
@@ -474,11 +475,22 @@ export const InboundCallEffectsImplementation: Record<
   InitializeDiversityData:
     // eslint-disable-next-line @typescript-eslint/require-await,jsdoc/require-jsdoc -- We are required to have async function here due to the effect function signature.
     (deps: Deps) => async (context: EffectFunctionContext) => {
+      //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the getSession() returns instance of type Session
+      const data = buildDiversityData(
+        context,
+        context.getSession() as Session,
+        getCase(context),
+      );
       const question =
-        context.getPostData("question") ??
-        context.getQueryParam("question") ??
-        "gender";
-      context.setData("diversity", { question });
+        context.getPostData("question") ?? context.getQueryParam("question");
+      if (isDiversityQuestion(question)) {
+        data.question = question;
+      } else if (question === "review") {
+        data.question = "review";
+      } else {
+        data.question = "gender";
+      }
+      context.setData("diversity", data);
     },
   /**
    * Saves the diversity data for the current step.
@@ -486,21 +498,23 @@ export const InboundCallEffectsImplementation: Record<
    * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
    */
   SaveDiversityData: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the session is of type Session
     const session = context.getSession() as Session;
     session.forms ??= {};
-    const data = buildDiversityData(context, session);
+    session.forms.diversity ??= {};
+    const data = buildDiversityData(context, session, _case);
 
     if (data.question === "review") {
       // save data
-      const _case = getCase(context);
       const authenticatedAxiosState = getAuthenticatedAxios(context);
       await deps.caseApi.updateDiversityDetails(
         authenticatedAxiosState,
         _case.reference,
         data,
       );
-      session.forms.diversity = {};
+      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- Remove only this case's saved answers.
+      delete session.forms.diversity[_case.reference];
       context.setData("diversityCompleted", true);
       return;
     }
@@ -513,7 +527,7 @@ export const InboundCallEffectsImplementation: Record<
     }
 
     // proceed to next step
-    session.forms.diversity = data;
+    session.forms.diversity[_case.reference] = data;
     context.setData("diversity", data);
   },
 };

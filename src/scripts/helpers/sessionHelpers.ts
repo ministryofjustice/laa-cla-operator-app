@@ -18,7 +18,7 @@ declare module "express-session" {
         building?: string;
         postcode?: string;
       };
-      diversity?: DiversityData;
+      diversity?: Record<string, DiversityData>;
     };
   }
   interface SessionData extends Record<

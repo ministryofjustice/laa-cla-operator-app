@@ -4,13 +4,16 @@ import {
   DIVERSITY_NEXT_STEP,
 } from "#types/effect-types.js";
 import type { Session } from "express-session";
+import type { CaseDetails } from "#types/api-types.js";
 
 /**
  * Checks if a value is a valid diversity question key.
  * @param {unknown} value - The value to check if it is a valid diversity question key.
  * @returns {boolean} - True if the value is a valid diversity question key, false otherwise.
  */
-function isQuestion(value: unknown): value is keyof typeof DIVERSITY_NEXT_STEP {
+export function isDiversityQuestion(
+  value: unknown,
+): value is keyof typeof DIVERSITY_NEXT_STEP {
   return typeof value === "string" && Object.hasOwn(DIVERSITY_NEXT_STEP, value);
 }
 
@@ -25,7 +28,7 @@ export function handleSkipDiversityStep(
   diversityData: DiversityData,
 ): void {
   const question = context.getPostData("question");
-  if (typeof question !== "string" || !isQuestion(question)) {
+  if (typeof question !== "string" || !isDiversityQuestion(question)) {
     //eslint-disable-next-line  @typescript-eslint/restrict-template-expressions -- We are intentionally throwing an error for invalid diversity skip step.
     throw new Error(`Invalid diversity skip step: ${question}`);
   }
@@ -57,13 +60,15 @@ export function handleDiversityStep(
  * Builds the diversity data object from the context and session data.
  * @param {EffectFunctionContext} context The context of the effect function.
  * @param {Session} session The current session object containing form data.
+ * @param {CaseDetails} _case The case details associated with the diversity data.
  * @returns {DiversityData} The constructed diversity data object.
  */
 export function buildDiversityData(
   context: EffectFunctionContext,
   session: Session,
+  _case: CaseDetails,
 ): DiversityData {
-  const sessionData = session.forms?.diversity ?? {};
+  const sessionData = session.forms?.diversity?.[_case.reference] ?? {};
   //eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- We are asserting that the post data is of type DiversityData
   const data = {
     gender: context.getPostData("gender") ?? sessionData.gender,

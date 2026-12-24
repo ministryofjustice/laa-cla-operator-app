@@ -21,7 +21,6 @@ import {
   and,
   not,
   Format,
-  Session,
   Post,
   match,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
@@ -236,10 +235,8 @@ const diversityForms = CollectionBlock({
       rows: [
         {
           key: { text: "Gender" },
-          value: { text: Session("forms.diversity.gender") },
-          visibleWhen: Session("forms.diversity.gender").match(
-            Condition.IsRequired(),
-          ),
+          value: { text: Data("diversity.gender") },
+          visibleWhen: Data("diversity.gender").match(Condition.IsRequired()),
           actions: {
             items: [
               {
@@ -254,8 +251,8 @@ const diversityForms = CollectionBlock({
         },
         {
           key: { text: "Ethnicity" },
-          value: { text: Session("forms.diversity.ethnicity") },
-          visibleWhen: Session("forms.diversity.ethnicity").match(
+          value: { text: Data("diversity.ethnicity") },
+          visibleWhen: Data("diversity.ethnicity").match(
             Condition.IsRequired(),
           ),
           actions: {
@@ -272,8 +269,8 @@ const diversityForms = CollectionBlock({
         },
         {
           key: { text: "Disability" },
-          value: { text: Session("forms.diversity.disability") },
-          visibleWhen: Session("forms.diversity.disability").match(
+          value: { text: Data("diversity.disability") },
+          visibleWhen: Data("diversity.disability").match(
             Condition.IsRequired(),
           ),
           actions: {
