@@ -50,7 +50,7 @@ jobs:
   snyk-image-scan:
     name: Build
     needs: [build-and-push]
-    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/sast.yml@8ba147bb28eee2430d0501c836c86da38f9a703f # main
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/sast.yml@5adceea374c7353cc7a149491ce1e1ba9d81a383 # main
     permissions:
       id-token: write
       contents: read
