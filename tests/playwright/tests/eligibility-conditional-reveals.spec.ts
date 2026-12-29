@@ -177,6 +177,47 @@ test("income, outgoings, housing benefit and assets reveal their inputs", async 
   }
 });
 
+for (const partner of ["no", "yes"]) {
+  test(`saves the shared ownership percentage with partner ${partner}`, async ({
+    page,
+  }) => {
+    const caseId = `EL-SHARED-OWNERSHIP-${partner}`;
+    const path = `/cases/${caseId}/cfe-eligibility/change`;
+    await startFromDetails(page, caseId, 1980);
+    await page.locator(`input[name="partner"][value="${partner}"]`).check();
+    await page.locator('input[name="passporting"][value="yes"]').check();
+    await page.getByRole("button", { name: "Save and continue" }).click();
+    if (partner === "yes") await singleAnswer(page, "No");
+    await expect(page).toHaveURL(`${path}/property`);
+    await page
+      .getByRole("radio", { name: "Yes, through a shared ownership scheme" })
+      .check();
+    await page.getByRole("button", { name: "Save and continue" }).click();
+    await expect(page).toHaveURL(`${path}/property-landlord`);
+    await singleAnswer(page, "Yes");
+    await expect(page).toHaveURL(`${path}/property-entry`);
+
+    const percentage = page.getByRole("textbox", {
+      name: "What percentage of the home do they own?",
+      exact: true,
+    });
+    await page
+      .getByRole("textbox", { name: "Home value", exact: true })
+      .fill("350000");
+    await page
+      .getByRole("textbox", {
+        name: "How much is left to pay on the mortgage?",
+        exact: true,
+      })
+      .fill("100000");
+    await percentage.fill("50");
+    await page.getByRole("button", { name: "Save and continue" }).click();
+    await expect(page).toHaveURL(`${path}/additional-property`);
+    await page.goto(`${path}/property-entry`);
+    await expect(percentage).toHaveValue("50");
+  });
+}
+
 test("additional property mortgage fields reveal independently for repeated rows", async ({
   page,
 }) => {

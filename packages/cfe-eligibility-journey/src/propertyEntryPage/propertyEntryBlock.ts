@@ -16,7 +16,6 @@ const QUESTION = 'The home your client usually lives in'
 const MINIMUM_PERCENTAGE = 1
 const MAXIMUM_PERCENTAGE = 100
 const PARTNER_PRESENT = Answer('partner').match(Condition.Equals('yes'))
-const PARTNER_ABSENT = Answer('partner').match(Condition.Equals('no'))
 const PROPERTY_MORTGAGE_APPLIES = Answer('property-owned').match(
   Condition.String.MatchesRegex('^(with_mortgage|shared_ownership)$'),
 )
@@ -107,9 +106,16 @@ const mortgageField = GovUKTextInput({
   ],
 })
 
-const percentageOwnedFieldConfiguration = {
+const percentageOwnedField = GovUKTextInput({
   code: 'percentage_owned',
   label: { text: 'What percentage of the home do they own?', classes: 'govuk-label--m' },
+  hint: {
+    text: Conditional({
+      when: PARTNER_PRESENT,
+      then: PARTNER_PERCENTAGE_HINT,
+      else: '',
+    }),
+  },
   inputType: 'text' as const,
   attributes: { inputmode: 'numeric' },
   suffix: { text: '%' },
@@ -132,17 +138,6 @@ const percentageOwnedFieldConfiguration = {
       message: 'The percentage that they own of the home must be between 1 and 100',
     }),
   ],
-}
-
-const singlePercentageOwnedField = GovUKTextInput({
-  ...percentageOwnedFieldConfiguration,
-  dependentWhen: PARTNER_ABSENT,
-})
-
-const partnerPercentageOwnedField = GovUKTextInput({
-  ...percentageOwnedFieldConfiguration,
-  hint: { text: PARTNER_PERCENTAGE_HINT },
-  dependentWhen: PARTNER_PRESENT,
 })
 
 const houseInDisputeField = GovUKCheckboxInput({
@@ -187,8 +182,7 @@ export const propertyEntryPageContent = eligibilityQuestionPageLayout({
     propertyEntryHint,
     homeValueField,
     mortgageField,
-    singlePercentageOwnedField,
-    partnerPercentageOwnedField,
+    percentageOwnedField,
     houseInDisputeField,
     subjectMatterOfDisputeDetails,
   ],
@@ -198,7 +192,6 @@ export const propertyEntryPageContent = eligibilityQuestionPageLayout({
 export const propertyEntryFields = {
   homeValue: homeValueField,
   mortgage: mortgageField,
-  singlePercentageOwned: singlePercentageOwnedField,
-  partnerPercentageOwned: partnerPercentageOwnedField,
+  percentageOwned: percentageOwnedField,
   houseInDispute: houseInDisputeField,
 }

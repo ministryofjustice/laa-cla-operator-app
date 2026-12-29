@@ -85,8 +85,6 @@ describe('Controlled-work property-entry page', () => {
     expect(layout).to.include('"text":"Save and continue"')
     expect(propertyEntryFields.mortgage.visibleWhen).to.not.equal(undefined)
     expect(propertyEntryFields.houseInDispute.visibleWhen).to.not.equal(undefined)
-    expect(propertyEntryFields.singlePercentageOwned.dependentWhen).to.not.equal(undefined)
-    expect(propertyEntryFields.partnerPercentageOwned.dependentWhen).to.not.equal(undefined)
   })
 
   it('declares the exact CCQ validation messages for value, mortgage, percentage, and dispute fields', () => {
