@@ -10,6 +10,10 @@ import {
   setupLocaleMiddleware,
   setupGlobalErrorHandler,
 } from "#middleware/index.js";
+import {
+  createForgePackage,
+  Params,
+} from "@ministryofjustice/hmpps-forge/core/authoring";
 import session from "express-session";
 import {
   nunjucksSetup,
@@ -40,6 +44,23 @@ import {
   setAuthStatus,
   setupAlerts,
 } from "./middleware/apiMiddleware.js";
+import {
+  caseBadgesBlock,
+  caseSubNavigation,
+  homepageBannerBlock,
+  notesBlock,
+} from "#src/journeys/helpers/components/index.js";
+import { CollectionBlock } from "@ministryofjustice/hmpps-forge/core/components";
+import createEligibilityPackage, {
+  type Deps as EligibilityDeps,
+} from "@ministryofjustice/cfe-eligibility-journey";
+import {
+  type TransformerRegistryDeps,
+  transformers,
+} from "#packages/cfe-eligibility-journey/src/formatters.js";
+import { moneyConditions } from "#packages/cfe-eligibility-journey/src/moneyFieldHelpers.js";
+import { FinancialEligibilityEffectsWithDepsImpl } from "./services/financialEligibilityWithDeps.js";
+import { formatCurrency } from "#src/scripts/helpers/index.js";
 import { PostcodeLookupService } from "./services/postcodeLookup.js";
 
 const TRUST_FIRST_PROXY = 1;
@@ -158,6 +179,49 @@ const createApp = async (): Promise<express.Application> => {
     });
   }
 
+  // Keep the shared eligibility package app-agnostic by adding the operator case layout here.
+  const {
+    journey: { steps: eligibilitySteps },
+  } = createEligibilityPackage;
+  if (eligibilitySteps === undefined) {
+    throw new Error("The financial eligibility journey has no steps");
+  }
+  forge
+    .registerGlobalFunctions<TransformerRegistryDeps>(transformers, {
+      formatCurrency,
+    })
+    .registerGlobalFunctions(moneyConditions)
+    .registerPackage<EligibilityDeps>(
+      createForgePackage<EligibilityDeps>({
+        ...createEligibilityPackage,
+        journey: {
+          ...createEligibilityPackage.journey,
+          steps: eligibilitySteps.map((step) => ({
+            ...step,
+            blocks: [
+              homepageBannerBlock,
+              caseBadgesBlock,
+              caseSubNavigation("financial-eligibility", Params("caseId")),
+              CollectionBlock({
+                metadata: { region: "notepad" },
+                collection: [notesBlock],
+              }),
+              ...(step.blocks ?? []),
+            ],
+          })),
+        },
+      }),
+      {
+        effectsWithDeps: new FinancialEligibilityEffectsWithDepsImpl(
+          apiService,
+        ),
+      },
+    );
+  const {
+    journey: { code: eligibilityCode, path: eligibilityPath },
+  } = createEligibilityPackage;
+  pathLookup[eligibilityCode] = eligibilityPath;
+
   /**
    * Create a function to go from forge code to path
    *
@@ -187,6 +251,28 @@ const createApp = async (): Promise<express.Application> => {
   };
 
   app.use(express.urlencoded({ extended: true }));
+  app.use("/cases/:caseId/cfe-eligibility/change", requireAuth);
+  app.use("/cases/:caseId/cfe-eligibility/change", async (req, res, next) => {
+    const body: unknown = req.body;
+    if (
+      req.method !== "POST" ||
+      typeof body !== "object" ||
+      body === null ||
+      !("action" in body) ||
+      body.action !== "case-notes"
+    ) {
+      next();
+      return;
+    }
+
+    const clientNotes = "clientNotes" in body ? body.clientNotes : undefined;
+    if (typeof clientNotes === "string" && clientNotes.trim() !== "") {
+      await apiService.saveClientNotes(req.axiosMiddleware, req.params.caseId, {
+        notes: clientNotes,
+      });
+    }
+    res.redirect(req.originalUrl);
+  });
   app.use(
     "/",
     createExpressRouter(forge, { nunjucksEnv, includeBlockData: true }),

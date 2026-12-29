@@ -5,6 +5,8 @@ import {
   loadCase,
   getThirdpartyDetails,
   saveClientNotes,
+  getFinancialEligibility,
+  updateFinancialEligibility,
 } from "./caseDetailsService.js";
 import { loadCaseEventLogs, loadEventCodes } from "./eventCodesService.js";
 import {
@@ -16,6 +18,7 @@ import {
   loadAdaptationDetails,
 } from "./adaptationDetailsService.js";
 import { suspendCase } from "./suspensionService.js";
+import { getBenefitTypeSuggestions } from "#src/services/cfeBenefitTypesClient.js";
 
 export * from "./baseApiService.js";
 export * from "./caseDetailsService.js";
@@ -38,5 +41,8 @@ export const apiService = {
   suspendCase,
   loadCaseEventLogs,
   saveClientNotes,
+  getFinancialEligibility,
+  updateFinancialEligibility,
+  getBenefitTypeSuggestions,
   /* c8 ignore next */
 };
