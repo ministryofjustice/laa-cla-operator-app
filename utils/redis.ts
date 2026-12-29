@@ -13,7 +13,6 @@ const REDIS_MAX_RETRIES = 10;
  * @returns {string} Redis connection URL
  */
 export const buildConnectionUrl = (config: RedisConfig): string => {
-  // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- null and false are both falsy
   const protocol = config.tls_enabled ? "rediss://" : "redis://";
   return `${protocol}${config.host}:${config.port}`;
 };

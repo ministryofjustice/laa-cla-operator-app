@@ -147,3 +147,17 @@ export function getStringAnswer(
   const value: unknown = context.getAnswer(key);
   return typeof value === "string" ? value : "";
 }
+
+/**
+ * Safely read a post data value as a string.
+ * @param {EffectFunctionContext} context - The forge context
+ * @param {string} key - The post data key
+ * @returns {string} The post data value, or an empty string if it isn't a string
+ */
+export function getStringPostData(
+  context: EffectFunctionContext,
+  key: string,
+): string {
+  const value: unknown = context.getPostData(key);
+  return typeof value === "string" ? value : "";
+}

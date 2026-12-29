@@ -96,7 +96,6 @@ export const Transformers = {
   PhoneNumber: transformers.register(
     "PhoneNumber",
     (deps) => (value: string) => {
-      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow falsy check for empty string
       if (!value) {
         return value;
       }
@@ -144,7 +143,6 @@ export const Transformers = {
         DIAGNOSIS_CREATED: "Scoping",
         MT_CREATED: "Financial eligibility",
       };
-      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Allow fallback to log.description if mapping is not found
       return mapping[log.code] || (log.anr_description ?? log.description);
     },
   ),

@@ -18,7 +18,9 @@
 
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds case-homepage">  
+            {% if step.title %}
             <h2 class="govuk-heading-xl">{{ step.title }}</h2>
+            {% endif %}
             <form method="post" novalidate>
                 <input type="hidden" name="_csrf" value="{{ csrfToken }}">
 

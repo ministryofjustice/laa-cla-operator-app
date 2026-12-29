@@ -93,7 +93,6 @@ export class RedisCachePlugin implements ICachePlugin {
    */
   async beforeCacheAccess(cacheContext: TokenCacheContext): Promise<void> {
     const cached = await this.redisClient.get(this.key);
-    // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checks if truthy
     if (cached) {
       cacheContext.tokenCache.deserialize(cached);
       await this.redisClient.expire(this.key, this.ttlSeconds);

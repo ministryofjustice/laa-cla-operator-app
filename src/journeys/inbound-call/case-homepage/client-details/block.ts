@@ -23,7 +23,7 @@ import {
  * @returns {ChainableGenerator} - The URL for the specified client details section.
  */
 const clientDetailsUrl = (section: string): ChainableGenerator =>
-  Format("/case/%1/client-details#%2", Data("case.reference"), section);
+  Format("/case/%1/add-client-details#%2", Data("case.reference"), section);
 const clientAddressLookupUrl = Format(
   "/case/%1/address-lookup",
   Data("case.reference"),

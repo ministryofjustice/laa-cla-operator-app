@@ -59,6 +59,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         loadCaseEventLogs,
         saveClientNotes,
         loadAdaptationDetails,
+        updateDiversityDetails: sinon.stub(),
       },
       postCodeApi: new PostcodeLookupService(),
     });
@@ -94,6 +95,7 @@ describe("InboundCallEffectsImplementation.GetAllCases", () => {
         loadCaseEventLogs: sinon.stub(),
         saveClientNotes: sinon.stub(),
         loadAdaptationDetails: sinon.stub(),
+        updateDiversityDetails: sinon.stub(),
       },
       postCodeApi: new PostcodeLookupService(),
     });

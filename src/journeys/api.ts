@@ -12,6 +12,7 @@ import type {
   PersonalDetails,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
+import type { DiversityData } from "#types/effect-types.js";
 
 export interface Deps {
   caseApi: CaseApiService;
@@ -73,5 +74,10 @@ export interface CaseApiService {
     caseId: string,
     eventCode: string,
     notes: string,
+  ) => Promise<void>;
+  updateDiversityDetails: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    body: DiversityData,
   ) => Promise<void>;
 }
