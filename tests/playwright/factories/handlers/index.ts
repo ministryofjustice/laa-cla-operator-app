@@ -57,6 +57,9 @@ export const handlers = [
     "*/call_centre/api/v1/case/ED-0001-0002/personal_details/",
     ({ params }) => HttpResponse.json({}),
   ),
+  http.get("*/call_centre/api/v1/case/JT-4272-9444/personal_details/", () =>
+    HttpResponse.json({ has_diversity: true }),
+  ),
   http.get(
     "*/call_centre/api/v1/case/:caseId/personal_details/",
     ({ params }) =>
@@ -73,6 +76,10 @@ export const handlers = [
   ),
   http.put(
     "*/call_centre/api/v1/case/:caseId/personal_details/",
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+  http.post(
+    "*/call_centre/api/v1/case/:caseId/personal_details/set_diversity/",
     () => new HttpResponse(null, { status: 204 }),
   ),
   http.get("*/call_centre/api/v1/case/:caseId/logs/", () =>
