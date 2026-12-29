@@ -475,9 +475,9 @@ export const InboundCallEffectsImplementation: Record<
   InitializeDiversityData:
     // eslint-disable-next-line @typescript-eslint/require-await,jsdoc/require-jsdoc -- We are required to have async function here due to the effect function signature.
     (deps: Deps) => async (context: EffectFunctionContext) => {
-      //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the getSession() returns instance of type Session
       const data = buildDiversityData(
         context,
+        //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- We are asserting that the getSession() returns instance of type Session
         context.getSession() as Session,
         getCase(context),
       );
