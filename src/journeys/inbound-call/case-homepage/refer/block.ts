@@ -118,7 +118,12 @@ const multipleProviders = CollectionBlock({
           }),
         }),
       ),
-      validWhen: [validation({condition: Self().match(Condition.IsRequired()), message: "Please select a provider"})]
+      validWhen: [
+        validation({
+          condition: Self().match(Condition.IsRequired()),
+          message: "Please select a provider",
+        }),
+      ],
     }),
   ],
 });

@@ -19,7 +19,6 @@ export async function suggestProviders(
     const response = await configuredAxios.get<SuggestProvidersResponse>(
       `/call_centre/api/v1/case/${caseId}/assign_suggest/`,
     );
-    console.log("response.data", response.data);
     return response.data;
   }, "Error suggesting providers");
 }
