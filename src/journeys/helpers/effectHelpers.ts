@@ -4,6 +4,8 @@ import type { SearchCasesResponse } from "#types/api-types.js";
 import { isAxiosInstanceWrapper } from "#src/helpers/axiosTypeGuards.js";
 import { mapResultsToFormatDob } from "#src/helpers/dataTransformers.js";
 import { ZERO } from "#src/constants.js";
+import type { Session, SessionData } from "express-session";
+import type { Alert } from "#types/alerts-types.js";
 
 export const SEARCH_PAGE_SIZE = 10;
 export const FIRST_PAGE = 1;
@@ -146,4 +148,22 @@ export function getStringAnswer(
 ): string {
   const value: unknown = context.getAnswer(key);
   return typeof value === "string" ? value : "";
+}
+
+/**
+ * Adds an alert to the session.
+ * @param {EffectFunctionContext} context - The forge context
+ * @param {Alert} alert - The alert to add
+ * @returns {void} - Does not return a value
+ */
+export function addAlert(context: EffectFunctionContext, alert: Alert): void {
+  //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- getting session from context
+  const session = context.getSession() as
+    (Session & Partial<SessionData>) | undefined;
+
+  //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if session alerts is initialized
+  if (!session?.alerts) {
+    throw new Error("Session alerts are not initialized");
+  }
+  session.alerts.push(alert);
 }

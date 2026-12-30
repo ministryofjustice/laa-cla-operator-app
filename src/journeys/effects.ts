@@ -14,6 +14,7 @@ import {
   hasDetails,
   getStringAnswer,
   getStringArrayAnswer,
+  addAlert,
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
@@ -538,6 +539,13 @@ export const InboundCallEffectsImplementation: Record<
       _case.reference,
       data,
     );
+    addAlert(context, {
+      variant: "success",
+      title: "",
+      showTitleAsHeading: false,
+      dismissible: true,
+      text: "Case has been referred.",
+    });
   },
 };
 

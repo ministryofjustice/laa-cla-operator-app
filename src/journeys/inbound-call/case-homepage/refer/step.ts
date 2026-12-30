@@ -4,6 +4,7 @@ import {
   submit,
   Post,
   Condition,
+  redirect,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import { referCaseBlock } from "./block.js";
 import {
@@ -39,6 +40,7 @@ export const referCaseStep = step({
       when: Post("action").match(Condition.Equals("assign")),
       onValid: {
         effects: [InboundCallEffects.AssignProvider()],
+        next: [redirect({ goto: "/" })],
       },
     }),
   ],
