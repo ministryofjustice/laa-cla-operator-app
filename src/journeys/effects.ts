@@ -21,7 +21,11 @@ import type { Address } from "#src/services/postcodeLookup.js";
 import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
-import type { EventCodesParams } from "#types/effect-types.js";
+import type {
+  AssignProviderParams,
+  EventCodesParams,
+} from "#types/effect-types.js";
+import type { SuggestProvidersResponse } from "#types/api-types.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -44,6 +48,8 @@ export interface InboundCallEffectShape {
   LoadCaseEventLogs: () => EffectFunctionExpr;
   SaveClientNotes: () => EffectFunctionExpr;
   LoadCaseContext: () => EffectFunctionExpr;
+  LoadSuggestedProviders: () => EffectFunctionExpr;
+  AssignProvider: () => EffectFunctionExpr;
 }
 
 export type InboundCallEffectsImplementation = (
@@ -460,7 +466,78 @@ export const InboundCallEffectsImplementation: Record<
       hasDetails(_case.adaptation_details)
         ? InboundCallEffectsImplementation.LoadAdaptationDetails(deps)(context)
         : Promise.resolve(),
+
+      // Load case event logs
+      InboundCallEffectsImplementation.LoadCaseEventLogs(deps)(context),
     ]);
+  },
+  /**
+   * Load suggested providers for the case.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  LoadSuggestedProviders:
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      const _case = getCase(context);
+      const authenticatedAxiosState = getAuthenticatedAxios(context);
+
+      const suggestedProviders = await deps.caseApi.suggestProviders(
+        authenticatedAxiosState,
+        _case.reference,
+      );
+
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- checking if _case.provider exists
+      if (_case.provider) {
+        const selectedProvider = suggestedProviders.suitable_providers.find(
+          (provider) => provider.id === _case.provider,
+        );
+        context.setData("selectedProvider", selectedProvider);
+      }
+
+      context.setData("suggestedProviders", suggestedProviders);
+      context.setData("referralProviders", [
+        {
+          ...suggestedProviders.suggested_provider,
+          prefix: "Yes",
+          suggested: true,
+        },
+        ...suggestedProviders.suitable_providers
+          .filter(
+            (provider) =>
+              provider.id !== suggestedProviders.suggested_provider.id,
+          )
+          .map((provider) => ({
+            ...provider,
+            prefix: "No",
+            suggested: false,
+          })),
+      ]);
+    },
+  /**
+   * Assign a provider to the case.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  AssignProvider: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+
+    const suggestedProviders =
+      context.getData<SuggestProvidersResponse>("suggestedProviders");
+    const selectedProvider =
+      context.getPostData<string>("selectedProvider") ??
+      suggestedProviders.suggested_provider.id;
+    const data: AssignProviderParams = {
+      providerId: selectedProvider,
+      isManual: suggestedProviders.suggested_provider.id !== selectedProvider,
+      notes: context.getPostData<string>("note"),
+    };
+
+    await deps.caseApi.assignProvider(
+      authenticatedAxiosState,
+      _case.reference,
+      data,
+    );
   },
 };
 
@@ -546,5 +623,13 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadCaseContext: InboundCallEffectsRegistry.register(
     "LoadCaseContext",
     InboundCallEffectsImplementation.LoadCaseContext,
+  ),
+  LoadSuggestedProviders: InboundCallEffectsRegistry.register(
+    "LoadSuggestedProviders",
+    InboundCallEffectsImplementation.LoadSuggestedProviders,
+  ),
+  AssignProvider: InboundCallEffectsRegistry.register(
+    "AssignProvider",
+    InboundCallEffectsImplementation.AssignProvider,
   ),
 };
