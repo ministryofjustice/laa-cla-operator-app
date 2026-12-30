@@ -14,6 +14,7 @@ import {
 import { GovUKHeading } from "@ministryofjustice/hmpps-forge/govuk-components";
 
 export const caseLogsComponent = CollectionBlock({
+  visibleWhen: Data("caseHomepageEventLogs").match(Condition.IsRequired()),
   metadata: { region: "rhs" },
   collection: [
     GovUKHeading({

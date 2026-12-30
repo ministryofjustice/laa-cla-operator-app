@@ -5,6 +5,8 @@ import {
   not,
   Item,
   Iterator,
+  Self,
+  validation,
 } from "@ministryofjustice/hmpps-forge/core/authoring";
 import {
   CollectionBlock,
@@ -116,6 +118,7 @@ const multipleProviders = CollectionBlock({
           }),
         }),
       ),
+      validWhen: [validation({condition: Self().match(Condition.IsRequired()), message: "Please select a provider"})]
     }),
   ],
 });
