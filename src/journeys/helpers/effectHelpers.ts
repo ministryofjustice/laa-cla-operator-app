@@ -195,7 +195,10 @@ export function addAlert(context: EffectFunctionContext, alert: Alert): void {
 export function getSuggestedProvider(
   context: EffectFunctionContext,
 ): ProviderDetails | undefined {
-  const postSuggestedProvider = getStringPostData(context, "suggested_provider");
+  const postSuggestedProvider = getStringPostData(
+    context,
+    "suggested_provider",
+  );
   if (postSuggestedProvider === "") {
     return context.getData<SuggestProvidersResponse>("suggestedProviders")
       .suggested_provider;
@@ -203,12 +206,10 @@ export function getSuggestedProvider(
 
   const suggetedProviders =
     context.getData<SuggestProvidersResponse>("suggestedProviders");
-  
+
   const suggestedProviderDetails: ProviderDetails | undefined = [
     suggetedProviders.suggested_provider,
     ...suggetedProviders.suitable_providers,
-  ].find(
-    (provider) => String(provider.id) === postSuggestedProvider,
-  );
+  ].find((provider) => String(provider.id) === postSuggestedProvider);
   return suggestedProviderDetails;
 }
