@@ -17,6 +17,7 @@ import {
   GovUKRadioInput,
   GovUKSummaryList,
   GovUKTextInput,
+  GovUKCheckboxInput,
 } from "@ministryofjustice/hmpps-forge/govuk-components";
 import {
   notesBlock,
@@ -54,6 +55,7 @@ const singleProviderBlock = CollectionBlock({
     }),
   ],
 });
+
 const multipleProviders = CollectionBlock({
   visibleWhen: Data("suggestedProviders.suitable_providers.length").match(
     Condition.Number.GreaterThanOrEqual(MINIMUM_PROVIDERS_FOR_MULTIPLE),
@@ -107,7 +109,7 @@ const multipleProviders = CollectionBlock({
                 visibleWhen: Item()
                   .path("suggested")
                   .match(Condition.Equals(false)),
-                code: "note",
+                code: Format("provider_note_%1", Item().path("id")),
                 classes: "govuk-!-width-two-thirds",
                 label: {
                   text: "Reason for selecting another provider (optional)",
@@ -123,6 +125,21 @@ const multipleProviders = CollectionBlock({
           condition: Self().match(Condition.IsRequired()),
           message: "Please select a provider",
         }),
+      ],
+    }),
+    GovUKCheckboxInput({
+      code: "spor",
+      fieldset: {
+        legend: {
+          text: "Note to provider",
+          classes: "govuk-fieldset__legend--s",
+        },
+      },
+      items: [
+        {
+          value: "SPOR",
+          text: "Uncertainty about scope or eligibility - please review",
+        },
       ],
     }),
   ],
@@ -145,6 +162,14 @@ const referForms = CollectionBlock({
     }),
     singleProviderBlock,
     multipleProviders,
+    HtmlBlock({
+      tag: "input",
+      attributes: {
+        type: "hidden",
+        name: "suggested_provider",
+        value: Data("suggestedProviders.suggested_provider.id"),
+      },
+    }),
     GovUKButton({
       text: "Refer case",
       value: "assign",

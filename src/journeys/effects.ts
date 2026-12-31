@@ -15,6 +15,8 @@ import {
   getStringAnswer,
   getStringArrayAnswer,
   addAlert,
+  getStringPostData,
+  getSuggestedProvider,
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
@@ -26,7 +28,6 @@ import type {
   AssignProviderParams,
   EventCodesParams,
 } from "#types/effect-types.js";
-import type { SuggestProvidersResponse } from "#types/api-types.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -523,15 +524,19 @@ export const InboundCallEffectsImplementation: Record<
     const _case = getCase(context);
     const authenticatedAxiosState = getAuthenticatedAxios(context);
 
-    const suggestedProviders =
-      context.getData<SuggestProvidersResponse>("suggestedProviders");
-    const selectedProvider =
-      context.getPostData<string>("selectedProvider") ??
-      suggestedProviders.suggested_provider.id;
+    const suggestedProvider = getSuggestedProvider(context);
+    if (suggestedProvider === undefined) {
+      throw new Error("Suggested provider is required");
+    }
+
+    const selectedProviderId =
+      context.getPostData<string>("selectedProvider") ?? suggestedProvider.id;
+
     const data: AssignProviderParams = {
-      providerId: selectedProvider,
-      isManual: suggestedProviders.suggested_provider.id !== selectedProvider,
-      notes: context.getPostData<string>("note"),
+      providerId: selectedProviderId,
+      isManual: String(suggestedProvider.id) !== selectedProviderId,
+      notes: getStringPostData(context, `provider_note_${selectedProviderId}`),
+      isSPOR: getStringPostData(context, "spor") === "SPOR",
     };
 
     await deps.caseApi.assignProvider(
