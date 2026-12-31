@@ -10,8 +10,10 @@ import type {
   SaveClientNotesParams,
   AdaptationDetailsResponse,
   PersonalDetails,
+  SuggestProvidersResponse,
 } from "#types/api-types.js";
 import type { PostcodeLookupService } from "#src/services/postcodeLookup.js";
+import type { AssignProviderParams } from "#types/effect-types.js";
 
 export interface Deps {
   caseApi: CaseApiService;
@@ -73,5 +75,14 @@ export interface CaseApiService {
     caseId: string,
     eventCode: string,
     notes: string,
+  ) => Promise<void>;
+  suggestProviders: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+  ) => Promise<SuggestProvidersResponse>;
+  assignProvider: (
+    axiosMiddleware: AxiosInstanceWrapper,
+    caseId: string,
+    body: AssignProviderParams,
   ) => Promise<void>;
 }

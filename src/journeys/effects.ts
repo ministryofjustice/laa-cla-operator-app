@@ -14,6 +14,9 @@ import {
   hasDetails,
   getStringAnswer,
   getStringArrayAnswer,
+  addAlert,
+  getStringPostData,
+  getSuggestedProvider,
 } from "#src/journeys/helpers/effectHelpers.js";
 import type { InboundCallContext } from "./types.js";
 import type { Session, SessionData } from "express-session";
@@ -21,7 +24,10 @@ import type { Address } from "#src/services/postcodeLookup.js";
 import { getCase } from "#src/journeys/helpers/caseHelpers.js";
 import { CASE_HOMEPAGE_MAXIMUM_EVENT_LOGS, ZERO } from "#src/constants.js";
 import { createCaseLoader } from "./helpers/caseLoader.factory.js";
-import type { EventCodesParams } from "#types/effect-types.js";
+import type {
+  AssignProviderParams,
+  EventCodesParams,
+} from "#types/effect-types.js";
 
 export interface InboundCallEffectShape {
   GetAllCases: () => EffectFunctionExpr;
@@ -44,6 +50,8 @@ export interface InboundCallEffectShape {
   LoadCaseEventLogs: () => EffectFunctionExpr;
   SaveClientNotes: () => EffectFunctionExpr;
   LoadCaseContext: () => EffectFunctionExpr;
+  LoadSuggestedProviders: () => EffectFunctionExpr;
+  AssignProvider: () => EffectFunctionExpr;
 }
 
 export type InboundCallEffectsImplementation = (
@@ -460,7 +468,89 @@ export const InboundCallEffectsImplementation: Record<
       hasDetails(_case.adaptation_details)
         ? InboundCallEffectsImplementation.LoadAdaptationDetails(deps)(context)
         : Promise.resolve(),
+
+      // Load case event logs
+      InboundCallEffectsImplementation.LoadCaseEventLogs(deps)(context),
     ]);
+  },
+  /**
+   * Load suggested providers for the case.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  LoadSuggestedProviders:
+    (deps: Deps) => async (context: EffectFunctionContext) => {
+      const _case = getCase(context);
+      const authenticatedAxiosState = getAuthenticatedAxios(context);
+
+      const suggestedProviders = await deps.caseApi.suggestProviders(
+        authenticatedAxiosState,
+        _case.reference,
+      );
+
+      //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- checking if _case.provider exists
+      if (_case.provider) {
+        const selectedProvider = suggestedProviders.suitable_providers.find(
+          (provider) => provider.id === _case.provider,
+        );
+        context.setData("selectedProvider", selectedProvider);
+      }
+
+      context.setData("suggestedProviders", suggestedProviders);
+      context.setData("referralProviders", [
+        {
+          ...suggestedProviders.suggested_provider,
+          prefix: "Yes",
+          suggested: true,
+        },
+        ...suggestedProviders.suitable_providers
+          .filter(
+            (provider) =>
+              provider.id !== suggestedProviders.suggested_provider.id,
+          )
+          .map((provider) => ({
+            ...provider,
+            prefix: "No",
+            suggested: false,
+          })),
+      ]);
+    },
+  /**
+   * Assign a provider to the case.
+   * @param {Deps} deps - The dependencies required for the effect.
+   * @returns {(context: EffectFunctionContext) => Promise<void>} Effect function bound to dependencies.
+   */
+  AssignProvider: (deps: Deps) => async (context: EffectFunctionContext) => {
+    const _case = getCase(context);
+    const authenticatedAxiosState = getAuthenticatedAxios(context);
+
+    const suggestedProvider = getSuggestedProvider(context);
+    if (suggestedProvider === undefined) {
+      throw new Error("Suggested provider is required");
+    }
+
+    const selectedProviderId =
+      context.getPostData<string>("selectedProvider") ?? suggestedProvider.id;
+
+    const data: AssignProviderParams = {
+      providerId: selectedProviderId,
+      isManual: String(suggestedProvider.id) !== selectedProviderId,
+      notes: getStringPostData(context, `provider_note_${selectedProviderId}`),
+      isSPOR: getStringPostData(context, "spor") === "SPOR",
+    };
+
+    await deps.caseApi.assignProvider(
+      authenticatedAxiosState,
+      _case.reference,
+      data,
+    );
+    addAlert(context, {
+      variant: "success",
+      title: "",
+      showTitleAsHeading: false,
+      dismissible: true,
+      text: "Case has been referred.",
+    });
   },
 };
 
@@ -546,5 +636,13 @@ export const InboundCallEffects: InboundCallEffectShape = {
   LoadCaseContext: InboundCallEffectsRegistry.register(
     "LoadCaseContext",
     InboundCallEffectsImplementation.LoadCaseContext,
+  ),
+  LoadSuggestedProviders: InboundCallEffectsRegistry.register(
+    "LoadSuggestedProviders",
+    InboundCallEffectsImplementation.LoadSuggestedProviders,
+  ),
+  AssignProvider: InboundCallEffectsRegistry.register(
+    "AssignProvider",
+    InboundCallEffectsImplementation.AssignProvider,
   ),
 };

@@ -1,9 +1,15 @@
 import type { EffectFunctionContext } from "@ministryofjustice/hmpps-forge/core/authoring";
 import type { AxiosInstanceWrapper } from "#types/axios-instance-wrapper.js";
-import type { SearchCasesResponse } from "#types/api-types.js";
+import type {
+  ProviderDetails,
+  SearchCasesResponse,
+  SuggestProvidersResponse,
+} from "#types/api-types.js";
 import { isAxiosInstanceWrapper } from "#src/helpers/axiosTypeGuards.js";
 import { mapResultsToFormatDob } from "#src/helpers/dataTransformers.js";
 import { ZERO } from "#src/constants.js";
+import type { Session, SessionData } from "express-session";
+import type { Alert } from "#types/alerts-types.js";
 
 export const SEARCH_PAGE_SIZE = 10;
 export const FIRST_PAGE = 1;
@@ -146,4 +152,64 @@ export function getStringAnswer(
 ): string {
   const value: unknown = context.getAnswer(key);
   return typeof value === "string" ? value : "";
+}
+
+/**
+ * Safely read post data as a string
+ * @param {EffectFunctionContext} context - The forge context
+ * @param {string} key - The post data key
+ * @returns {string} The post data, or an empty string if it isn't a string
+ */
+export function getStringPostData(
+  context: EffectFunctionContext,
+  key: string,
+): string {
+  const value: unknown = context.getPostData(key);
+  return typeof value === "string" ? value : "";
+}
+
+/**
+ * Adds an alert to the session.
+ * @param {EffectFunctionContext} context - The forge context
+ * @param {Alert} alert - The alert to add
+ * @returns {void} - Does not return a value
+ */
+export function addAlert(context: EffectFunctionContext, alert: Alert): void {
+  //eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- getting session from context
+  const session = context.getSession() as
+    (Session & Partial<SessionData>) | undefined;
+
+  //eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- Checking if session alerts is initialized
+  if (!session?.alerts) {
+    throw new Error("Session alerts are not initialized");
+  }
+  session.alerts.push(alert);
+}
+
+/**
+ * Get the suggested provider details based on the post data or default suggested provider.
+ *
+ * @param {EffectFunctionContext} context - The forge context
+ * @returns {ProviderDetails} The suggested provider details
+ */
+export function getSuggestedProvider(
+  context: EffectFunctionContext,
+): ProviderDetails | undefined {
+  const postSuggestedProvider = getStringPostData(
+    context,
+    "suggested_provider",
+  );
+  if (postSuggestedProvider === "") {
+    return context.getData<SuggestProvidersResponse>("suggestedProviders")
+      .suggested_provider;
+  }
+
+  const suggetedProviders =
+    context.getData<SuggestProvidersResponse>("suggestedProviders");
+
+  const suggestedProviderDetails: ProviderDetails | undefined = [
+    suggetedProviders.suggested_provider,
+    ...suggetedProviders.suitable_providers,
+  ].find((provider) => String(provider.id) === postSuggestedProvider);
+  return suggestedProviderDetails;
 }

@@ -78,6 +78,24 @@ export const handlers = [
   http.get("*/call_centre/api/v1/case/:caseId/logs/", () =>
     HttpResponse.json(eventLogs),
   ),
+  http.get("*/call_centre/api/v1/case/:caseId/assign_suggest/", () =>
+    HttpResponse.json({
+      suggested_provider: {
+        id: "SP-001",
+        name: "Suggested Provider",
+      },
+      suitable_providers: [
+        {
+          id: "SP-002",
+          name: "Suitable Provider",
+        },
+        {
+          id: "SP-001",
+          name: "Suggested Provider",
+        },
+      ],
+    }),
+  ),
   // Health check endpoint for testing
   http.get("/health", () =>
     HttpResponse.json({

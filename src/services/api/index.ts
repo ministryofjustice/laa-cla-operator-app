@@ -7,6 +7,7 @@ import {
   saveClientNotes,
 } from "./caseDetailsService.js";
 import { loadCaseEventLogs, loadEventCodes } from "./eventCodesService.js";
+import { suggestProviders, assignProvider } from "./referralService.js";
 import {
   savePersonalDetails,
   loadPersonalDetails,
@@ -23,6 +24,7 @@ export * from "./personalDetailsService.js";
 export * from "./eventCodesService.js";
 export * from "./adaptationDetailsService.js";
 export * from "./suspensionService.js";
+export * from "./referralService.js";
 
 export const apiService = {
   getAllCases,
@@ -38,5 +40,7 @@ export const apiService = {
   suspendCase,
   loadCaseEventLogs,
   saveClientNotes,
+  suggestProviders,
+  assignProvider,
   /* c8 ignore next */
 };

@@ -141,3 +141,16 @@ export interface PersonalDetails {
   has_diversity: boolean;
   announce_call: boolean;
 }
+
+export interface ProviderDetails {
+  name: string;
+  id: string;
+  short_code: string;
+  telephone_frontdoor: string;
+  telephone_backdoor: string;
+}
+
+export interface SuggestProvidersResponse {
+  suggested_provider: ProviderDetails;
+  suitable_providers: ProviderDetails[];
+}
